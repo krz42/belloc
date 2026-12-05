@@ -104,14 +104,16 @@ class _Renderer:
 
 
 def source(ms: Manuscript, cover: str = "", fonts: list[str] | None = None,
-           date: dt.datetime | None = None, cover_page: str = "") -> str:
+           date: dt.datetime | None = None, cover_page: str = "", title_fonts: list[str] | None = None) -> str:
     """Крыніца Typst для кнігі. cover — імя файла выявы вокладкі ў каранёвай папцы;
-    cover_page — гатовая старонка вокладкі (writers.cover), яна замест выявы."""
+    cover_page — гатовая старонка вокладкі (writers.cover), яна замест выявы; title_fonts —
+    шрыфты загалоўкаў і тытула (па змаўчанні — як тэкст)."""
     meta, author = ms.meta, ms.author
     lang = ms.original_language.split("-")[0].lower()    # Typst: толькі код ISO 639
     r = _Renderer(ms)
     date = date or dt.datetime.now(dt.timezone.utc)
     font = f", font: ({', '.join(string(f) for f in fonts)},)" if fonts else ""
+    title_font = f"({', '.join(string(f) for f in title_fonts + (fonts or []))},)" if title_fonts else ""
     head = [
         f"#set document(title: {string(ms.title)}, author: ({string(author.get('name', ''))},), "
         f"description: {string('Нейрапераклад на беларускую мову')}, "
@@ -121,6 +123,7 @@ def source(ms: Manuscript, cover: str = "", fonts: list[str] | None = None,
         "#set par(justify: true, first-line-indent: 1.2em, spacing: 0.65em)",
         "#show heading: set align(center)",
         "#show heading: set text(weight: \"regular\")",
+        *([f"#show heading: set text(font: {title_font})"] if title_font else []),
         "#show heading.where(level: 1): it => { pagebreak(weak: true); v(12%); text(size: 1.4em, it); v(1.5em) }",
         "#show heading.where(level: 2): set text(size: 1.15em)",
         "#show quote.where(block: true): set pad(x: 1.5em)",
@@ -133,7 +136,8 @@ def source(ms: Manuscript, cover: str = "", fonts: list[str] | None = None,
     elif cover:
         body.append(f"#page(margin: 0pt, numbering: none)[#image({string(cover)}, width: 100%, height: 100%, "
                     f"fit: \"cover\", alt: {string('Вокладка: ' + ms.title)})]")
-    title = ["#v(20%)"]
+    title = [f"#set text(font: {title_font})"] if title_font else []
+    title.append("#v(20%)")
     if author.get("be"):
         title.append(f"#text(size: 1.3em)[{esc(author['be'])}]\n#v(2em)")
     title.append(f"#text(size: 2em)[{esc(ms.title)}]")
@@ -186,7 +190,7 @@ def xmp(pdf: bytes, ms: Manuscript) -> bytes:
 
 def render(ms: Manuscript, cover: bytes | None = None, cover_ext: str = ".png", fonts: list[str] | None = None,
            font_paths: list[str] | None = None, date: dt.datetime | None = None,
-           cover_page=None) -> tuple[bytes, list[str]]:
+           cover_page=None, title_fonts: list[str] | None = None) -> tuple[bytes, list[str]]:
     """(PDF, папярэджанні Typst). fonts — назвы сямействаў па парадку, font_paths — папкі са шрыфтамі;
     cover — выява вокладкі, cover_page — вектарная вокладка (writers.cover.Cover), яна замест выявы."""
     import typst
@@ -209,7 +213,8 @@ def render(ms: Manuscript, cover: bytes | None = None, cover_ext: str = ".png", 
                 f.write(cover)
         main = os.path.join(root, "main.typ")
         with open(main, "w", encoding="utf-8", newline="\n") as f:
-            f.write(source(ms, cover_name, fonts, date, cover_page.markup if cover_page is not None else ""))
+            f.write(source(ms, cover_name, fonts, date, cover_page.markup if cover_page is not None else "",
+                           title_fonts))
         try:
             pdf, warnings = typst.compile_with_warnings(main, root=root, font_paths=font_paths or [],
                                                         ignore_system_fonts=True, timestamp=int(date.timestamp()))
