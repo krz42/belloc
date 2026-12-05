@@ -1,0 +1,125 @@
+"""Вокладкі кніг: прэсэты Typst, тыпаграфія, праверка book.json.
+
+    python -X utf8 -m unittest discover -s tests
+"""
+import importlib.util
+import io
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "core"))
+
+from belloc import book, documents  # noqa: E402
+from belloc.documents import writers  # noqa: E402
+from belloc.documents.writers import cover  # noqa: E402
+from test_book import VALID  # noqa: E402
+from test_writers import DATE, META, tiny_png  # noqa: E402
+
+HAS_TYPST = importlib.util.find_spec("typst") is not None
+
+
+class TypographyTest(unittest.TestCase):
+    def test_nbsp(self):
+        self.assertEqual(cover.nbsp("Успаміны пра дзяцінства ў Палессі"),
+                         "Успаміны пра дзяцінства ў Палессі")
+        self.assertEqual(cover.nbsp("І ноч, і дзень"), "І ноч, і дзень")
+        self.assertEqual(cover.nbsp("Маё мястэчка Моталь"), "Маё мястэчка Моталь")
+
+    def test_caption(self):
+        self.assertEqual(cover.caption("Фота: аўтар, CC0."), "Фота: аўтар, CC0")
+        self.assertEqual(cover.caption("Фота…"), "Фота…")
+        self.assertEqual(cover.caption("Фота..."), "Фота...")
+        self.assertEqual(cover.caption("Рэшумот, т."), "Рэшумот, т.")
+        self.assertEqual(cover.caption("."), "")
+
+    def test_title_size(self):
+        self.assertEqual(cover.title_size("Кароткая назва", 30), "30.0pt")
+        self.assertLess(float(cover.title_size("Д" * 120, 30)[:-2]), 15)
+
+
+class ProblemsTest(unittest.TestCase):
+    def test_valid(self):
+        self.assertEqual(cover.problems(None), [])
+        self.assertEqual(cover.problems({"preset": "swiss"}), [])
+        self.assertEqual(cover.problems({"image": "images/a.jpg", "credit": "Фота: X", "accent": "#112233"}), [])
+
+    def test_errors(self):
+        for spec in ("classic", {"preset": "pop"}, {"preset": ["classic"]}, {"preset": {"a": 1}},
+                     {"image": "https://x.org/a.jpg", "credit": "X"}, {"image": "../a.jpg", "credit": "X"},
+                     {"image": "images\\..\\..\\a.jpg", "credit": "X"}, {"image": "images/a.jpg"},
+                     {"image": "images/a.jpg", "credit": "."}, {"accent": "red"}, {"accent": "#112233\n"},
+                     {"credit": 5}):
+            with self.subTest(spec=spec):
+                self.assertTrue(cover.problems(spec))
+
+    def test_book_validate(self):
+        self.assertTrue(book.validate({**VALID, "cover": {"preset": "pop"}}))
+        self.assertEqual(book.validate({**VALID, "cover": {"preset": "code"}}), [])
+
+
+class BuildTest(unittest.TestCase):
+    def setUp(self):
+        self.root = tempfile.mkdtemp()
+        os.makedirs(os.path.join(self.root, "images"))
+        with open(os.path.join(self.root, "images", "art.png"), "wb") as f:
+            f.write(tiny_png())
+        self.ms = writers.Manuscript(META, [("ch01", documents.parse("<!-- p1 -->\n# Глава\n\n<!-- p2 -->\nТэкст.\n"))],
+                                     self.root)
+
+    def tearDown(self):
+        shutil.rmtree(self.root)
+
+    def test_markup_escaped(self):
+        ms = writers.Manuscript({**META, "title": "Назва #1 [x] $5"}, self.ms.parts, self.root)
+        c = cover.build(ms, {"preset": "code"})
+        self.assertIn("Назва \\#1 \\[x\\] \\$5", c.markup)
+
+    def test_image_files(self):
+        c = cover.build(self.ms, {"image": "images/art.png", "credit": "Фота: X."})
+        self.assertEqual(c.files, {"cover-art.png": os.path.join(self.root, "images", "art.png")})
+        self.assertIn("rotate(-90deg", c.markup)
+        self.assertIn("[Фота\\: X]", c.markup)
+        with self.assertRaises(ValueError):
+            cover.build(self.ms, {"image": "images/none.png", "credit": "X"})
+        with self.assertRaises(ValueError):
+            cover.build(self.ms, {"image": "../outside.png", "credit": "X"})
+
+    @unittest.skipUnless(HAS_TYPST, "typst не ўсталяваны")
+    def test_presets_render(self):
+        for preset in cover.PRESETS:
+            for spec in ({"preset": preset}, {"preset": preset, "image": "images/art.png", "credit": "Фота: X"}):
+                with self.subTest(spec=spec):
+                    data = cover.png(cover.build(self.ms, spec), ppi=20)
+                    self.assertTrue(data.startswith(b"\x89PNG"))
+
+    @unittest.skipUnless(HAS_TYPST, "typst не ўсталяваны")
+    def test_one_page_no_font_warnings(self):
+        import typst
+        long = writers.Manuscript({**META, "title": "Вельмі доўгая назва кнігі " * 8,
+                                   "subtitle": "І яшчэ доўгі падзагаловак " * 6}, self.ms.parts, self.root)
+        for preset in cover.PRESETS:
+            with self.subTest(preset=preset):
+                c = cover.build(long, {"preset": preset})
+                pages, warnings = typst.compile_with_warnings(c.markup.encode(), format="png", ppi=10,
+                                                              ignore_system_fonts=True)
+                self.assertEqual(len(pages) if isinstance(pages, list) else 1, 1)
+                self.assertEqual(list(warnings or []), [])
+
+    @unittest.skipUnless(HAS_TYPST, "typst не ўсталяваны")
+    def test_pdf_page_one(self):
+        from pypdf import PdfReader
+        from belloc.documents.writers import pdf
+        c = cover.build(self.ms, {"preset": "swiss", "image": "images/art.png", "credit": "Фота: X"})
+        data, _ = pdf.render(self.ms, cover_page=c, date=DATE)
+        reader = PdfReader(io.BytesIO(data))
+        first = " ".join(reader.pages[0].extract_text().split())
+        self.assertIn("Маё мястэчка", first)
+        self.assertIn("Фота: X", first)
+        self.assertNotIn("Глава", first)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -104,8 +104,9 @@ class _Renderer:
 
 
 def source(ms: Manuscript, cover: str = "", fonts: list[str] | None = None,
-           date: dt.datetime | None = None) -> str:
-    """Крыніца Typst для кнігі. cover — імя файла вокладкі ў каранёвай папцы."""
+           date: dt.datetime | None = None, cover_page: str = "") -> str:
+    """Крыніца Typst для кнігі. cover — імя файла выявы вокладкі ў каранёвай папцы;
+    cover_page — гатовая старонка вокладкі (writers.cover), яна замест выявы."""
     meta, author = ms.meta, ms.author
     lang = ms.original_language.split("-")[0].lower()    # Typst: толькі код ISO 639
     r = _Renderer(ms)
@@ -127,7 +128,9 @@ def source(ms: Manuscript, cover: str = "", fonts: list[str] | None = None,
         "#set footnote.entry(separator: line(length: 30%, stroke: 0.4pt))",
     ]
     body = []
-    if cover:
+    if cover_page:
+        body.append(cover_page)
+    elif cover:
         body.append(f"#page(margin: 0pt, numbering: none)[#image({string(cover)}, width: 100%, height: 100%, "
                     f"fit: \"cover\", alt: {string('Вокладка: ' + ms.title)})]")
     title = ["#v(20%)"]
@@ -182,8 +185,10 @@ def xmp(pdf: bytes, ms: Manuscript) -> bytes:
 
 
 def render(ms: Manuscript, cover: bytes | None = None, cover_ext: str = ".png", fonts: list[str] | None = None,
-           font_paths: list[str] | None = None, date: dt.datetime | None = None) -> tuple[bytes, list[str]]:
-    """(PDF, папярэджанні Typst). fonts — назвы сямействаў па парадку, font_paths — папкі са шрыфтамі."""
+           font_paths: list[str] | None = None, date: dt.datetime | None = None,
+           cover_page=None) -> tuple[bytes, list[str]]:
+    """(PDF, папярэджанні Typst). fonts — назвы сямействаў па парадку, font_paths — папкі са шрыфтамі;
+    cover — выява вокладкі, cover_page — вектарная вокладка (writers.cover.Cover), яна замест выявы."""
     import typst
 
     ms.check()
@@ -195,13 +200,16 @@ def render(ms: Manuscript, cover: bytes | None = None, cover_ext: str = ".png", 
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.copyfile(ms.image_path(src), dst)
         cover_name = ""
-        if cover:
+        if cover_page is not None:
+            for name, path in cover_page.files.items():
+                shutil.copyfile(path, os.path.join(root, name))
+        elif cover:
             cover_name = "cover" + cover_ext
             with open(os.path.join(root, cover_name), "wb") as f:
                 f.write(cover)
         main = os.path.join(root, "main.typ")
         with open(main, "w", encoding="utf-8", newline="\n") as f:
-            f.write(source(ms, cover_name, fonts, date))
+            f.write(source(ms, cover_name, fonts, date, cover_page.markup if cover_page is not None else ""))
         try:
             pdf, warnings = typst.compile_with_warnings(main, root=root, font_paths=font_paths or [],
                                                         ignore_system_fonts=True, timestamp=int(date.timestamp()))

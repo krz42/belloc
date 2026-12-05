@@ -87,7 +87,7 @@ class Manuscript:
                     errors.append(f"{part}/{msg}")
             for b in blocks:
                 if refs(b) != b.refs:
-                    errors.append(f"{part}/{b.id}: спасылка на зноску ў кодзе або экранаваная (\[^…]) — "
+                    errors.append(f"{part}/{b.id}: спасылка на зноску ў кодзе або экранаваная (\\[^…]) — "
                                   f"зноска не будзе бачная")
                 for n in b.notes:
                     if NOTE_REF_RE.search(n.text):
