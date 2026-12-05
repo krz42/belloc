@@ -75,9 +75,26 @@ class KindsTest(unittest.TestCase):
         _write(os.path.join(d, "game.json"), {})
         self.assertIsNone(config.kind_of(d))     # абодва канфігі — неадназначна
 
-    def test_no_game_named_like_book_local(self):
-        # local/books/ занятая кнігамі: гульня з id «books» сутыкнулася б з імі
-        self.assertNotIn(config.BOOK.local_sub, config.known_games())
+    def test_reserved_game_ids_refused(self):
+        # local/books/ — кнігі, local/keys/ — ключ каталога: гульня з такім id сутыкнулася б з імі
+        for gid in ("books", "keys", "dicts", "private"):
+            with self.subTest(gid):
+                d = os.path.join(self.tmp.name, "private", "games", gid)
+                _write(os.path.join(d, "game.json"), {"name": "x", "engine": "x"})
+                with self.assertRaises(SystemExit) as e:
+                    config.load(gid)
+                self.assertIn("імя занятае", str(e.exception))
+                with self.assertRaises(SystemExit):
+                    config.load(d)
+
+    def test_book_id_not_reserved(self):
+        # кнігі ляжаць у local/books/<id>/ — ім гэтыя імёны не перашкаджаюць
+        d = os.path.join(self.tmp.name, "private", "books", "keys")
+        _write(os.path.join(d, "book.json"), {})
+        self.assertEqual(config.BOOK.resolve("keys"), d)
+
+    def test_repo_games_not_reserved(self):
+        self.assertFalse(set(config.known_games()) & config.reserved_local())
 
 
 if __name__ == "__main__":

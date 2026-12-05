@@ -86,19 +86,34 @@ class Kind:
 
     def resolve(self, name_or_path: str) -> str:
         """Імя праекта → яго папка; папка з канфігам гэтага віду — як ёсць."""
+        found = None
         if os.path.isfile(os.path.join(name_or_path, self.config)):
-            return os.path.abspath(name_or_path)
-        for root in self.roots():
-            cand = os.path.join(root, name_or_path)
-            if os.path.isfile(os.path.join(cand, self.config)):
-                return cand
-        raise SystemExit(f"{self.noun} «{name_or_path}» не знойдзена; ёсць: "
-                         f"{', '.join(self.known()) or '—'}")
+            found = os.path.abspath(name_or_path)
+        else:
+            for root in self.roots():
+                cand = os.path.join(root, name_or_path)
+                if os.path.isfile(os.path.join(cand, self.config)):
+                    found = os.path.abspath(cand)
+                    break
+        if found is None:
+            raise SystemExit(f"{self.noun} «{name_or_path}» не знойдзена; ёсць: "
+                             f"{', '.join(self.known()) or '—'}")
+        pid = os.path.basename(found)
+        if not self.local_sub and pid in reserved_local():
+            raise SystemExit(f"{self.noun} «{pid}»: імя занятае папкай local/{pid}/ — "
+                             f"перайменуйце папку праекта")
+        return found
 
 
 GAME = Kind("games", "game.json", "гульня")
 BOOK = Kind("books", "book.json", "кніга", local_sub="books")
 KINDS = {k.name: k for k in (GAME, BOOK)}
+
+
+def reserved_local() -> set[str]:
+    """Падпапкі local/, што не належаць праектам: праект з такім id у local/<id>/ (гульня)
+    сутыкнуўся б з імі. keys/ — catalog.py, dicts/ — dicts.py."""
+    return {"private", "keys", "dicts"} | {k.local_sub for k in KINDS.values() if k.local_sub}
 
 
 def kind_of(path: str) -> Kind | None:
@@ -215,7 +230,7 @@ def _json(path: str) -> dict:
 def load(name_or_path: str) -> Loc:
     d = resolve(name_or_path)
     gid = os.path.basename(d)
-    raw = _json(os.path.join(d, "game.json"))
+    raw = _json(os.path.join(d, GAME.config))
     local = GAME.local(gid)
     return Loc(id=gid, dir=d, local=local, name=raw["name"], engine=raw["engine"],
                source_lang=raw.get("source_lang", "en"),
