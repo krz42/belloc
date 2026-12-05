@@ -12,6 +12,7 @@
   lint       pairs + лінтэр з гласарыем, белымі спісамі і слоўнікамі → build/lint_report.md
              (лішнія опцыі ідуць у лінтэр: --checks, --skip, --max-print …)
   glossary   праверыць glossary.json і сабраць build/glossary.md (--check)
+  facts      рэестр фактаў local/<гульня>/facts.json з кантэкстам радкоў (--pending), facts.py
   idioms     выразы «Антыкалькі» ў рускім слупку → build/idioms.md (для вычыткі; --only-idioms)
   fantasy-report  тэрміны «Дапаможніка для перакладчыкаў фэнтэзі» ў гульні → build/fantasy.md
   batch      пачкі для паралельнай працы: batch status|export|lint|apply <гульня> [пачкі…]
@@ -141,6 +142,8 @@ def main(argv=None):
     with_loc("lint", "лінтэр")
     p = with_loc("glossary", "гласарый")
     p.add_argument("--check", action="store_true")
+    p = with_loc("facts", "рэестр фактаў: кантэкст і састарэлыя цытаты")
+    p.add_argument("--pending", action="store_true", help="без пацверджаных і свежых запісаў")
     p = with_loc("idioms", "устойлівыя выразы ў RU → даклад")
     p.add_argument("--only-idioms", action="store_true", help="толькі выразы з паметай перан./разм.")
     p.add_argument("--out", help="іншы файл даклада")
@@ -251,6 +254,9 @@ def main(argv=None):
                 code |= run_lint(loc, batch.pairs(loc, n),
                                  os.path.join(loc.build, f"lint-{n}.md"), extra) or 0
             return code
+    elif args.cmd == "facts":
+        from . import facts
+        return facts.run(loc.local_path("facts.json"), lambda: facts.table_units(loc), args.pending)
     elif args.cmd == "glossary":
         return glossary.run(loc.glossaries, os.path.join(loc.build, "glossary.md"),
                             loc.name, args.check)
