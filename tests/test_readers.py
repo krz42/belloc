@@ -1,0 +1,222 @@
+"""Чытальнікі дакументаў: HTML, EPUB, DOCX, Markdown, TXT, PDF.
+
+Усе ўзоры ствараюцца ў тэстах; PDF — праз Typst (extra `books`).
+
+    python -X utf8 -m unittest discover -s tests
+"""
+import importlib.util
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+import zipfile
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "core"))
+
+from belloc import documents  # noqa: E402
+from belloc.documents import readers  # noqa: E402
+from belloc.documents.readers.html import parse_html  # noqa: E402
+
+HAS_PDF = all(importlib.util.find_spec(m) for m in ("pdfminer", "pypdf", "typst"))
+
+
+class TempDir(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.dir)
+
+    def path(self, name):
+        return os.path.join(self.dir, name)
+
+
+class BidiTest(unittest.TestCase):
+    def test_hebrew_line(self):
+        # радок, сабраны па x злева направа: словы і літары ў адваротным парадку
+        self.assertEqual(readers.visual_to_logical("ילטומ יתריע"), "עירתי מוטלי")
+
+    def test_numbers_and_brackets(self):
+        # OCR запісвае дужку такой, якой яна надрукавана: «(» злева ад 1927
+        self.assertEqual(readers.visual_to_logical("(1927) הנש"), "שנה (1927)")
+        self.assertEqual(readers.visual_to_logical("Minsk ךרד"), "דרך Minsk")
+
+    def test_is_rtl(self):
+        self.assertTrue(readers.is_rtl("שנה 1927"))
+        self.assertFalse(readers.is_rtl("Year 1927"))
+
+    def test_join_lines(self):
+        self.assertEqual(readers.join_lines(["A long sen-", "tence here."]), "A long sentence here.")
+        self.assertEqual(readers.join_lines(["Minsk-", "Pinsk"]), "Minsk- Pinsk")
+
+
+class HtmlTest(unittest.TestCase):
+    HTML = """<html><head><title>Test book</title><style>p{}</style></head><body>
+    <nav><p>Menu</p></nav>
+    <h1 id="c1">Chapter one</h1>
+    <p>A <i>quiet</i> town by the river.<a epub:type="noteref" href="#n1">1</a></p>
+    <blockquote><p>An old saying.</p></blockquote>
+    <ul><li>First</li><li>Second</li></ul>
+    <p>See <a href="#c1">1</a> above.</p>
+    <table><tr><th>Year</th><th>Event</th></tr><tr><td>1900</td><td>Fair</td></tr></table>
+    <img src="mill.png" alt="A wooden mill">
+    <aside epub:type="footnote" id="n1"><p>1. Near the mill. <a href="#r1">↩</a></p></aside>
+    <aside epub:type="footnote" id="n2"><p>An orphan note.</p></aside>
+    </body></html>"""
+
+    def setUp(self):
+        self.src = parse_html(self.HTML, "ch1.xhtml", lambda src: b"PNG" if src == "mill.png" else None)
+        self.bodies = [b.body for b in self.src.blocks]
+
+    def test_blocks(self):
+        self.assertEqual(self.bodies[:6], [
+            "# Chapter one", "A *quiet* town by the river.[^n1]", "> An old saying.",
+            "- First", "- Second", "See 1 above."])
+        self.assertNotIn("Menu", " ".join(self.bodies))
+        self.assertEqual(self.src.meta["title"], "Test book")
+
+    def test_anchor(self):
+        self.assertEqual(self.src.blocks[0].anchor, "ch1.xhtml#c1")
+
+    def test_note_attached_and_cleaned(self):
+        note = self.src.blocks[1].notes[0]
+        self.assertEqual((note.label, note.text), ("n1", "Near the mill."))
+
+    def test_orphan_note_is_own_block(self):
+        last = self.src.blocks[-1]
+        self.assertEqual((last.body, last.notes[0].text), ("", "An orphan note."))
+
+    def test_table_and_image(self):
+        self.assertIn("| Year | Event |\n|---|---|\n| 1900 | Fair |", self.bodies)
+        self.assertIn("![A wooden mill](images/mill.png)", self.bodies)
+        self.assertEqual(self.src.images, {"mill.png": b"PNG"})
+
+    def test_blocks_parse_back(self):
+        readers.renumber(self.src.blocks)
+        again = documents.parse(documents.dump(self.src.blocks))
+        self.assertEqual([b.body for b in again], self.bodies)
+
+
+class EpubTest(TempDir):
+    def make(self):
+        path = self.path("book.epub")
+        with zipfile.ZipFile(path, "w") as z:
+            z.writestr("mimetype", "application/epub+zip")
+            z.writestr("META-INF/container.xml", """<?xml version="1.0"?>
+<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+<rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>""")
+            z.writestr("OEBPS/content.opf", """<?xml version="1.0"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+<dc:title>Test</dc:title><dc:creator>A. Author</dc:creator><dc:language>en</dc:language></metadata>
+<manifest><item id="a" href="text/ch1.xhtml" media-type="application/xhtml+xml"/>
+<item id="b" href="text/notes.xhtml" media-type="application/xhtml+xml"/>
+<item id="i" href="img/pic.png" media-type="image/png"/></manifest>
+<spine><itemref idref="a"/><itemref idref="b"/></spine></package>""")
+            z.writestr("OEBPS/text/ch1.xhtml", """<html xmlns="http://www.w3.org/1999/xhtml"><body>
+<h1>One</h1><p>Text.<a epub:type="noteref" href="notes.xhtml#fn1">1</a></p>
+<img src="../img/pic.png" alt="A picture of a horse"/></body></html>""")
+            z.writestr("OEBPS/text/notes.xhtml", """<html xmlns="http://www.w3.org/1999/xhtml"><body>
+<aside epub:type="endnote" id="fn1"><p>A note from another file.</p></aside></body></html>""")
+            z.writestr("OEBPS/img/pic.png", b"PNGDATA")
+        return path
+
+    def test_read(self):
+        src = readers.read(self.make())
+        self.assertEqual(src.meta, {"title": "Test", "author": "A. Author", "language": "en"})
+        self.assertEqual([b.body for b in src.blocks],
+                         ["# One", "Text.[^fn1]", "![A picture of a horse](images/pic.png)"])
+        self.assertEqual(src.blocks[1].notes[0].text, "A note from another file.")
+        self.assertEqual(src.images, {"pic.png": b"PNGDATA"})
+        self.assertEqual([b.id for b in src.blocks], ["p1", "p2", "p3"])
+
+
+class DocxTest(TempDir):
+    def make(self):
+        W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+        path = self.path("doc.docx")
+        with zipfile.ZipFile(path, "w") as z:
+            z.writestr("word/styles.xml", f"""<w:styles {W}>
+<w:style w:styleId="Zagolovok1"><w:name w:val="heading 1"/></w:style></w:styles>""")
+            z.writestr("word/document.xml", f"""<w:document {W}><w:body>
+<w:p><w:pPr><w:pStyle w:val="Zagolovok1"/></w:pPr><w:r><w:t>Title here</w:t></w:r></w:p>
+<w:p><w:r><w:t xml:space="preserve">Plain </w:t></w:r><w:r><w:rPr><w:i/></w:rPr><w:t>slanted</w:t></w:r>
+<w:r><w:rPr><w:i/></w:rPr><w:t xml:space="preserve"> words</w:t></w:r><w:r><w:t>.</w:t></w:r>
+<w:r><w:footnoteReference w:id="2"/></w:r></w:p>
+<w:p><w:pPr><w:numPr><w:ilvl w:val="0"/></w:numPr></w:pPr><w:r><w:t>Item</w:t></w:r></w:p>
+<w:tbl><w:tr><w:tc><w:p><w:r><w:t>a</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>b</w:t></w:r></w:p></w:tc></w:tr></w:tbl>
+</w:body></w:document>""")
+            z.writestr("word/footnotes.xml", f"""<w:footnotes {W}>
+<w:footnote w:type="separator" w:id="0"><w:p><w:r><w:t>---</w:t></w:r></w:p></w:footnote>
+<w:footnote w:id="2"><w:p><w:r><w:t>The footnote.</w:t></w:r></w:p></w:footnote></w:footnotes>""")
+        return path
+
+    def test_read(self):
+        src = readers.read(self.make())
+        self.assertEqual([b.body for b in src.blocks],
+                         ["# Title here", "Plain *slanted words*.[^f2]", "- Item", "| a | b |\n|---|---|"])
+        self.assertEqual(src.blocks[1].notes[0].text, "The footnote.")
+
+
+class TextTest(TempDir):
+    def test_txt(self):
+        with open(self.path("a.txt"), "w", encoding="utf-8") as f:
+            f.write("First line\nof a paragraph.\n\n\nSecond.\n")
+        src = readers.read(self.path("a.txt"))
+        self.assertEqual([b.body for b in src.blocks], ["First line of a paragraph.", "Second."])
+
+    def test_markdown(self):
+        with open(self.path("a.md"), "w", encoding="utf-8") as f:
+            f.write("---\ntitle: Test\nlang: en\n---\n\n# Head\n\nText.[^x]\n\n```\ncode\n\nmore\n```\n\n"
+                    "[^x]: A note.\n\n    Its second paragraph.\n")
+        src = readers.read(self.path("a.md"))
+        self.assertEqual(src.meta, {"title": "Test", "language": "en"})
+        self.assertEqual([b.body for b in src.blocks], ["# Head", "Text.[^x]", "```\ncode\n\nmore\n```"])
+        self.assertEqual(src.blocks[1].notes[0].text, "A note.\n\nIts second paragraph.")
+
+    def test_unknown_format(self):
+        with self.assertRaises(ValueError):
+            readers.read(self.path("a.odt"))
+
+
+@unittest.skipUnless(HAS_PDF, "патрэбны extra books: pdfminer.six, pypdf, typst")
+class PdfTest(TempDir):
+    def make(self):
+        import typst
+        lorem = "The river ran slowly past the mill and the fields of the little town in summer. " * 3
+        src = f"""#set page(width: 150mm, height: 200mm, margin: 20mm,
+  header: context [Running head #counter(page).display()])
+#set par(first-line-indent: (amount: 2em, all: true), justify: true, spacing: 0.65em)
+#set text(size: 10pt)
+#text(size: 18pt)[Chapter One]
+
+{lorem}
+
+{lorem} {lorem} {lorem} {lorem} {lorem} {lorem} {lorem} {lorem} {lorem} {lorem} {lorem}
+
+Last paragraph.#footnote[A small note.]
+"""
+        with open(self.path("a.typ"), "w", encoding="utf-8") as f:
+            f.write(src)
+        typst.compile(self.path("a.typ"), output=self.path("a.pdf"))
+        return self.path("a.pdf")
+
+    def test_read(self):
+        src = readers.read(self.make())
+        bodies = [b.body for b in src.blocks]
+        self.assertEqual(bodies[0], "# Chapter One")
+        self.assertTrue(bodies[1].startswith("The river ran slowly"))
+        self.assertTrue(all("Running head" not in b for b in bodies))
+        long = [b for b in src.blocks if len(b.body) > 1500]
+        self.assertEqual(len(long), 1)
+        self.assertEqual(long[0].anchor, "1-2")
+        # знак зноскі (верхні індэкс шрыфту) звязаны з зноскай той жа старонкі
+        last = next(b for b in src.blocks if b.body.startswith("Last paragraph."))
+        self.assertEqual(last.body, "Last paragraph.[^n2-1]")
+        self.assertEqual([(n.label, n.text) for n in last.notes], [("n2-1", "A small note.")])
+        self.assertEqual(documents.problems(src.blocks), [])
+        self.assertEqual(set(src.pages.values()), {"text"})
+
+
+if __name__ == "__main__":
+    unittest.main()
