@@ -34,7 +34,7 @@ book.json:
 
 Пераклад пазначаецца як нейрапераклад (contributors з role translator).
 Назва файлаў — «{Назва} — {Аўтар}» беларускай лацінкай з дыякрытыкай:
-«Majo miastečka Motal — Chaim Čamiarynski.epub».
+«Majo miastečka Motal — Chajim Čamiarynski.epub».
 """
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ import json
 import os
 import re
 import unicodedata
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from belloc import config
 from belloc.documents import NOTE_MARKS, Block
@@ -65,6 +65,7 @@ _IOTATED = {"е": "e", "ё": "o", "ю": "u", "я": "a"}
 _SOFTEN = {"n": "ń", "s": "ś", "z": "ź", "c": "ć"}
 _VOWELS = set("аеёіоуыэюя")
 _APOSTROPHES = set("’'ʼ")
+_CYRILLIC = set(_BASE) | set(_IOTATED) | {"л", "ь"}
 
 
 def lacinka(text: str) -> str:
@@ -72,7 +73,9 @@ def lacinka(text: str) -> str:
 
     «Маё мястэчка Моталь» → «Majo miastečka Motal». Л цвёрдае — ł, мяккае — l;
     ь мякчыць папярэднюю (ń ś ź ć); е ё ю я — je… у пачатку слова, пасля
-    галоснай, ў і апострафа, ie… пасля зычнай, e… пасля л. Іншыя знакі — як ёсць.
+    галоснай, ў і апострафа, ie… пасля зычнай, e… пасля л; і пасля галоснай
+    і апострафа — ji (краіна → krajina). Апостраф паміж літарамі знікае,
+    іншыя знакі — як ёсць.
     """
     out: list[str] = []
     prev = ""                      # папярэдняя літара кірыліцы (малая) або «»
@@ -80,12 +83,14 @@ def lacinka(text: str) -> str:
     for i, ch in enumerate(chars):
         low = ch.lower()
         nxt = chars[i + 1].lower() if i + 1 < len(chars) else ""
-        if low in _APOSTROPHES and prev:
+        if low in _APOSTROPHES and prev and nxt in _CYRILLIC:
             prev = "’"
             continue
         if low == "ь":
-            if out and out[-1] and out[-1][-1] in _SOFTEN:
-                out[-1] = out[-1][:-1] + _SOFTEN[out[-1][-1]]
+            last = out[-1][-1:] if out else ""
+            if last.lower() in _SOFTEN:
+                soft = _SOFTEN[last.lower()]
+                out[-1] = out[-1][:-1] + (soft.upper() if last.isupper() else soft)
             prev = "ь"
             continue
         if low in _IOTATED:
@@ -96,6 +101,8 @@ def lacinka(text: str) -> str:
                 piece = "j" + v
             else:
                 piece = "i" + v
+        elif low == "і" and (prev in _VOWELS or prev == "’"):
+            piece = "ji"
         elif low == "л":
             piece = "l" if nxt in ("е", "ё", "ю", "я", "і", "ь") else "ł"
         elif low in _BASE:
@@ -159,6 +166,8 @@ def validate(raw: dict) -> list[str]:
         errors.append("«source.url» — толькі https://")
     if not _text(raw.get("original")):
         errors.append("няма «original» (файл арыгінала ў local/books/<id>/original/ або https://…)")
+    elif re.match(r"[a-z][a-z0-9+.-]*://", raw["original"], re.I) and not raw["original"].startswith("https://"):
+        errors.append("«original»: адрас — толькі https://")
     units = raw.get("units", [])
     if not isinstance(units, list) or not units:
         errors.append("«units»: спіс частак, хоць адна")
@@ -180,17 +189,30 @@ def validate(raw: dict) -> list[str]:
             errors.append(f"«units» {uid}: start — блок вынятага тэксту, напр. «p57»")
         if pages is not None and start is not None:
             errors.append(f"«units» {uid}: або pages, або start")
-    if len(units) > 1 and any(isinstance(u, dict) and u.get("pages") is None and u.get("start") is None
-                              for u in units):
+    dicts = [u for u in units if isinstance(u, dict)]
+    if len(units) > 1 and any(u.get("pages") is None and u.get("start") is None for u in dicts):
         errors.append("«units»: калі частак некалькі, кожная мае pages або start")
+    if any(u.get("pages") is not None for u in dicts) and any(u.get("start") is not None for u in dicts):
+        errors.append("«units»: у адной кнізе часткі або ўсе па pages, або ўсе па start")
+    starts = [int(u["start"][1:]) for u in dicts
+              if isinstance(u.get("start"), str) and re.fullmatch(r"p\d+", u["start"])]
+    if any(a >= b for a, b in zip(starts, starts[1:])):
+        errors.append("«units»: start ідуць па парадку блокаў")
     notes = raw.get("notes", {})
     if not isinstance(notes, dict):
         errors.append("«notes» — аб'ект з marks і kinds")
     else:
-        for kind in notes.get("marks", {}):
+        marks, kinds = notes.get("marks", {}), notes.get("kinds", {})
+        if not isinstance(marks, dict):
+            errors.append("«notes.marks» — аб'ект {від: подпіс}")
+            marks = {}
+        if not isinstance(kinds, dict):
+            errors.append("«notes.kinds» — аб'ект {метка: від}")
+            kinds = {}
+        for kind in marks:
             if kind not in NOTE_MARKS:
                 errors.append(f"«notes.marks»: невядомы від «{kind}»")
-        for label, kind in notes.get("kinds", {}).items():
+        for label, kind in kinds.items():
             if kind not in NOTE_MARKS:
                 errors.append(f"«notes.kinds» {label}: невядомы від «{kind}»")
     return errors
@@ -231,8 +253,10 @@ class Book:
     def original(self) -> str:
         """Файл арыгінала (у local/books/<id>/original/) або URL."""
         name = self.raw.get("original", "")
-        if re.match(r"https?://", name):
+        if name.startswith("https://"):
             return name
+        if re.match(r"[a-z][a-z0-9+.-]*://", name, re.I):
+            raise ValueError(f"«original»: адрас — толькі https://: {name}")
         return inside(self.local_path("original"), name)
 
     @property
@@ -264,7 +288,7 @@ class Book:
 
     @property
     def file_stem(self) -> str:
-        """«Majo miastečka Motal — Chaim Čamiarynski»."""
+        """«Majo miastečka Motal — Chajim Čamiarynski»."""
         name = self.raw.get("file_name") or f"{lacinka(self.title)} — {lacinka(self.author_be)}"
         return safe_file_name(name)
 
@@ -290,18 +314,23 @@ def split(blocks: list[Block], units: list[dict]) -> dict[str, list[Block]]:
     """Вынятая плынь блокаў (p1…pN) → часткі; у кожнай нумары нанова з p1.
 
     pages — блокі, чыя першая старонка ў межах; start — з гэтага блока да
-    пачатку наступнай часткі. Блокі па-за ўсімі часткамі (тытул, выхадныя
+    пачатку наступнай часткі (па парадку). Блокі вяртаюцца копіямі, зыходныя
+    не мяняюцца. Блокі па-за ўсімі часткамі (тытул, выхадныя
     даныя) не трапляюць нікуды.
     """
     from belloc.documents import pages as page_range
     out: dict[str, list[Block]] = {u["id"]: [] for u in units}
-    if len(units) == 1 and "pages" not in units[0] and "start" not in units[0]:
+    by_pages = [u.get("pages") is not None for u in units]
+    by_start = [u.get("start") is not None for u in units]
+    if any(by_pages) and any(by_start):
+        raise ValueError("часткі або ўсе па pages, або ўсе па start")
+    if len(units) == 1 and not by_pages[0] and not by_start[0]:
         out[units[0]["id"]] = list(blocks)
-    elif any("pages" in u for u in units):
+    elif any(by_pages):
         for b in blocks:
             p = page_range(b.anchor)
             for u in units:
-                if p and u.get("pages") and u["pages"][0] <= p[0] <= u["pages"][1]:
+                if p and u.get("pages") is not None and u["pages"][0] <= p[0] <= u["pages"][1]:
                     out[u["id"]].append(b)
                     break
     else:
@@ -310,11 +339,11 @@ def split(blocks: list[Block], units: list[dict]) -> dict[str, list[Block]]:
         for u in units:
             if u["start"] not in index:
                 raise ValueError(f"частка {u['id']}: блока {u['start']} няма ў вынятым тэксце")
+            if starts and index[u["start"]] <= starts[-1]:
+                raise ValueError(f"частка {u['id']}: блок {u['start']} не пасля пачатку папярэдняй часткі")
             starts.append(index[u["start"]])
         bounds = starts + [len(blocks)]
         for u, a, b in zip(units, bounds, bounds[1:]):
             out[u["id"]] = blocks[a:b]
-    for unit_blocks in out.values():
-        for i, b in enumerate(unit_blocks, 1):
-            b.id = f"p{i}"
-    return out
+    return {uid: [replace(b, id=f"p{i}") for i, b in enumerate(unit_blocks, 1)]
+            for uid, unit_blocks in out.items()}

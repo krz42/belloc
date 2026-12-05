@@ -31,10 +31,12 @@ class LacinkaTest(unittest.TestCase):
     def test_words(self):
         cases = {
             "Маё мястэчка Моталь": "Majo miastečka Motal",
-            "Хаім Чамярынскі": "Chaim Čamiarynski",
+            "Хаім Чамярынскі": "Chajim Čamiarynski",
             "Беларусь": "Biełaruś", "сям’я": "siamja", "Лявон": "Lavon", "Вільня": "Vilnia",
             "дзень": "dzień", "Ўладзімір": "Ŭładzimir", "Ян": "Jan", "лён": "lon", "ЧАХ": "ČACH",
             "Пётр": "Piotr", "Слуцак": "Słucak", "Minsk 1927!": "Minsk 1927!",
+            "ДЗЕНЬ": "DZIEŃ", "Дзень": "Dzień", "сям’і": "siamji", "краіна": "krajina", "КРАІНА": "KRAJINA",
+            "Іван": "Ivan", "‘слова’": "‘słova’", "словы’ і": "słovy’ i", "аб’ём'": "abjom'",
         }
         for cyr, lat in cases.items():
             with self.subTest(cyr=cyr):
@@ -76,9 +78,18 @@ class ValidateTest(unittest.TestCase):
         self.assertTrue(self.errors(units=[{"id": "a", "pages": [1, 2], "start": "p1"}]))
         self.assertTrue(self.errors(units=[{"id": "a", "start": "p1"}, {"id": "b"}]))
         self.assertEqual(self.errors(units=[{"id": "text"}]), [])
+        self.assertTrue(self.errors(units=[{"id": "a", "pages": [1, 2]}, {"id": "b", "start": "p9"}]))
+        self.assertTrue(self.errors(units=[{"id": "a", "start": "p9"}, {"id": "b", "start": "p3"}]))
+        self.assertEqual(self.errors(units=[{"id": "a", "start": "p3"}, {"id": "b", "start": "p9"}]), [])
 
     def test_note_kinds(self):
         self.assertTrue(self.errors(notes={"kinds": {"n1": "boss"}}))
+        self.assertTrue(self.errors(notes={"marks": ["editor"]}))
+        self.assertTrue(self.errors(notes={"kinds": "editor"}))
+
+    def test_original_url(self):
+        self.assertEqual(self.errors(original="https://x.org/b.pdf"), [])
+        self.assertTrue(self.errors(original="http://x.org/b.pdf"))
 
     def test_book_id(self):
         self.assertIsNone(book.check_id("tshemerinsky-motele"))
@@ -110,8 +121,15 @@ class BookTest(unittest.TestCase):
         with self.assertRaises(BaseException):
             self.book.original
 
+    def test_original_https_only(self):
+        self.book.raw["original"] = "https://x.org/b.pdf"
+        self.assertEqual(self.book.original, "https://x.org/b.pdf")
+        self.book.raw["original"] = "http://x.org/b.pdf"
+        with self.assertRaises(ValueError):
+            self.book.original
+
     def test_file_stem(self):
-        self.assertEqual(self.book.file_stem, "Majo miastečka Motal — Chaim Čamiarynski")
+        self.assertEqual(self.book.file_stem, "Majo miastečka Motal — Chajim Čamiarynski")
         self.book.raw["file_name"] = "Свая назва"
         self.assertEqual(self.book.file_stem, "Свая назва")
 
@@ -138,6 +156,23 @@ class SplitTest(unittest.TestCase):
 
     def test_single_unit(self):
         self.assertEqual(len(book.split(self.flow(), [{"id": "text"}])["text"]), 5)
+
+    def test_pages_null_is_no_pages(self):
+        parts = book.split(self.flow(), [{"id": "text", "pages": None}])
+        self.assertEqual(len(parts["text"]), 5)
+
+    def test_mixed_units(self):
+        with self.assertRaises(ValueError):
+            book.split(self.flow(), [{"id": "a", "pages": [1, 3]}, {"id": "b", "start": "p4"}])
+
+    def test_start_out_of_order(self):
+        with self.assertRaises(ValueError):
+            book.split(self.flow(), [{"id": "a", "start": "p4"}, {"id": "b", "start": "p2"}])
+
+    def test_caller_blocks_untouched(self):
+        flow = self.flow()
+        book.split(flow, [{"id": "ch01", "start": "p2"}, {"id": "ch02", "start": "p4"}])
+        self.assertEqual([b.id for b in flow], ["p1", "p2", "p3", "p4", "p5"])
 
     def test_unknown_start(self):
         with self.assertRaises(ValueError):
