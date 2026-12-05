@@ -29,7 +29,7 @@ GOOD = """<!-- p1 -->
 <!-- p2 -->
 Рака была шырокая.[^1][^t1]
 
-[^1]: Каля млына.
+[^1]: Зноска аўтара. Каля млына.
 [^t1]: Зноска перакладчыка. Млын стаяў на поўначы.
 
 <!-- p3 -->
@@ -60,7 +60,7 @@ class CheckTest(unittest.TestCase):
 
     def test_notes(self):
         self.assertIn("p2: зноска арыгінала [^1] не перакладзена",
-                      found(GOOD.replace("[^1][^t1]", "[^t1]").replace("[^1]: Каля млына.\n", "")))
+                      found(GOOD.replace("[^1][^t1]", "[^t1]").replace("[^1]: Зноска аўтара. Каля млына.\n", "")))
         self.assertIn("p2: зноска [^t1] не з арыгінала — пачні яе з «Зноска перакладчыка»",
                       found(GOOD.replace("Зноска перакладчыка. ", "")))
 
@@ -90,18 +90,74 @@ class CheckTest(unittest.TestCase):
     def test_skeleton(self):
         sk = translation.skeleton(SOURCE)
         text = documents.dump(sk, anchors=False)
-        self.assertEqual(documents.parse(text)[0].src_hash, translation.short_hash(SOURCE[0]))
+        self.assertEqual(documents.parse(text)[0].orig_hash, translation.short_hash(SOURCE[0]))
         self.assertEqual(found(text).count("p1: пусты пераклад"), 1)
 
 
+class ReviewCasesTest(unittest.TestCase):
+    def test_malformed_hash_is_an_error_not_text(self):
+        with self.assertRaises(documents.DocumentError) as cm:
+            documents.parse("<!-- p1 -->\nА.\n\n<!-- p2 #3f2a9c1d0a1b2c3d -->\nБ.\n")
+        self.assertIn("хэш у пазнацы p2", str(cm.exception))
+
+    def test_stamp_keeps_stale_hash_unless_reviewed(self):
+        blocks = documents.parse(GOOD)
+        translation.stamp(SOURCE, blocks)
+        blocks[1].orig_hash = "00000000"
+        self.assertEqual(translation.stamp(SOURCE, blocks), 0)
+        self.assertEqual(blocks[1].orig_hash, "00000000")
+        self.assertEqual(translation.stamp(SOURCE, blocks, ids={"p2"}), 1)
+        self.assertEqual(blocks[1].orig_hash, translation.short_hash(SOURCE[1]))
+
+    def test_author_note_needs_mark_when_translator_notes_exist(self):
+        self.assertIn("p2: зноска [^1] мусіць пачынацца з «Зноска аўтара»",
+                      found(GOOD.replace("Зноска аўтара. ", "")))
+        # без зносак перакладчыка і з адным відам — метка не патрэбна
+        plain = GOOD.replace("[^t1]: Зноска перакладчыка. Млын стаяў на поўначы.\n", "")
+        plain = plain.replace("[^t1]", "").replace("Зноска аўтара. ", "")
+        self.assertEqual(found(plain), [])
+        # віды ўсёй кнігі
+        self.assertIn("p2: зноска [^1] мусіць пачынацца з «Зноска аўтара»",
+                      found(plain, book_kinds={"author", "editor"}))
+
+    def test_body_where_source_has_only_notes(self):
+        source = documents.parse("<!-- p1 -->\n[^n1]: Orphan note.\n")
+        text = "<!-- p1 -->\nНейкі тэкст.[^n1]\n\n[^n1]: Зноска.\n"
+        self.assertEqual([str(f) for f in translation.check(source, documents.parse(text))],
+                         ["p1: у арыгінале ў блоку толькі зноскі — тэкст перанясі ў іншы блок"])
+
+    def test_empty_block_reported_once(self):
+        text = documents.dump(translation.skeleton(SOURCE), anchors=False)
+        self.assertEqual(found(text).count("p2: пусты пераклад"), 1)
+        self.assertNotIn("p2: пусты блок", found(text))
+        self.assertNotIn("p2: зноска арыгінала [^1] не перакладзена", found(text))
+
+    def test_untranslated_note(self):
+        self.assertIn("p2: зноска [^1] без перакладу",
+                      found(GOOD.replace("Зноска аўтара. Каля млына.", "Near the mill.").replace(
+                          "[^t1]: Зноска перакладчыка. Млын стаяў на поўначы.\n", "").replace("[^t1]", "")))
+
+
 class PairsTest(unittest.TestCase):
+    def test_same_source_text_twice(self):
+        source = documents.parse("<!-- p1 -->\nChapter one\n\n<!-- p2 -->\nChapter one\n")
+        dst = documents.parse("<!-- p1 -->\nГлава першая\n\n<!-- p2 -->\nГлава першэя\n")
+        paired, _ = translation.pairs(source, dst)
+        self.assertEqual(sorted(paired.values()), ["Глава першая", "Глава першэя"])
+
+    def test_image_without_source_alt(self):
+        source = documents.parse("<!-- p1 -->\n![](images/mill.png)\n")
+        dst = documents.parse("<!-- p1 -->\n![Драўляны млын на беразе](images/mill.png)\n")
+        self.assertEqual(translation.pairs(source, dst, "ch01"),
+                         ({}, {"ch01/p1/alt": "Драўляны млын на беразе"}))
+
     def test_pairs_and_translator_notes(self):
         paired, mono = translation.pairs(SOURCE, documents.parse(GOOD), "ch01")
         self.assertEqual(paired, {"Chapter one": "Глава першая",
                                   "The river was wide.": "Рака была шырокая.",
-                                  "Near the mill.": "Каля млына.",
-                                  "images/mill.png": "Драўляны млын на беразе ракі"})
-        self.assertEqual(mono, {"ch01/p2/^t1": "Зноска перакладчыка. Млын стаяў на поўначы."})
+                                  "Near the mill.": "Зноска аўтара. Каля млына."})
+        self.assertEqual(mono, {"ch01/p2/^t1": "Зноска перакладчыка. Млын стаяў на поўначы.",
+                                "ch01/p3/alt": "Драўляны млын на беразе ракі"})
 
 
 if __name__ == "__main__":

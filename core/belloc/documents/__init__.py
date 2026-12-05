@@ -51,7 +51,7 @@ NOTE_MARKS = {"author": "Зноска аўтара", "editor": "Зноска р�
               "translator": "Зноска перакладчыка"}
 
 ID = r"p\d+[a-z]?"
-MARK_RE = re.compile(r"^<!--\s*(" + ID + r")(?:\s+#([0-9a-f]{8}))?(?:\s*:\s*(.*?))?\s*-->[ \t]*$", re.M)
+MARK_RE = re.compile(r"^<!--\s*(" + ID + r")(?:\s+#([^\s:>]*))?(?:\s*:\s*(.*?))?\s*-->[ \t]*$", re.M)
 NOTE_DEF_RE = re.compile(r"^\[\^([^\]\s]+)\]:[ \t]?(.*)$")
 NOTE_REF_RE = re.compile(r"\[\^([^\]\s]+)\](?!:)")
 IMAGE_RE = re.compile(r"^!\[(?P<alt>[^\]]*)\]\((?:<(?P<src2>[^>\n]+)>|(?P<src>(?:[^()\s]|\([^()\s]*\))+))"
@@ -87,7 +87,7 @@ class Block:
     anchor: str = ""                       # месца ў крыніцы (толькі ў арыгінале)
     notes: list[Note] = field(default_factory=list)
     line: int = 0                          # радок пазнакі ў файле
-    src_hash: str = ""                     # у перакладзе: хэш арыгінала, з якога перакладзена
+    orig_hash: str = ""                    # у перакладзе: хэш арыгінала, з якога перакладзена
 
     @property
     def kind(self) -> str:
@@ -199,7 +199,10 @@ def parse(text: str) -> list[Block]:
         if m.group(1) in seen:
             errors.append(f"радок {line}: паўторны блок {m.group(1)}")
         seen.add(m.group(1))
-        blocks.append(Block(m.group(1), body, (m.group(3) or "").strip(), notes, line, m.group(2) or ""))
+        mark_hash = m.group(2) or ""
+        if mark_hash and not re.fullmatch(r"[0-9a-f]{8}", mark_hash):
+            errors.append(f"радок {line}: хэш у пазнацы {m.group(1)} — 8 знакаў 0-9a-f, а не «{mark_hash}»")
+        blocks.append(Block(m.group(1), body, (m.group(3) or "").strip(), notes, line, mark_hash))
     labels = [n.label for b in blocks for n in b.notes]
     for label in sorted({x for x in labels if labels.count(x) > 1}):
         errors.append(f"зноска [^{label}] азначана некалькі разоў")
@@ -220,7 +223,7 @@ def dump(blocks: list[Block], anchors: bool = True) -> str:
     """Блокі → тэкст файла. anchors=False — для перакладу (пазнакі без якароў)."""
     parts = []
     for b in blocks:
-        head = f"{b.id} #{b.src_hash}" if b.src_hash else b.id
+        head = f"{b.id} #{b.orig_hash}" if b.orig_hash else b.id
         mark = f"<!-- {head}: {b.anchor} -->" if anchors and b.anchor else f"<!-- {head} -->"
         chunk = [mark, b.body] if b.body else [mark]
         if b.notes:

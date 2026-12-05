@@ -45,17 +45,21 @@ def skeleton(source: list[Block]) -> list[Block]:
     return [Block(b.id, "", "", [], 0, short_hash(b)) for b in source]
 
 
-def stamp(source: list[Block], translation: list[Block]) -> int:
-    """Ставіць у пазнакі перакладу хэш арыгінала (пасля праверкі блока).
+def stamp(source: list[Block], translation: list[Block], ids: set[str] | None = None) -> int:
+    """Ставіць у пазнакі перакладу хэш арыгінала.
 
-    Вяртае колькасць зменаў. Хэш ставіцца толькі перакладзеным блокам.
+    Без ids — толькі перакладзеным блокам, у якіх хэша яшчэ няма: стары хэш
+    (арыгінал змяніўся) застаецца, пакуль блок не пераглядзелі. ids — блокі,
+    якія пераглядзелі: ім хэш абнаўляецца. Вяртае колькасць зменаў.
     """
     by_id = {b.id: b for b in source}
     changed = 0
     for t in translation:
         s = by_id.get(t.id)
-        if s is not None and (t.body or t.notes) and t.src_hash != short_hash(s):
-            t.src_hash = short_hash(s)
+        if s is None or not (t.body or t.notes) or t.orig_hash == short_hash(s):
+            continue
+        if (t.id in ids) if ids is not None else not t.orig_hash:
+            t.orig_hash = short_hash(s)
             changed += 1
     return changed
 
@@ -70,12 +74,30 @@ def _has_letters(text: str) -> bool:
     return any(ch.isalpha() for ch in text)
 
 
+def note_kinds(source: list[Block], translation: list[Block], kinds: dict[str, str],
+               marks: dict[str, str]) -> set[str]:
+    """Віды зносак у пары: арыгінала (па kinds) і перакладчыка (у перакладзе)."""
+    found = {kinds.get(n.label, "author") for b in source for n in b.notes}
+    src_labels = {n.label for b in source for n in b.notes}
+    if any(n.label not in src_labels for b in translation for n in b.notes):
+        found.add("translator")
+    return found
+
+
 def check(source: list[Block], translation: list[Block],
-          kinds: dict[str, str] | None = None, marks: dict[str, str] | None = None) -> list[Finding]:
-    """Праверкі пары. kinds — від зноскі арыгінала па метцы (па змаўчанні аўтарская),
-    marks — меткі відаў («Зноска перакладчыка» …), можна задаць свае."""
+          kinds: dict[str, str] | None = None, marks: dict[str, str] | None = None,
+          book_kinds: set[str] | None = None) -> list[Finding]:
+    """Праверкі пары.
+
+    kinds — від зноскі арыгінала па метцы (па змаўчанні аўтарская); marks —
+    меткі відаў («Зноска перакладчыка» …), можна задаць свае; book_kinds — віды
+    зносак ва ўсёй кнізе (па змаўчанні — у гэтай пары). Калі відаў больш за
+    адзін, кожная зноска арыгінала пачынаецца з меткі свайго віду.
+    """
     kinds = kinds or {}
     marks = {**NOTE_MARKS, **(marks or {})}
+    if book_kinds is None:
+        book_kinds = note_kinds(source, translation, kinds, marks)
     out: list[Finding] = []
     src_ids = [b.id for b in source]
     dst_ids = [b.id for b in translation]
@@ -88,46 +110,64 @@ def check(source: list[Block], translation: list[Block],
     if common != [x for x in src_ids if x in set(dst_ids)]:
         out.append(Finding("error", "", "блокі перакладу ідуць не ў парадку арыгінала"))
 
-    # колькі відаў зносак у арыгінале: калі больш за адзін, кожная мае сваю метку
-    src_kinds = {kinds.get(n.label, "author") for b in source for n in b.notes}
+    empty = set()
     for t in translation:
         s = src_by_id.get(t.id)
         if s is None:
             continue
         if not t.body and s.body:
             out.append(Finding("error", t.id, "пусты пераклад"))
-            continue
-        if t.body and s.body and _kind_signature(t) != _kind_signature(s):
+            empty.add(t.id)
+        elif t.body and not s.body:
+            out.append(Finding("error", t.id, "у арыгінале ў блоку толькі зноскі — тэкст перанясі ў іншы блок"))
+        elif t.body and _kind_signature(t) != _kind_signature(s):
             out.append(Finding("error", t.id, f"від блока «{' '.join(map(str, _kind_signature(t)))}», "
                                               f"а ў арыгінале «{' '.join(map(str, _kind_signature(s)))}»"))
         dst_notes = {n.label: n for n in t.notes}
         for n in s.notes:
             if n.label not in dst_notes:
-                out.append(Finding("error", t.id, f"зноска арыгінала [^{n.label}] не перакладзена"))
+                if t.id not in empty:
+                    out.append(Finding("error", t.id, f"зноска арыгінала [^{n.label}] не перакладзена"))
                 continue
-            kind = kinds.get(n.label, "author")
-            mark = marks.get(kind)
-            if len(src_kinds) > 1 and mark and not dst_notes[n.label].text.startswith(mark):
+            got = dst_notes[n.label].text
+            mark = marks.get(kinds.get(n.label, "author"))
+            if len(book_kinds) > 1 and mark and not got.startswith(mark):
                 out.append(Finding("error", t.id, f"зноска [^{n.label}] мусіць пачынацца з «{mark}»"))
+            if got == n.text and _has_letters(n.text):
+                out.append(Finding("warning", t.id, f"зноска [^{n.label}] без перакладу"))
         src_labels = {n.label for n in s.notes}
         for n in t.notes:
             if n.label not in src_labels and note_kind(n.text, marks) != "translator":
                 out.append(Finding("error", t.id, f"зноска [^{n.label}] не з арыгінала — "
                                                   f"пачні яе з «{marks['translator']}»"))
-        if t.src_hash and t.src_hash != short_hash(s):
+        if t.orig_hash and t.orig_hash != short_hash(s):
             out.append(Finding("warning", t.id, "арыгінал змяніўся пасля перакладу — правер блок"))
         if t.body and t.text == s.text and _has_letters(s.text) and s.kind != "image":
             out.append(Finding("warning", t.id, "тэкст арыгінала без перакладу"))
     for msg in problems(translation):
         block, _, text = msg.partition(": ")
+        if block in empty and text == "пусты блок":
+            continue
         out.append(Finding("error", block, text))
     return out
 
 
-def pairs(source: list[Block], translation: list[Block], unit: str = "") -> tuple[dict, dict]:
-    """(пары арыгінал → пераклад, зноскі перакладчыка {ключ → тэкст}) для лінтэра.
+# Пары для лінтэра — JSON-аб'ект «арыгінал → пераклад», дзе ключ не паўтараецца.
+# Калі адзін тэкст арыгінала перакладзены ў некалькіх блоках, наступныя ключы
+# атрымліваюць нябачны WORD JOINER на канцы: лінтэр правярае кожны пераклад.
+_SEP = "⁠"
 
-    Аднолькавы тэкст арыгінала ў некалькіх блоках бярэцца адзін раз.
+
+def _put(paired: dict[str, str], key: str, value: str):
+    while key in paired and paired[key] != value:
+        key += _SEP
+    paired[key] = value
+
+
+def pairs(source: list[Block], translation: list[Block], unit: str = "") -> tuple[dict, dict]:
+    """(пары арыгінал → пераклад, тэксты без пары {ключ → тэкст}) для лінтэра.
+
+    Без пары — зноскі перакладчыка і апісанні выяў, у якіх няма alt у арыгінале.
     """
     src_by_id = {b.id: b for b in source}
     paired: dict[str, str] = {}
@@ -138,15 +178,18 @@ def pairs(source: list[Block], translation: list[Block], unit: str = "") -> tupl
         if s is None:
             continue
         if t.body and s.body:
-            src_text, dst_text = s.text, t.text
             if s.kind == "image":
-                src_text, dst_text = s.image[0] or s.image[1], t.image[0] if t.image else t.text
-            if src_text and dst_text:
-                paired.setdefault(src_text, dst_text)
+                alt = t.image[0] if t.image else t.text
+                if s.image[0] and alt:
+                    _put(paired, s.image[0], alt)
+                elif alt:
+                    mono[f"{prefix}{t.id}/alt"] = alt
+            elif s.text and t.text:
+                _put(paired, s.text, t.text)
         src_notes = {n.label: n for n in s.notes}
         for n in t.notes:
             if n.label in src_notes and src_notes[n.label].text:
-                paired.setdefault(_plain_note(src_notes[n.label].text), _plain_note(n.text))
+                _put(paired, _plain_note(src_notes[n.label].text), _plain_note(n.text))
             elif n.text:
                 mono[f"{prefix}{t.id}/^{n.label}"] = _plain_note(n.text)
     return paired, mono
