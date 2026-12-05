@@ -107,6 +107,38 @@ class GameTest(unittest.TestCase):
     def test_cli_without_registry(self):
         self.assertEqual(self.run_cli()[0], 0)
 
+    def test_registry_absent_does_not_read_source(self):
+        with open(os.path.join(self.loc.source, "en.json"), "w", encoding="utf-8") as f:
+            f.write("{зламана")
+        self.assertEqual(self.run_cli()[0], 0)
+
+    def test_without_extract_source_quotes_are_not_stale(self):
+        os.remove(os.path.join(self.loc.source, "en.json"))
+        dump(self.loc.local_path("facts.json"), [{**FACT, "translation_quote": "возерам Нарач"}])
+        code, out = self.run_cli()
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out)[0]["stale_quotes"], [])
+
+    def test_translation_quote_from_csv_placeholders(self):
+        # from_original: у CSV заглушка, у гульні — кавалак арыгінала; цытуюць з CSV
+        self.loc.raw["from_original"] = r"\{\d+\}|\[\]"
+        dump(os.path.join(self.loc.source, "en.json"), {"places": {"lake": "Lake {0}."}})
+        tables.write_csv(os.path.join(self.loc.translation, "places.csv"),
+                         [{"key": "lake", "src_hash": tables.src_hash("Lake {0}."),
+                           "bel": "Возера [].", "note": ""}], tables.REPO_COLS)
+        units = facts.table_units(self.loc)
+        self.assertEqual(units["places/lake"], ("Lake {0}.", "Возера []."))
+
+    def test_broken_json_is_a_message(self):
+        with open(self.loc.local_path("facts.json"), "w", encoding="utf-8") as f:
+            f.write('[{"unit": "places/lake",}]')
+        with self.assertRaises(SystemExit) as e:
+            self.run_cli()
+        self.assertIn("радок 1", str(e.exception.code))
+
+    def test_quote_must_be_a_string(self):
+        self.assertEqual(len(facts.validate([{**FACT, "translation_quote": ["возера"]}])), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

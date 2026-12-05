@@ -36,7 +36,10 @@ def load(path: str) -> list:
     if not os.path.exists(path):
         return []
     with open(path, encoding="utf-8") as f:
-        data = json.load(f)
+        try:
+            data = json.load(f)
+        except json.JSONDecodeError as e:
+            raise SystemExit(f"{path}: зламаны JSON — радок {e.lineno}, слупок {e.colno}: {e.msg}")
     if not isinstance(data, list):
         raise SystemExit(f"{path}: рэестр мусіць быць спісам запісаў")
     return data
@@ -52,6 +55,9 @@ def validate(records: list) -> list[str]:
         for name in ("unit", "claim"):
             if not isinstance(r.get(name), str) or not r[name].strip():
                 errors.append(f"{label}: няма поля {name}")
+        for name in ("decision", "source_quote", "translation_quote"):
+            if name in r and not isinstance(r[name], str):
+                errors.append(f"{label}: {name} мусіць быць радком")
         if r.get("kind", "other") not in KINDS:
             errors.append(f"{label}: невядомы kind «{r['kind']}»")
         if r.get("status") not in STATUSES:
@@ -69,20 +75,21 @@ def _norm(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip().casefold()
 
 
-def review(records: list, units: dict[str, tuple[str, str]], pending: bool = False) -> list[dict]:
+def review(records: list, units: dict[str, tuple[str | None, str]], pending: bool = False) -> list[dict]:
     """Запісы з кантэкстам: {**запіс, stale_quotes, source_context, translation_context}.
 
-    units — {unit: (арыгінал, пераклад)}. Запіс пра невядомы unit — састарэлы цалкам
-    (радок знік з гульні або перайменаваны).
+    units — {unit: (арыгінал, пераклад)}; арыгінал None — тэксту арыгінала на гэтай
+    машыне няма (не было extract), і source_quote не правяраецца. Запіс пра невядомы
+    unit — састарэлы цалкам (радок знік з гульні або перайменаваны).
     """
     out = []
     for r in records:
-        src, bel = units.get(r["unit"], (None, None))
-        if src is None:
-            stale = ["unit"]
+        if r["unit"] not in units:
+            src, bel, stale = None, None, ["unit"]
         else:
+            src, bel = units[r["unit"]]
             stale = [name for name, text in (("source_quote", src), ("translation_quote", bel))
-                     if r.get(name) and _norm(r[name]) not in _norm(text)]
+                     if text is not None and r.get(name) and _norm(r[name]) not in _norm(text)]
         if pending and r["status"] == "confirmed" and not stale:
             continue
         out.append({**r, "stale_quotes": stale,
@@ -90,14 +97,25 @@ def review(records: list, units: dict[str, tuple[str, str]], pending: bool = Fal
     return out
 
 
-def table_units(loc) -> dict[str, tuple[str, str]]:
-    """Радкі гульні як адзінкі рэестра: «<табліца>/<ключ>» → (арыгінал, пераклад)."""
-    from .tables import effective_text, load_all
-    return {f"{table}/{r['key']}": (effective_text(loc, r), r["bel"])
+def table_units(loc) -> dict[str, tuple[str | None, str]]:
+    """Радкі гульні як адзінкі рэестра: «<табліца>/<ключ>» → (арыгінал, пераклад).
+
+    Пераклад — як у CSV (з заглушкамі from_original): адтуль яго і цытуюць.
+    Без extract арыгінала няма — None.
+    """
+    from .tables import effective_text, has_source, load_all, load_repo
+    if not has_source(loc):
+        print("тэксту гульні няма (спачатку extract) — source_quote не правяраецца", file=sys.stderr)
+        return {f"{table}/{r['key']}": (None, r["bel"])
+                for table, rows in load_repo(loc).items() for r in rows}
+    raw = {(table, r["key"]): r["bel"] for table, rows in load_repo(loc).items() for r in rows}
+    return {f"{table}/{r['key']}": (effective_text(loc, r), raw[(table, r["key"])])
             for table, rows in load_all(loc).items() for r in rows}
 
 
-def run(path: str, units: dict[str, tuple[str, str]], pending: bool) -> int:
+def run(path: str, units, pending: bool) -> int:
+    """units — функцыя без аргументаў, што вяртае {unit: (арыгінал, пераклад)}:
+    тэкст чытаецца, толькі калі рэестр ёсць."""
     records = load(path)
     if not records:
         print(f"рэестра няма або ён пусты: {path}", file=sys.stderr)
@@ -107,7 +125,7 @@ def run(path: str, units: dict[str, tuple[str, str]], pending: bool) -> int:
         print("  памылка:", e, file=sys.stderr)
     if errors:
         return 1
-    result = review(records, units, pending)
+    result = review(records, units(), pending)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     stale = sum(1 for r in result if r["stale_quotes"])
     print(f"запісаў {len(records)}, паказана {len(result)}, састарэлых {stale}", file=sys.stderr)

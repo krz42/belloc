@@ -256,7 +256,7 @@ def main(argv=None):
             return code
     elif args.cmd == "facts":
         from . import facts
-        return facts.run(loc.local_path("facts.json"), facts.table_units(loc), args.pending)
+        return facts.run(loc.local_path("facts.json"), lambda: facts.table_units(loc), args.pending)
     elif args.cmd == "glossary":
         return glossary.run(loc.glossaries, os.path.join(loc.build, "glossary.md"),
                             loc.name, args.check)
