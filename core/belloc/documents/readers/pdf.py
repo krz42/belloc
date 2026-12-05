@@ -99,18 +99,24 @@ def _norm(text: str) -> str:
 
 
 def strip_running(pages: dict[int, list[Line]], heights: dict[int, float]):
-    """Прыбірае калантытулы і нумары старонак (на месцы)."""
+    """Прыбірае калантытулы і нумары старонак (на месцы).
+
+    Кандыдаты — толькі крайнія радкі: першы ля верху і апошні ля нізу
+    старонкі (зноскі над ніжнім калантытулам не чапаюцца). Прыбіраецца
+    голы нумар, радок, што паўтараецца на трох старонках, і кароткі радок
+    з нумарам, тэкст якога паўтараецца хоць раз (цотныя/няцотныя старонкі).
+    """
     edge = {}
     for n, lines in pages.items():
         h = heights[n]
-        edge[n] = [ln for ln in lines if ln.y > h * 0.9 or ln.y < h * 0.08]
+        edge[n] = [ln for ln in (lines[:1] + lines[-1:]) if ln.y > h * 0.9 or ln.y < h * 0.08]
     seen = Counter(k for n in pages for k in {_norm(ln.text) for ln in edge[n]} if k)
 
     def running(ln: Line) -> bool:
         key = _norm(ln.text)
-        # нумар старонкі, калантытул, што паўтараецца, або кароткі радок з нумарам
+        numbered = re.search(r"(?<![\w.])\d{1,4}(?![\w.])", ln.text)
         return (not key or seen[key] >= 3
-                or (len(ln.text) < 40 and re.search(r"(?<!\S)\d{1,4}(?!\S)|^\d{1,4}\W|\W\d{1,4}$", ln.text)))
+                or (len(ln.text) < 40 and numbered is not None and seen[key] >= 2))
 
     for n, lines in pages.items():
         pages[n] = [ln for ln in lines if not (ln in edge[n] and running(ln))]
@@ -271,16 +277,19 @@ def read(path: str, first: int = 1, last: int | None = None, ocr: str | None = N
                 continue
             indented = p.first_indent > page_body * 0.9
             if i == 0 and open_para is not None and p.kind == "paragraph" and not indented:
-                open_para.body = join_lines([open_para.body, p.text])
-                open_para.anchor = f"{open_para.anchor.split('-')[0]}-{n}"
+                current = open_para
+                current.body = join_lines([current.body, p.text])
+                current.anchor = f"{current.anchor.split('-')[0]}-{n}"
             else:
                 body_text = p.text
                 if p.kind == "heading":
                     level = 1 if p.lines[0].size > page_body * 1.5 else 2
                     body_text = "#" * level + " " + body_text
-                blocks.append(Block("", body_text, str(n)))
-                touched.append(blocks[-1])
-            open_para = blocks[-1] if p.kind == "paragraph" and not p.ends_short else None
+                current = Block("", body_text, str(n))
+                blocks.append(current)
+                touched.append(current)
+            # не blocks[-1]: пасля яго могла стаць незвязаная зноска
+            open_para = current if p.kind == "paragraph" and not p.ends_short else None
         link_notes(n, touched, page_notes, blocks)
         if not pages[n]:
             open_para = None

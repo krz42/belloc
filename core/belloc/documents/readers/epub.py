@@ -8,6 +8,7 @@ from __future__ import annotations
 import posixpath
 import xml.etree.ElementTree as ET
 import zipfile
+from urllib.parse import unquote
 
 from belloc.documents.readers import Source
 from belloc.documents.readers.html import _Parser
@@ -35,11 +36,13 @@ def read(path: str, **_) -> Source:
                 meta[key] = el.text.strip()
 
         parser = _Parser("")
+        parser.qualify = True
         for ref in opf.iterfind(".//opf:spine/opf:itemref", NS):
             item = manifest.get(ref.get("idref"))
             if item is None or item.get("media-type") not in DOC_TYPES:
                 continue
-            href = posixpath.normpath(posixpath.join(base, item.get("href", "")))
+            # href у OPF — URL: «Chapter%201.xhtml» → файл «Chapter 1.xhtml»
+            href = posixpath.normpath(posixpath.join(base, unquote(item.get("href", "").split("#")[0])))
             if href not in names:
                 continue
             folder = posixpath.dirname(href)
@@ -55,6 +58,8 @@ def read(path: str, **_) -> Source:
             parser.feed(z.read(href).decode("utf-8", errors="replace"))
             parser.flush()
             parser.stack, parser.skip, parser.note_depth, parser.quote = [], 0, 0, 0
+            parser.in_cell, parser.li, parser.row, parser.rows = False, 0, None, []
+            parser.new_para()
         parser.close()
         parser.finish()
     return Source(parser.blocks, parser.images, meta)

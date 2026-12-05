@@ -90,9 +90,13 @@ def visual_to_logical(visual: str) -> str:
     (лічбы, лацінка: 1927, Minsk) вяртаюцца ў свой парадак.
     """
     s = visual[::-1].translate(MIRROR)
-    return re.sub(r"[0-9A-Za-zÀ-ɏЀ-ӿ][0-9A-Za-zÀ-ɏЀ-ӿ.,:/%\-]*"
-                  r"[0-9A-Za-zÀ-ɏЀ-ӿ]|[0-9A-Za-z]",
-                  lambda m: m.group()[::-1], s)
+    # укладка — некалькі слоў запар (New York, 5 May 1927): вяртаецца цэлай
+    return LTR_RUN_RE.sub(lambda m: m.group()[::-1], s)
+
+
+_LTR = r"0-9A-Za-zÀ-ɏЀ-ӿ"
+_LTR_WORD = rf"[{_LTR}](?:[{_LTR}.,:/%\-]*[{_LTR}])?"
+LTR_RUN_RE = re.compile(rf"{_LTR_WORD}(?:\s+{_LTR_WORD})*")
 
 
 def clean(text: str) -> str:

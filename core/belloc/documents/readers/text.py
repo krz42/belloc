@@ -62,10 +62,18 @@ def read(path: str, **_) -> Source:
         return [r[4:] if r.startswith("    ") else r.lstrip("\t") for r in lines]
 
     for line, chunk in _chunks(text):
-        m = NOTE_DEF.match(chunk)
-        if m:
-            last = m.group(1)
-            defs[last] = "\n".join([m.group(2)] + unindent(chunk.split("\n")[1:])).strip()
+        rows = chunk.split("\n")
+        if NOTE_DEF.match(rows[0]):
+            # некалькі азначэнняў запар і перанесеныя радкі — у адным кавалку
+            for row in rows:
+                m = NOTE_DEF.match(row)
+                if m:
+                    last = m.group(1)
+                    defs[last] = m.group(2)
+                else:
+                    defs[last] += "\n" + unindent([row])[0]
+            for label in defs:
+                defs[label] = defs[label].strip()
             continue
         if last and chunk.startswith(("    ", "\t")):
             # працяг зноскі пасля пустога радка

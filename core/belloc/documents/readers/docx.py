@@ -110,6 +110,15 @@ def _notes(z, part: str, prefix: str) -> dict[str, str]:
     return out
 
 
+def _body_items(el):
+    """Абзацы і табліцы па парадку, у тым ліку ўнутры элементаў кіравання (w:sdt)."""
+    for child in el:
+        if child.tag in (_w("p"), _w("tbl")):
+            yield child
+        elif child.tag in (_w("sdt"), _w("sdtContent"), _w("customXml"), _w("smartTag")):
+            yield from _body_items(child)
+
+
 def read(path: str, **_) -> Source:
     blocks, images, meta = [], {}, {}
     with zipfile.ZipFile(path) as z:
@@ -123,7 +132,7 @@ def read(path: str, **_) -> Source:
                     meta[key] = el.text.strip()
         body = ET.fromstring(z.read("word/document.xml")).find("w:body", NS)
         count = 0
-        for el in body:
+        for el in _body_items(body):
             count += 1
             anchor = f"document.xml:{count}"
             if el.tag == _w("tbl"):

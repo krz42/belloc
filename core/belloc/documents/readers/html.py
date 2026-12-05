@@ -15,14 +15,19 @@ import os
 import posixpath
 import re
 from html.parser import HTMLParser
+from urllib.parse import unquote
 
 from belloc.documents import Block, Note
 from belloc.documents.readers import Source, clean
 
 BLOCK_TAGS = {"p", "h1", "h2", "h3", "h4", "h5", "h6", "li", "pre", "blockquote", "figcaption",
-              "dt", "dd", "td", "th", "tr", "div", "section", "article", "body", "figure", "table"}
+              "dt", "dd", "td", "th", "tr", "div", "section", "article", "body", "figure", "table",
+              "aside", "header", "footer", "main"}
+# унутры ячэйкі табліцы ці пункта спіса яны не разрываюць блок
+INNER_TAGS = {"p", "div", "section", "article", "figure", "figcaption", "dt", "dd", "aside",
+              "header", "footer", "main"}
 SKIP_TAGS = {"script", "style", "nav", "head", "svg", "math", "template", "noscript"}
-NOTE_TYPES = {"footnote", "endnote", "rearnote", "note", "doc-footnote", "doc-endnote"}
+NOTE_TYPES = {"footnote", "endnote", "rearnote", "doc-footnote", "doc-endnote"}
 VOID = {"br", "img", "hr", "meta", "link", "input", "col", "wbr", "source"}
 SAFE_NAME = re.compile(r"[^\w.-]+")
 
@@ -53,16 +58,41 @@ class _Parser(HTMLParser):
         self.row: list[str] | None = None
         self.rows: list[list[str]] = []
         self.ref_inner: dict[str, str] = {}   # метка → тэкст спасылкі
+        self.labels: dict[str, str] = {}      # метка → ключ зноскі
         self.pending_ref = None
         self.ref_noteref = False
+        self.qualify = False              # EPUB: ключ зноскі — файл#id (id паўтараюцца па главах)
+        self.in_cell = False
+        self.li = 0
+
+    def note_key(self, href: str) -> str:
+        """Ключ зноскі па href спасылкі ці id элемента (у бягучым файле)."""
+        path, _, frag = href.rpartition("#") if "#" in href else ("", "", href)
+        if not self.qualify:
+            return frag
+        here = posixpath.dirname(self.name)
+        target = posixpath.normpath(posixpath.join(here, unquote(path))) if path else self.name
+        return f"{target}#{frag}"
+
+    def label(self, key: str) -> str:
+        file, _, frag = key.rpartition("#")
+        stem = posixpath.splitext(posixpath.basename(file))[0]
+        lab = SAFE_NAME.sub("-", f"{stem}-{frag}" if stem else frag)
+        self.labels[lab] = key
+        return lab
+
+    def new_para(self):
+        """Тэкст пасля блока — новы абзац са сваім якарам."""
+        self.kind = "p"
+        self.count += 1
+        self.anchor = f"{self.name}:{self.count}"
 
     # -- блокі
     def flush(self):
         text = "".join(self.buf)
         self.buf = []
         if self.note_depth:
-            if self.note_id:
-                self.notes.setdefault(self.note_id, []).append(clean(text))
+            self.notes.setdefault(self.note_id, []).append(clean(text))
             return
         text = clean(text.replace("\n", " ")) if self.kind != "pre" else text.strip("\n")
         if not text:
@@ -98,27 +128,35 @@ class _Parser(HTMLParser):
         if self.note_depth:
             if tag not in VOID:
                 self.note_depth += 1
-        elif (types & NOTE_TYPES or tag == "aside") and tag not in VOID:
+        elif ((types & NOTE_TYPES or tag == "aside") and attrs.get("id")) and tag not in VOID:
+            # зноска (у HTML без epub:type — aside з id); aside без id — звычайны тэкст
             self.flush()
             self.note_depth = 1
-            self.note_id = attrs.get("id")
+            self.note_id = self.note_key(attrs["id"])
             return
-        if tag == "a" and not self.note_depth and ("noteref" in types or "doc-noteref" in types or attrs.get("href", "").count("#")):
-            self.pending_ref = (attrs.get("href", "").split("#")[-1], len(self.buf))
+        if tag == "a" and not self.note_depth and ("noteref" in types or "doc-noteref" in types
+                                                   or "#" in attrs.get("href", "")):
+            self.pending_ref = (self.note_key(attrs.get("href", "")), len(self.buf))
             self.ref_noteref = bool({"noteref", "doc-noteref"} & types)
         if self.note_depth:
             if tag in ("p", "br", "li"):
                 self.buf.append("\n")
             return
-        if tag == "blockquote":
+        if tag in INNER_TAGS and (self.in_cell or self.li):
+            self.buf.append(" ")
+        elif tag == "blockquote":
             self.flush()
+            self.new_para()
             self.quote += 1
         elif tag in ("tr",):
             self.flush()
             self.row = []
         elif tag in ("td", "th"):
             self.buf = []
+            self.in_cell = True
         elif tag in BLOCK_TAGS:
+            if tag == "li":
+                self.li += 1
             self.start_block(tag, attrs)
         elif tag == "br":
             self.buf.append(" ")
@@ -153,34 +191,43 @@ class _Parser(HTMLParser):
                 self.flush_note_end()       # пакуль глыбіня 1: тэкст ідзе ў зноску
             self.note_depth -= 1
             return
-        if tag == "a" and getattr(self, "pending_ref", None):
-            label, at = self.pending_ref
+        if tag == "a" and self.pending_ref:
+            key, at = self.pending_ref
             self.pending_ref = None
             inner = "".join(self.buf[at:]).strip()
             # спасылка на зноску: сам нумар ([1], 1, *) замяняецца меткай
-            if label and (self.ref_noteref or re.fullmatch(r"\[?[\d*†‡]{1,4}\]?", inner)):
+            if key.rpartition("#")[2] and (self.ref_noteref or re.fullmatch(r"\[?[\d*†‡]{1,4}\]?", inner)):
+                lab = self.label(key)
                 del self.buf[at:]
-                self.buf.append(f"[^{SAFE_NAME.sub('-', label)}]")
-                self.ref_inner[SAFE_NAME.sub("-", label)] = inner
+                self.buf.append(f"[^{lab}]")
+                self.ref_inner[lab] = inner
         elif tag in ("em", "i"):
             self._close_inline("*")
         elif tag in ("strong", "b"):
             self._close_inline("**")
+        elif tag in INNER_TAGS and (self.in_cell or self.li):
+            self.buf.append(" ")
         elif tag == "blockquote":
             self.flush()
             self.quote = max(0, self.quote - 1)
+            self.new_para()
         elif tag in ("td", "th"):
             if self.row is not None:
                 self.row.append(clean("".join(self.buf)).replace("|", "\\|"))
             self.buf = []
+            self.in_cell = False
         elif tag == "tr":
             if self.row:
                 self.rows.append(self.row)
             self.row = None
         elif tag == "table":
             self.table()
+            self.new_para()
         elif tag in BLOCK_TAGS:
             self.flush()
+            if tag == "li":
+                self.li = max(0, self.li - 1)
+            self.new_para()
 
     def flush_note_end(self):
         self.flush()
@@ -208,6 +255,8 @@ class _Parser(HTMLParser):
         src = attrs.get("src", "")
         if not src or src.startswith("data:"):
             return
+        if not re.match(r"[a-z][a-z0-9+.-]*:", src):
+            src = unquote(src)              # «old%20mill.png» → файл «old mill.png»
         data = self.load_image(src) if self.load_image else None
         name = SAFE_NAME.sub("_", posixpath.basename(src.split("?")[0])) or "image"
         if data is not None:
@@ -237,11 +286,10 @@ class _Parser(HTMLParser):
         self.flush()
         # азначэнні зносак — у блок, дзе на іх спасылаюцца
         placed = set()
-        notes = {SAFE_NAME.sub("-", k): k for k in self.notes}
         for b in self.blocks:
             for label in re.findall(r"\[\^([^\]\s]+)\]", b.body):
-                key = notes.get(label)
-                if key is None:
+                key = self.labels.get(label)
+                if key not in self.notes:
                     # спасылка з нумарам, але не на зноску — вяртаецца тэкстам
                     b.body = b.body.replace(f"[^{label}]", self.ref_inner.get(label, ""), 1)
                 elif key not in placed:
@@ -249,8 +297,8 @@ class _Parser(HTMLParser):
                     placed.add(key)
         for key, text in self.notes.items():
             if key not in placed and any(text):
-                self.blocks.append(Block("", "", f"{self.name}#{key}",
-                                         [Note(SAFE_NAME.sub("-", key), note_text(text))]))
+                anchor = key if self.qualify else f"{self.name}#{key}"
+                self.blocks.append(Block("", "", anchor, [Note(self.label(key), note_text(text))]))
 
 
 def note_text(parts: list[str]) -> str:

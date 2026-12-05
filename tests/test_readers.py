@@ -125,7 +125,7 @@ class EpubTest(TempDir):
         src = readers.read(self.make())
         self.assertEqual(src.meta, {"title": "Test", "author": "A. Author", "language": "en"})
         self.assertEqual([b.body for b in src.blocks],
-                         ["# One", "Text.[^fn1]", "![A picture of a horse](images/pic.png)"])
+                         ["# One", "Text.[^notes-fn1]", "![A picture of a horse](images/pic.png)"])
         self.assertEqual(src.blocks[1].notes[0].text, "A note from another file.")
         self.assertEqual(src.images, {"pic.png": b"PNGDATA"})
         self.assertEqual([b.id for b in src.blocks], ["p1", "p2", "p3"])
@@ -177,6 +177,79 @@ class TextTest(TempDir):
     def test_unknown_format(self):
         with self.assertRaises(ValueError):
             readers.read(self.path("a.odt"))
+
+
+class ReviewCasesTest(TempDir):
+    def test_ltr_run_of_several_words(self):
+        self.assertEqual(readers.visual_to_logical("New York ךרד"), "דרך New York")
+        self.assertEqual(readers.visual_to_logical("5 May 1927 םויב"), "ביום 5 May 1927")
+
+    def test_markdown_consecutive_definitions(self):
+        with open(self.path("a.md"), "w", encoding="utf-8") as f:
+            f.write("A[^1] B[^2]\n\n[^1]: one\n[^2]: two\nwrapped\n")
+        src = readers.read(self.path("a.md"))
+        self.assertEqual([(n.label, n.text) for n in src.blocks[0].notes],
+                         [("1", "one"), ("2", "two\nwrapped")])
+        self.assertEqual(len(src.blocks), 1)
+
+    def test_html_text_after_blocks_gets_own_kind(self):
+        bodies = [b.body for b in parse_html(
+            "<h1>Ch</h1><blockquote>Old saying</blockquote><ul><li>x</li></ul>tail").blocks]
+        self.assertEqual(bodies, ["# Ch", "> Old saying", "- x", "tail"])
+
+    def test_html_blocks_inside_cells_and_items(self):
+        bodies = [b.body for b in parse_html(
+            "<table><tr><td><p>1900</p></td><td><p>Fair</p></td></tr></table>"
+            "<ul><li><p>First</p></li></ul>").blocks]
+        self.assertEqual(bodies, ["| 1900 | Fair |\n|---|---|", "- First"])
+
+    def test_aside_without_id_is_text(self):
+        bodies = [b.body for b in parse_html("<aside><p>Important sidebar text</p></aside>").blocks]
+        self.assertEqual(bodies, ["Important sidebar text"])
+
+    def make_epub(self, chapters):
+        path = self.path("b.epub")
+        items = "".join(f'<item id="c{i}" href="{href}" media-type="application/xhtml+xml"/>'
+                        for i, (href, _, _) in enumerate(chapters))
+        spine = "".join(f'<itemref idref="c{i}"/>' for i in range(len(chapters)))
+        with zipfile.ZipFile(path, "w") as z:
+            z.writestr("META-INF/container.xml", '<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container">'
+                       '<rootfiles><rootfile full-path="content.opf"/></rootfiles></container>')
+            z.writestr("content.opf", f'<package xmlns="http://www.idpf.org/2007/opf"><metadata/>'
+                       f'<manifest>{items}</manifest><spine>{spine}</spine></package>')
+            for _, name, body in chapters:
+                z.writestr(name, f'<html xmlns="http://www.w3.org/1999/xhtml"><body>{body}</body></html>')
+        return path
+
+    def test_epub_notes_with_same_id_in_each_chapter(self):
+        note = '<p>{0}<a epub:type="noteref" href="#fn1">1</a></p><aside epub:type="footnote" id="fn1">{1}</aside>'
+        src = readers.read(self.make_epub([
+            ("c1.xhtml", "c1.xhtml", note.format("One.", "First note.")),
+            ("Chapter%202.xhtml", "Chapter 2.xhtml", note.format("Two.", "Second note."))]))
+        self.assertEqual([(b.body, [n.text for n in b.notes]) for b in src.blocks],
+                         [("One.[^c1-fn1]", ["First note."]), ("Two.[^Chapter-2-fn1]", ["Second note."])])
+        self.assertEqual(documents.problems(src.blocks), [])
+
+    def test_docx_content_controls(self):
+        W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+        path = self.path("c.docx")
+        with zipfile.ZipFile(path, "w") as z:
+            z.writestr("word/document.xml", f"<w:document {W}><w:body><w:sdt><w:sdtContent>"
+                       "<w:p><w:r><w:t>Inside a control.</w:t></w:r></w:p>"
+                       "</w:sdtContent></w:sdt></w:body></w:document>")
+        self.assertEqual([b.body for b in readers.read(path).blocks], ["Inside a control."])
+
+
+class RunningHeadsTest(unittest.TestCase):
+    def test_only_outer_lines(self):
+        from belloc.documents.readers.pdf import Line, strip_running
+
+        def page(n):
+            return [Line(f"{n} Book title", 0, 100, 950, 9, False), Line("Body text.", 0, 100, 500, 10, False),
+                    Line("3 Ibid.", 0, 100, 60, 8, False), Line(str(n), 0, 10, 20, 9, False)]
+        pages = {n: page(n) for n in range(1, 5)}
+        strip_running(pages, {n: 1000 for n in pages})
+        self.assertEqual([ln.text for ln in pages[2]], ["Body text.", "3 Ibid."])
 
 
 @unittest.skipUnless(HAS_PDF, "патрэбны extra books: pdfminer.six, pypdf, typst")
