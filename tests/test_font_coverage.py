@@ -2,6 +2,7 @@
 
     python -X utf8 -m unittest discover -s tests
 """
+import importlib.util
 import io
 import os
 import shutil
@@ -35,6 +36,7 @@ def make_font(path, chars):
     fb.save(path)
 
 
+@unittest.skipUnless(importlib.util.find_spec("fontTools"), "патрэбны fonttools")
 class CoverageTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
@@ -71,6 +73,42 @@ class CoverageTest(unittest.TestCase):
             self.assertEqual(cli.main(["font-coverage", self.full]), 0)
             self.assertEqual(cli.main(["font-coverage", self.tmp]), 1)
         self.assertIn("no-u.ttf: няма « ў", out.getvalue())
+
+    def test_broken_file_is_reported_and_the_rest_checked(self):
+        with open(os.path.join(self.tmp, "broken.TTF"), "wb") as f:
+            f.write(b"not a font")
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(cli.main(["font-coverage", self.tmp]), 1)
+        self.assertIn("broken.TTF: не чытаецца", out.getvalue())
+        self.assertIn("full.ttf: усё ёсць", out.getvalue())
+
+    def test_folder_with_brackets_and_upper_case(self):
+        d = os.path.join(self.tmp, "fonts [draft]")
+        os.makedirs(d)
+        shutil.copy(self.full, os.path.join(d, "FULL.TTF"))
+        self.assertEqual(coverage.font_files([d]), [os.path.join(d, "FULL.TTF")])
+
+    def test_empty_folder_is_an_error(self):
+        d = os.path.join(self.tmp, "empty")
+        os.makedirs(d)
+        with self.assertRaises(SystemExit):
+            coverage.font_files([self.full, d])
+
+    def test_text_not_utf8(self):
+        text = os.path.join(self.tmp, "cp1251.txt")
+        with open(text, "wb") as f:
+            f.write("Беларусь".encode("cp1251"))
+        with self.assertRaises(SystemExit):
+            coverage.text_chars([text])
+
+    def test_soft_hyphen_kept_bom_dropped(self):
+        text = os.path.join(self.tmp, "shy.txt")
+        with open(text, "w", encoding="utf-8-sig") as f:
+            f.write("пера" + chr(0xAD) + "клад")
+        chars = coverage.text_chars([text])
+        self.assertIn(chr(0xAD), chars)
+        self.assertNotIn(chr(0xFEFF), chars)
+        self.assertEqual(coverage.show(chr(0xAD)), "U+00AD")
 
     def test_nbsp_shown_by_code(self):
         self.assertEqual(coverage.show("ў "), "ў U+00A0")

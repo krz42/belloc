@@ -11,15 +11,16 @@
 """
 from __future__ import annotations
 
-import glob
 import os
 import unicodedata
 
 from .ttf_glyphs import BEL_ALPHABET
 
+NBSP, BOM = "\u00a0", "\ufeff"
+
 # Акрамя літар: апострафы, двукоссі «ёлачкі» і „лапкі“, працяжнік і злучок,
 # шматкроп'е, №, непарыўны прабел (U+00A0: «у Мінску», «1927 г.»)
-BELARUSIAN = (BEL_ALPHABET + "'" + "«»„“" + "—–" + "…" + "№" + "\u00a0"
+BELARUSIAN = (BEL_ALPHABET + "'" + "«»„“" + "—–" + "…" + "№" + NBSP
               + "0123456789" + ".,:;!?()[]-/%*")
 
 SCRIPTS = {
@@ -33,12 +34,19 @@ SCRIPTS = {
 
 
 def text_chars(paths: list[str]) -> str:
-    """Усе знакі тэкстаў, акрамя прабельных і кіравальных (\\n, \\t, BOM)."""
+    """Усе знакі тэкстаў, акрамя прабельных, кіравальных (новы радок, таб) і BOM.
+
+    Фарматныя знакі (мяккі перанос U+00AD, ZWJ) застаюцца: вёрстка іх малюе.
+    """
     chars = set()
     for path in paths:
-        with open(path, encoding="utf-8") as f:
-            chars |= set(f.read())
-    keep = {c for c in chars if unicodedata.category(c)[0] != "C" and (not c.isspace() or c == "\u00a0")}
+        try:
+            with open(path, encoding="utf-8-sig") as f:
+                chars |= set(f.read())
+        except UnicodeDecodeError as e:
+            raise SystemExit(f"{path}: не UTF-8 (байт {e.start}) — перакадуйце тэкст у UTF-8")
+    keep = {c for c in chars if unicodedata.category(c) != "Cc" and c != BOM
+            and (not c.isspace() or c == NBSP)}
     return "".join(sorted(keep))
 
 
@@ -62,28 +70,38 @@ def missing(path: str, chars: str) -> str:
 
 
 def show(chars: str) -> str:
-    """Знакі для справаздачы: нябачныя — кодам (U+00A0)."""
-    return " ".join(c if c.strip() else f"U+{ord(c):04X}" for c in chars)
+    """Знакі для справаздачы: нябачныя (прабелы, мяккі перанос, ZWJ) — кодам (U+00A0)."""
+    return " ".join(f"U+{ord(c):04X}" if unicodedata.category(c)[0] in "ZC" else c for c in chars)
 
 
 def font_files(paths: list[str]) -> list[str]:
+    """Файлы шрыфтоў; папка без TTF/OTF — памылка (інакш здавалася б, што яе праверылі)."""
     out = []
     for p in paths:
         if os.path.isdir(p):
-            out += sorted(glob.glob(os.path.join(p, "*.ttf")) + glob.glob(os.path.join(p, "*.otf")))
+            found = sorted(os.path.join(p, n) for n in os.listdir(p)
+                           if os.path.splitext(n)[1].lower() in (".ttf", ".otf"))
+            if not found:
+                raise SystemExit(f"у папцы няма TTF/OTF: {p}")
+            out += found
         else:
             out.append(p)
-    if not out:
-        raise SystemExit(f"шрыфтоў не знойдзена: {', '.join(paths)}")
     return out
 
 
 def run(paths: list[str], scripts: list[str], texts: list[str]) -> int:
+    from fontTools.ttLib import TTLibError
+
     chars = required(scripts, texts)
     files, bad = font_files(paths), 0
     for path in files:
-        lack = missing(path, chars)
         name = os.path.basename(path)
+        try:
+            lack = missing(path, chars)
+        except (OSError, TTLibError) as e:
+            bad += 1
+            print(f"  {name}: не чытаецца — {e}")
+            continue
         if lack:
             bad += 1
             print(f"  {name}: няма {show(lack)}")
