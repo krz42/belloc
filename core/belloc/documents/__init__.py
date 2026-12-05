@@ -15,8 +15,9 @@
     [^1]: The old town.                             [^1]: Старое мястэчка.
 
 Пасля двукроп’я ў арыгінале — якар у крыніцы: старонкі PDF («6», «6-7») або
-шлях да элемента (EPUB, HTML, DOCX). Ідэнтыфікатар — літары і нумар (p01,
-p12a для ўстаўленага пазней), унікальны ў межах файла.
+шлях да элемента (EPUB, HTML, DOCX). Ідэнтыфікатар — «p» і нумар (p01, p12a
+для ўстаўленага пазней), унікальны ў межах файла. Іншыя HTML-каментары і
+пазнакі ўнутры блокаў кода (```) пазнакамі не лічацца.
 
 Від блока вызначаецца па яго тэксце: `#` — загаловак, `>` — цытата, `|` —
 табліца, `![alt](файл)` — выява, астатняе — абзац. Зноскі — Markdown-зноскі
@@ -24,8 +25,10 @@ p12a для ўстаўленага пазней), унікальны ў межа
 (працяг — з водступам у 4 прабелы). Метка зноскі ўнікальная ў межах файла;
 нумары ў выніковых файлах ставяць пісьменнікі (EPUB — скразныя).
 
-Від зноскі: аўтарская, рэдактарская ці перакладчыка. Зноска, якой няма ў
-арыгінале, — перакладчыка; яе тэкст пачынаецца з «Зноска перакладчыка».
+Від зноскі — па пачатку яе тэксту: «Зноска перакладчыка» — перакладчыка,
+«Зноска рэдактара» — рэдактара, іначай — аўтарская (кніга можа задаць свае
+меткі, напр. «Зноска Альтэра Друянава»: note_kind(text, marks)). Зноска, якой
+няма ў арыгінале, мусіць быць перакладчыка.
 
 Выява ў перакладзе мусіць мець сапраўдны апісальны тэкст (alt): што паказана,
 хто ці што гэта, бачны надпіс. Пусты, агульны («выява», «фота») ці імя файла
@@ -43,12 +46,14 @@ NOTE_KINDS = ("author", "editor", "translator")
 NOTE_MARKS = {"author": "Зноска аўтара", "editor": "Зноска рэдактара",
               "translator": "Зноска перакладчыка"}
 
-ID = r"[a-z]+\d+[a-z]?"
+ID = r"p\d+[a-z]?"
 MARK_RE = re.compile(r"^<!--\s*(" + ID + r")(?:\s*:\s*(.*?))?\s*-->[ \t]*$", re.M)
 NOTE_DEF_RE = re.compile(r"^\[\^([^\]\s]+)\]:[ \t]?(.*)$")
 NOTE_REF_RE = re.compile(r"\[\^([^\]\s]+)\](?!:)")
-IMAGE_RE = re.compile(r"^!\[(?P<alt>[^\]]*)\]\((?P<src>[^)\s]+)(?:\s+\"[^\"]*\")?\)(?P<rest>.*)$", re.S)
-HEADING_RE = re.compile(r"^(#{1,6})\s+\S")
+IMAGE_RE = re.compile(r"^!\[(?P<alt>[^\]]*)\]\((?:<(?P<src2>[^>\n]+)>|(?P<src>(?:[^()\s]|\([^()\s]*\))+))"
+                      r"(?:\s+\"[^\"]*\")?\)(?P<rest>.*)$", re.S)
+HEADING_RE = re.compile(r"^(#{1,6})[ \t]+\S")
+FENCE_RE = re.compile(r"^(```|~~~)", re.M)
 PAGES_RE = re.compile(r"^(\d+)(?:\s*[-–]\s*(\d+))?$")
 
 # alt, які нічога не кажа пра выяву (параўноўваецца без рэгістру і канцавой кропкі)
@@ -101,7 +106,7 @@ class Block:
     def image(self) -> tuple[str, str, str] | None:
         """(alt, файл, подпіс) для выявы."""
         m = IMAGE_RE.match(self.body)
-        return (m["alt"].strip(), m["src"], m["rest"].strip()) if m else None
+        return (m["alt"].strip(), m["src"] or m["src2"], m["rest"].strip()) if m else None
 
     @property
     def refs(self) -> list[str]:
@@ -120,6 +125,15 @@ class Block:
         return src_hash(self.body + ("\n\n" + notes if notes else ""))
 
 
+def note_kind(text: str, marks: dict[str, str] = NOTE_MARKS) -> str:
+    """Від зноскі па пачатку тэксту; без меткі — аўтарская."""
+    for kind in ("translator", "editor", "author"):
+        mark = marks.get(kind)
+        if mark and text.startswith(mark):
+            return kind
+    return "author"
+
+
 def plain(md: str) -> str:
     """Markdown → звычайны тэкст (для лінтэра)."""
     s = NOTE_REF_RE.sub("", md)
@@ -127,8 +141,9 @@ def plain(md: str) -> str:
     s = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", s)
     s = re.sub(r"^#{1,6}\s+", "", s, flags=re.M)
     s = re.sub(r"^>\s?", "", s, flags=re.M)
-    s = re.sub(r"(\*\*|__|\*|_)(\S(?:.*?\S)?)\1", r"\2", s)
-    s = re.sub(r"<[^>\n]+>", "", s)
+    s = re.sub(r"(\*\*|\*)(\S(?:.*?\S)?)\1", r"\2", s)
+    s = re.sub(r"(?<!\w)(__|_)(\S(?:.*?\S)?)\1(?!\w)", r"\2", s)
+    s = re.sub(r"</?[A-Za-z][^<>\n]*>", "", s)
     return s.strip()
 
 
@@ -139,7 +154,8 @@ def _split_notes(chunk: str, first_line: int, errors: list[str]) -> tuple[str, l
         if m:
             notes.append(Note(m.group(1), m.group(2).strip()))
         elif notes and (line.startswith("    ") or line.startswith("\t")):
-            notes[-1].text = (notes[-1].text + "\n" + line.strip()).strip()
+            line = line[4:] if line.startswith("    ") else line[1:]
+            notes[-1].text = (notes[-1].text + "\n" + line.rstrip()).strip("\n")
         elif notes and not line.strip():
             notes[-1].text += "\n"
         elif notes:
@@ -149,13 +165,18 @@ def _split_notes(chunk: str, first_line: int, errors: list[str]) -> tuple[str, l
             body.append(line)
     for n in notes:
         n.text = re.sub(r"\n{3,}", "\n\n", n.text).strip()
+        n.kind = note_kind(n.text)
     return "\n".join(body).strip(), notes
 
 
 def parse(text: str) -> list[Block]:
     """Разбірае файл на блокі; памылкі разметкі → DocumentError (усе разам)."""
     text = text.replace("\r\n", "\n").lstrip("﻿")
-    marks = list(MARK_RE.finditer(text))
+    fences = [m.start() for m in FENCE_RE.finditer(text)]
+    if len(fences) % 2:
+        fences.append(len(text))
+    inside = list(zip(fences[::2], fences[1::2]))
+    marks = [m for m in MARK_RE.finditer(text) if not any(a < m.start() < b for a, b in inside)]
     errors = []
     if not marks:
         if text.strip():
@@ -167,7 +188,9 @@ def parse(text: str) -> list[Block]:
     for i, m in enumerate(marks):
         end = marks[i + 1].start() if i + 1 < len(marks) else len(text)
         line = text.count("\n", 0, m.start()) + 1
-        body, notes = _split_notes(text[m.end():end].strip("\n"), line + 1, errors)
+        raw = text[m.end():end]
+        lead = raw[:len(raw) - len(raw.lstrip("\n"))].count("\n")
+        body, notes = _split_notes(raw.strip("\n"), line + lead, errors)
         if m.group(1) in seen:
             errors.append(f"радок {line}: паўторны блок {m.group(1)}")
         seen.add(m.group(1))
@@ -212,8 +235,8 @@ def pages(anchor: str) -> tuple[int, int] | None:
     m = PAGES_RE.match(anchor.strip())
     if not m:
         return None
-    first = int(m.group(1))
-    return first, int(m.group(2) or first)
+    first, last = int(m.group(1)), int(m.group(2) or m.group(1))
+    return (first, last) if first <= last else None
 
 
 def alt_problem(alt: str, src: str = "") -> str | None:
@@ -226,7 +249,7 @@ def alt_problem(alt: str, src: str = "") -> str | None:
         return f"агульнае апісанне «{a}» — трэба сказаць, што на выяве"
     if IMAGE_EXT_RE.search(low) or (src and low == os.path.splitext(os.path.basename(src))[0].lower()):
         return f"імя файла замест апісання: «{a}»"
-    if len(a) < 12 or len(a.split()) < 2:
+    if len(a) < 8 or len(a.split()) < 2:
         return f"занадта кароткае апісанне «{a}»"
     return None
 
@@ -239,15 +262,15 @@ def problems(blocks: list[Block]) -> list[str]:
     out = []
     for b in blocks:
         defined = [n.label for n in b.notes]
-        for label in b.refs:
+        refs = b.refs
+        for label in dict.fromkeys(refs):
             if label not in defined:
                 out.append(f"{b.id}: спасылка [^{label}] без азначэння ў гэтым блоку")
+            if refs.count(label) > 1:
+                out.append(f"{b.id}: спасылка [^{label}] некалькі разоў")
         for label in defined:
-            if label not in b.refs:
+            if label not in refs:
                 out.append(f"{b.id}: зноска [^{label}] без спасылкі ў тэксце блока")
-        refs = b.refs
-        for label in {x for x in refs if refs.count(x) > 1}:
-            out.append(f"{b.id}: спасылка [^{label}] некалькі разоў")
         for n in b.notes:
             if not n.text:
                 out.append(f"{b.id}: пустая зноска [^{n.label}]")
@@ -256,6 +279,8 @@ def problems(blocks: list[Block]) -> list[str]:
             why = alt_problem(img[0], img[1])
             if why:
                 out.append(f"{b.id}: {why}")
+        elif b.body.startswith("!["):
+            out.append(f"{b.id}: выява не разабралася — шлях з прабеламі пішацца ў <…>")
         if not b.body and not b.notes:
             out.append(f"{b.id}: пусты блок")
     return out

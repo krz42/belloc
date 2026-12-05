@@ -134,5 +134,59 @@ class ProblemsTest(unittest.TestCase):
                 self.assertEqual(len(self.probs(f"![{alt}](images/mill.png)")), 1)
 
 
+class ReviewCasesTest(unittest.TestCase):
+    def test_note_kind_from_text(self):
+        blocks = documents.parse("<!-- p01 -->\nA.[^1] B.[^2] C.[^3]\n\n"
+                                 "[^1]: Зноска перакладчыка. Тлумачэнне.\n"
+                                 "[^2]: Зноска рэдактара. Іначай.\n[^3]: Звычайная.\n")
+        self.assertEqual([n.kind for n in blocks[0].notes], ["translator", "editor", "author"])
+        marks = dict(documents.NOTE_MARKS, editor="Зноска Альтэра")
+        self.assertEqual(documents.note_kind("Зноска Альтэра. Так.", marks), "editor")
+
+    def test_other_comments_and_code_fences_are_not_marks(self):
+        text = "<!-- p01 -->\nA.\n<!-- fig1 -->\n```\n<!-- p02 -->\n```\n<!-- p03 -->\nB.\n"
+        self.assertEqual([b.id for b in documents.parse(text)], ["p01", "p03"])
+
+    def test_image_paths(self):
+        for body in ("![Стары млын на рацэ](<images/old mill.png>)",
+                     "![Стары млын на рацэ](images/Mill(1).png)"):
+            with self.subTest(body=body):
+                self.assertEqual(Block("p01", body).kind, "image")
+        self.assertEqual(Block("p01", "![Стары млын](<images/old mill.png>)").image[1], "images/old mill.png")
+        self.assertEqual(len(documents.problems([Block("p01", "![фота](images/a b.png)")])), 1)
+
+    def test_plain_keeps_underscores_and_comparisons(self):
+        self.assertEqual(documents.plain("file_name_here"), "file_name_here")
+        self.assertEqual(documents.plain("a < b and c > d"), "a < b and c > d")
+        self.assertEqual(documents.plain("_слова_ і <em>вось</em>"), "слова і вось")
+
+    def test_error_line_numbers(self):
+        with self.assertRaises(DocumentError) as cm:
+            documents.parse("<!-- p01 -->\n\nA.[^1]\n\n[^1]: x\n\nStray.\n")
+        self.assertIn("радок 7", str(cm.exception))
+
+    def test_note_continuation_keeps_inner_indent(self):
+        text = "<!-- p01 -->\nA.[^1]\n\n[^1]: Code:\n\n        x = 1\n"
+        note = documents.parse(text)[0].notes[0]
+        self.assertEqual(note.text, "Code:\n\n    x = 1")
+        again = documents.parse(documents.dump(documents.parse(text)))
+        self.assertEqual(again[0].notes[0].text, note.text)
+
+    def test_problems_once_and_in_order(self):
+        found = documents.problems([Block("p01", "A[^2] B[^1] C[^1]")])
+        self.assertEqual(found, ["p01: спасылка [^2] без азначэння ў гэтым блоку",
+                                 "p01: спасылка [^1] без азначэння ў гэтым блоку",
+                                 "p01: спасылка [^1] некалькі разоў"])
+
+    def test_short_real_alt(self):
+        self.assertIsNone(documents.alt_problem("Мапа Мінска", "map.png"))
+
+    def test_hash_sign_alone_is_not_a_heading(self):
+        self.assertEqual(Block("p01", "#\nSome text").kind, "paragraph")
+
+    def test_reversed_page_range(self):
+        self.assertIsNone(documents.pages("12-8"))
+
+
 if __name__ == "__main__":
     unittest.main()
