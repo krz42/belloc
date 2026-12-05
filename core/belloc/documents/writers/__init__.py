@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 from belloc.documents import NOTE_MARKS, NOTE_REF_RE, Block, problems
 
 RTL_LANGS = {"he", "yi", "ar", "fa", "ur", "lad"}
+COVER_NAMES = ("cover.png", "cover.jpg")
 ROLE_LABELS = {"author": "Сааўтар", "editor": "Рэдактар", "illustrator": "Ілюстратар"}
 
 
@@ -63,7 +64,7 @@ class Manuscript:
         out: dict[tuple[str, str], int] = {}
         for part, blocks in self.parts:
             for b in blocks:
-                for label in b.refs:
+                for label in refs(b):
                     out.setdefault((part, label), len(out) + 1)
         return out
 
@@ -85,6 +86,12 @@ class Manuscript:
                 if "[^" in msg:
                     errors.append(f"{part}/{msg}")
             for b in blocks:
+                if refs(b) != b.refs:
+                    errors.append(f"{part}/{b.id}: спасылка на зноску ў кодзе або экранаваная (\[^…]) — "
+                                  f"зноска не будзе бачная")
+                for n in b.notes:
+                    if NOTE_REF_RE.search(n.text):
+                        errors.append(f"{part}/{b.id}: спасылка на зноску ў тэксце зноскі [^{n.label}]")
                 img = b.image
                 if img:
                     try:
@@ -111,7 +118,7 @@ class Manuscript:
     def images(self) -> dict[str, str]:
         """src з тэксту → імя файла ў выніку (images/<імя>), без паўтораў імёнаў."""
         out: dict[str, str] = {}
-        used: set[str] = set()
+        used = set(COVER_NAMES)                  # вокладка EPUB ляжыць у тым жа images/
         for _, blocks in self.parts:
             for b in blocks:
                 img = b.image
@@ -120,10 +127,10 @@ class Manuscript:
                 stem, ext = os.path.splitext(os.path.basename(img[1]))
                 stem = re.sub(r"[^A-Za-z0-9_-]+", "_", stem).strip("_") or "image"
                 name, i = f"{stem}{ext.lower()}", 1
-                while name in used:
+                while name.lower() in used:      # Windows: Map.png і map.png — адзін файл
                     i += 1
                     name = f"{stem}-{i}{ext.lower()}"
-                used.add(name)
+                used.add(name.lower())
                 out[img[1]] = "images/" + name
         return out
 
@@ -133,6 +140,7 @@ class Manuscript:
 PUNCT = set("\\`*_{}[]()#+-.!|<>~\"'")
 LINK_RE = re.compile(r"\[((?:[^\[\]\\]|\\.)*)\]\(<?([^()\s<>]+)>?(?:\s+\"[^\"]*\")?\)")
 BR_RE = re.compile(r"<br\s*/?>", re.I)
+AUTOLINK_RE = re.compile(r"<((?:https?://|mailto:)[^<>\s]+)>", re.I)
 TAG_RE = re.compile(r"</?[A-Za-z][^<>\n]*>")
 
 
@@ -208,6 +216,12 @@ def inline(s: str) -> list[tuple]:
                 i = m.end()
                 continue
         if c == "<":
+            m = AUTOLINK_RE.match(s, i)
+            if m:
+                flush()
+                out.append(("link", m.group(1), [("text", m.group(1))]))
+                i = m.end()
+                continue
             m = BR_RE.match(s, i)
             if m:
                 flush()
@@ -302,6 +316,35 @@ def structure(b: Block) -> tuple:
     if m:
         return ("item", int(m.group(2)) if m.group(2) else None, inline(body[m.end():]))
     return ("paragraph", inline(body))
+
+
+def _note_labels(nodes) -> list[str]:
+    out = []
+    for n in nodes:
+        if n[0] == "note":
+            out.append(n[1])
+        elif n[0] in ("em", "strong"):
+            out += _note_labels(n[1])
+        elif n[0] == "link":
+            out += _note_labels(n[2])
+    return out
+
+
+def refs(b: Block) -> list[str]:
+    """Меткі зносак, якія сапраўды будуць у выніку (без кода і экранаваных), па парадку."""
+    st = structure(b)
+    kind = st[0]
+    if kind in ("heading", "item"):
+        return _note_labels(st[2])
+    if kind == "paragraph":
+        return _note_labels(st[1])
+    if kind == "quote":
+        return [x for p in st[1] for x in _note_labels(p)]
+    if kind == "image":
+        return _note_labels(st[3])
+    if kind == "table":
+        return [x for row in st[1] for cell in row for x in _note_labels(cell)]
+    return []
 
 
 def grouped(blocks: list[Block]) -> list[tuple[Block | list[Block], tuple]]:

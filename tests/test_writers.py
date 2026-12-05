@@ -81,6 +81,15 @@ CH02 = """<!-- p1 -->
 """
 
 
+NOTE_IN_NOTE = "<!-- p1 -->\nТэкст.[^a]\n\n[^a]: Зноска[^b].\n"
+REF_IN_CODE = "<!-- p1 -->\n```\nкод [^a]\n```\n\n[^a]: Зноска.\n"
+TWO_MAPS = ("<!-- p1 -->\n![Карта мястэчка Моталь](images/Map.png)\n\n"
+            "<!-- p2 -->\n![Карта ваколіц мястэчка](other/map.png)\n")
+OLD_COVER = "<!-- p1 -->\n![Старая вокладка выдання 1927 года](images/cover.png)\n"
+NO_H1 = "<!-- p1 -->\n## Адзін\n\n<!-- p2 -->\n### Падраздзел\n\n<!-- p3 -->\n## Два\n"
+PARENS = "<!-- p1 -->\n*Reshumot*(т. 2) і радок\\n(дужкі).[^a](так)\n\n[^a]: Зноска.\n"
+
+
 def tiny_png() -> bytes:
     def chunk(kind, data):
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff)
@@ -120,6 +129,11 @@ class InlineTest(unittest.TestCase):
         self.assertEqual(writers.inline("a  \nb\\\nc\nd<br>e"),
                          [("text", "a"), ("br",), ("text", "b"), ("br",), ("text", "c d"), ("br",), ("text", "e")])
 
+    def test_autolink(self):
+        self.assertEqual(writers.inline("see <https://x.org/a?b=1> now"),
+                         [("text", "see "), ("link", "https://x.org/a?b=1", [("text", "https://x.org/a?b=1")]),
+                          ("text", " now")])
+
     def test_tags_dropped(self):
         self.assertEqual(writers.plain(writers.inline("a <span>b</span> c")), "a b c")
 
@@ -142,6 +156,17 @@ class StructureTest(WritersBase):
         ms = writers.Manuscript(META, [("ch01", documents.parse("<!-- p1 -->\nТэкст.[^x]\n"))], self.root)
         with self.assertRaises(writers.WriterError):
             ms.check()
+
+    def test_hidden_refs_refused(self):
+        for text in (NOTE_IN_NOTE, REF_IN_CODE):
+            with self.subTest(text=text):
+                ms = writers.Manuscript(META, [("ch01", documents.parse(text))], self.root)
+                with self.assertRaises(writers.WriterError):
+                    ms.check()
+
+    def test_case_insensitive_image_names(self):
+        ms = writers.Manuscript(META, [("ch01", documents.parse(TWO_MAPS))], self.root)
+        self.assertEqual(sorted(ms.images().values()), ["images/Map.png", "images/map-2.png"])
 
     def test_image_outside_refused(self):
         ms = writers.Manuscript(META, [("ch01", documents.parse(
@@ -199,13 +224,13 @@ class EpubTest(WritersBase):
 
     def test_notes_and_backlinks(self):
         with zipfile.ZipFile(self.build()) as z:
-            ch01 = z.read("OEBPS/ch01.xhtml").decode()
-            ch02 = z.read("OEBPS/ch02.xhtml").decode()
+            ch01 = z.read("OEBPS/part-ch01.xhtml").decode()
+            ch02 = z.read("OEBPS/part-ch02.xhtml").decode()
             notes = z.read("OEBPS/notes.xhtml").decode()
         self.assertIn('epub:type="noteref" role="doc-noteref" id="r1" href="notes.xhtml#n1">[1]</a>', ch01)
         self.assertIn('id="r3" href="notes.xhtml#n3">[3]</a>', ch02)
         self.assertIn('<li id="n2" epub:type="endnote">', notes)
-        self.assertIn('href="ch02.xhtml#r3" role="doc-backlink"', notes)
+        self.assertIn('href="part-ch02.xhtml#r3" role="doc-backlink"', notes)
         self.assertIn("<p>Другі абзац зноскі.", notes)
         self.assertIn("#1 [x] $5 &lt;tag&gt; a_b_c 2 * 3 * 4 // -- ...", ch01)
         self.assertIn("Радок першы<br/>радок другі<br/>радок трэці.", ch01)
@@ -224,6 +249,27 @@ class EpubTest(WritersBase):
                      '<meta property="dcterms:modified">2026-12-05T12:00:00Z</meta>',
                      'href="images/town.png" media-type="image/png"'):
             self.assertIn(part, opf)
+
+    def test_reserved_part_ids(self):
+        ms = writers.Manuscript(META, [("notes", documents.parse(CH02)), ("title", documents.parse(CH02))], self.root)
+        files = epub.render(ms, modified=DATE)
+        self.assertIn("Глава другая", files["OEBPS/part-notes.xhtml"].decode())
+        self.assertIn('<section class="notes"', files["OEBPS/notes.xhtml"].decode())
+
+    def test_cover_name_reserved(self):
+        shutil.copy(os.path.join(self.root, "images", "town.png"), os.path.join(self.root, "images", "cover.png"))
+        ms = writers.Manuscript(META, [("ch01", documents.parse(OLD_COVER))], self.root)
+        files = epub.render(ms, cover=b"COVER", modified=DATE)
+        self.assertEqual(files["OEBPS/images/cover.png"], b"COVER")
+        self.assertIn("OEBPS/images/cover-2.png", files)
+        with self.assertRaises(ValueError):
+            epub.render(ms, cover=b"x", cover_type="image/webp", modified=DATE)
+
+    def test_nav_without_level_one(self):
+        ms = writers.Manuscript(META, [("ch01", documents.parse(NO_H1))], self.root)
+        nav = epub.render(ms, modified=DATE)["OEBPS/nav.xhtml"].decode()
+        self.assertIn('Адзін</a><ol><li><a href="part-ch01.xhtml#ch01-p2">Падраздзел</a></li></ol></li>'
+                      '<li><a href="part-ch01.xhtml#ch01-p3">Два', nav)
 
     def test_cover(self):
         with zipfile.ZipFile(self.build(cover=tiny_png())) as z:
@@ -251,6 +297,13 @@ class PdfTest(WritersBase):
         self.assertEqual(xmp.dc_creator, ["חיים"])
         self.assertIn("Мадэль", xmp.dc_contributor)
         self.assertEqual(reader.metadata.title, "Маё мястэчка")
+
+    def test_parens_after_markup_and_region_lang(self):
+        from belloc.documents.writers import pdf
+        ms = writers.Manuscript({**META, "original_language": "he-IL"}, [("ch01", documents.parse(PARENS))],
+                                self.root)
+        data, _ = pdf.render(ms, date=DATE)
+        self.assertTrue(data.startswith(b"%PDF"))
 
 
 if __name__ == "__main__":

@@ -51,6 +51,14 @@ a.noteref { text-decoration: none; }
 """
 
 
+COVER_EXT = {"image/png": ".png", "image/jpeg": ".jpg"}
+
+
+def part_file(part: str) -> str:
+    """Файл часткі; прыстаўка — каб id «notes», «title»… не перапісалі старонкі кнігі."""
+    return f"part-{part}.xhtml"
+
+
 def _x(text: str) -> str:
     return escape(text, quote=True)
 
@@ -129,12 +137,15 @@ def _part(ms: Manuscript, part: str, blocks, numbers: dict, images: dict) -> tup
 
 
 def _nav(ms: Manuscript, heads: list, has_notes: bool) -> str:
-    toc, open_sub = [], False
+    """Змест: два ўзроўні, пачынаючы з самага высокага загалоўка ў кнізе."""
+    top = min((h[1] for h in heads), default=1)
+    toc, open_sub, under_top = [], False, False
     for file, level, hid, text in heads:
-        if level > 2:
+        if level > top + 1:
             continue
         link = f'<a href="{file}#{hid}">{_x(text) or "—"}</a>'
-        if level == 1 or not toc:
+        if level == top or not under_top:
+            under_top = level == top
             if open_sub:
                 toc[-1] += "</ol>"
                 open_sub = False
@@ -229,7 +240,9 @@ def render(ms: Manuscript, cover: bytes | None = None, cover_type: str = "image/
             spine.append(item_id)
 
     if cover:
-        ext = ".jpg" if cover_type == "image/jpeg" else ".png"
+        if cover_type not in COVER_EXT:
+            raise ValueError(f"вокладка — PNG або JPEG, а не {cover_type}")
+        ext = COVER_EXT[cover_type]
         files[f"OEBPS/images/cover{ext}"] = cover
         manifest.append(("cover-image", f"images/cover{ext}", cover_type, "cover-image"))
         add("cover.xhtml", _page(ms.title, f'<div class="cover"><img src="images/cover{ext}" '
@@ -251,14 +264,14 @@ def render(ms: Manuscript, cover: bytes | None = None, cover_type: str = "image/
     heads = []
     for i, (part, blocks) in enumerate(ms.parts, 1):
         body, part_heads = _part(ms, part, blocks, numbers, images)
-        name = f"{part}.xhtml"
+        name = part_file(part)
         heads += [(name, *h) for h in part_heads]
         page_title = part_heads[0][2] if part_heads else ms.title
         add(name, _page(page_title, f'<section epub:type="bodymatter chapter">\n{body}\n</section>'), f"part{i}")
 
     notes = ms.notes()
     if notes:
-        where = {part: f"{part}.xhtml" for part, _ in ms.parts}
+        where = {part: part_file(part) for part, _ in ms.parts}
         items = []
         for num, part, _, paras in notes:
             texts = [_inline(p, part, numbers) for p in paras] or [""]

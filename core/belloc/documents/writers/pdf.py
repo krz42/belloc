@@ -21,7 +21,7 @@ import tempfile
 
 from belloc.documents.writers import Manuscript, colophon, grouped, is_rtl
 
-TYPST_SPECIAL = set("\\#*_`$<>@[]~/=-+.'\":")
+TYPST_SPECIAL = set("\\#*_`$<>@[]()~/=-+.'\":")
 PAGE = {"width": "140mm", "height": "210mm", "margin": "(x: 18mm, top: 20mm, bottom: 22mm)"}
 
 
@@ -107,7 +107,7 @@ def source(ms: Manuscript, cover: str = "", fonts: list[str] | None = None,
            date: dt.datetime | None = None) -> str:
     """Крыніца Typst для кнігі. cover — імя файла вокладкі ў каранёвай папцы."""
     meta, author = ms.meta, ms.author
-    lang = ms.original_language
+    lang = ms.original_language.split("-")[0].lower()    # Typst: толькі код ISO 639
     r = _Renderer(ms)
     date = date or dt.datetime.now(dt.timezone.utc)
     font = f", font: ({', '.join(string(f) for f in fonts)},)" if fonts else ""
