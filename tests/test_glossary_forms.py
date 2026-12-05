@@ -66,6 +66,29 @@ class AliasesTest(unittest.TestCase):
         self.assertEqual(len(msgs(entry, "עירתי מוטילי", "Маё мястэчка.")), 1)
 
 
+class CapsTest(unittest.TestCase):
+    """Назва КАПСАМ правяраецца як і звычайная."""
+
+    def test_caps_name_requires_the_term(self):
+        entry = {"Anna": {"bel": "Ганна"}}
+        self.assertEqual(len(msgs(entry, "ASK ANNA.", "СПЫТАЙ ЯЕ.")), 1)
+        self.assertEqual(msgs(entry, "ASK ANNA.", "СПЫТАЙ ГАННУ."), [])
+
+    def test_caps_alias(self):
+        entry = {"Motele": {"bel": "Моталь", "aliases": ["Motol"]}}
+        found = msgs(entry, "LIFE IN MOTOL.", "ЖЫЦЦЁ Ў ГОРАДЗЕ.")
+        self.assertEqual(len(found), 1)
+        self.assertIn("MOTOL (Motele)", found[0])
+
+    def test_caps_name_kept_in_latin(self):
+        entry = {"Pony Island": {"bel": "Поні-Айлэнд"}}
+        self.assertEqual(msgs(entry, "WELCOME TO PONY ISLAND", "ВІТАЕМ У PONY ISLAND"), [])
+
+    def test_mixed_case_is_not_matched(self):
+        entry = {"Peter": {"bel": "Пётр"}}
+        self.assertEqual(msgs(entry, "Ask PEter.", "Спытай яго."), [])
+
+
 class MalformedFieldsTest(unittest.TestCase):
     """Лінтэр не выклікае validate: зламанае поле не мусіць ламаць праверку."""
 
