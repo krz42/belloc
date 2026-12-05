@@ -286,6 +286,13 @@ class Book:
                 out[label] = kind
         return out
 
+    def manuscript(self):
+        """Пераклад усіх частак па парадку → рукапіс для пісьменнікаў (documents.writers)."""
+        from belloc import documents
+        from belloc.documents.writers import Manuscript
+        parts = [(u["id"], documents.load(self.translation(u["id"]))) for u in self.units]
+        return Manuscript(self.raw, parts, self.dir, self.note_marks)
+
     @property
     def file_stem(self) -> str:
         """«Majo miastečka Motal — Chajim Čamiarynski»."""
