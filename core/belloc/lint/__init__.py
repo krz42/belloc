@@ -829,6 +829,9 @@ def compile_glossary(terms):
     compiled = []
     for en, bel, alt, *rest in terms:
         names = [n for n in (en, *(rest[0] if rest else [])) if n]
+        # тая ж назва КАПСАМ (загалоўкі, крыкі, інтэрфейс): інакш яе нідзе
+        # не правяраюць; пісьменствы без рэгістру не мяняюцца
+        names += [n.upper() for n in names if n.upper() != n]
         en_re = re.compile(r"\b(?:" + "|".join(map(re.escape, names)) + r")\b")
         stems = [glossary_stem(w)
                  for variant in [bel, *alt]
