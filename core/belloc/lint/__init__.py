@@ -757,29 +757,33 @@ def _strings(value) -> list[str]:
     return [v for v in value if isinstance(v, str) and v.strip()] if isinstance(value, list) else []
 
 
+def is_hebrew(word: str) -> bool:
+    return "א" <= word[:1] <= "ת"
+
+
 def is_name(word: str) -> bool:
     """Ці падобны ключ гласарыя на ўласную назву.
 
-    У пісьменствах з рэгістрам — вялікая першая літара. У пісьменствах без
-    рэгістру (іўрыт, арабская) назву па літары не адрозніць, таму назвай
-    лічыцца любы ключ, які пачынаецца з літары: перакладчык, які піша такі
-    ключ у гласарый, хоча, каб яго правяралі.
+    У пісьменствах з рэгістрам — вялікая першая літара. У іўрыце рэгістру
+    няма, і назву па літары не адрозніць, таму правяраецца кожны ключ на
+    іўрыце: агульныя словы ў такі гласарый не пішуць. Іншыя пісьменствы без
+    рэгістру (арабская, кітайская) пакуль не правяраюцца: у іх свае
+    прыстаўкі або няма прабелаў паміж словамі.
     """
-    first = word[:1]
-    return first.isupper() or (first.isalpha() and not first.islower())
+    return word[:1].isupper() or is_hebrew(word)
 
 
-# Іўрыт: аднабуквенныя прыназоўнікі, злучнік і артыкль пішуцца разам са
-# словам (במוטל — «у Моталі», ולמוטל — «і ў Моталь»), таму \b перад назвай
-# іх не прапускае. Да трох такіх літар перад назвай лічацца за трапленне.
-HEBREW_PREFIX = "[ובהכלמש]{0,3}"
+# Іўрыт: злучнік ו, ש і прыназоўнікі ב כ ל מ пішуцца разам са словам
+# (במוטל — «у Моталі», ובמוטל — «і ў Моталі»), таму  перад назвай іх не
+# прапускае. Толькі ў гэтым парадку і па адной: так «הכלב» не трапляе на
+# «לב». Артыкль ה да імёнаў не далучаецца.
+HEBREW_PREFIX = "ו?ש?[בכלמ]?"
 
 
 def name_pattern(name: str) -> str:
-    """Рэгулярны выраз для назвы цэлым словам (з прыстаўкамі іўрыту)."""
-    if "א" <= name[:1] <= "ת":
-        return HEBREW_PREFIX + re.escape(name)
-    return re.escape(name)
+    """Рэгулярны выраз для назвы цэлым словам; сама назва — у групе."""
+    prefix = HEBREW_PREFIX if is_hebrew(name) else ""
+    return prefix + "(" + re.escape(name) + ")"
 
 
 def load_glossary(path: str) -> tuple[list[tuple[str, str, list[str], list[str]]], list[str]]:
@@ -885,7 +889,8 @@ def check_glossary(seg, compiled):
                 dst_text = clean_markup(seg.dst_body)
             if en_re.search(dst_text):
                 continue
-            name = en if found.group() == en else f"{found.group()} ({en})"
+            word = next(g for g in found.groups() if g)
+            name = en if word == en else f"{word} ({en})"
             yield f"«{name}» → чакаецца «{bel}» — {excerpt(seg.dst)}"
 
 

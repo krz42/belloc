@@ -108,6 +108,20 @@ class CaselessKeyTest(unittest.TestCase):
         self.assertEqual(msgs(self.entry, "מוטלים", "Нешта іншае."), [])
         self.assertEqual(msgs(self.entry, "אמוטל", "Нешта іншае."), [])
 
+    def test_hebrew_prefixes_only_in_order(self):
+        entry = {"לב": {"bel": "Леў"}}
+        self.assertEqual(msgs(entry, "הכלב נבח", "Сабака брахаў."), [])
+        self.assertEqual(msgs({"מרים": {"bel": "Мір’ям"}}, "המרים", "Горкія."), [])
+        self.assertEqual(len(msgs(entry, "ושלב", "Нешта.")), 1)
+
+    def test_message_names_the_key_without_prefix(self):
+        found = msgs(self.entry, "הלכתי במוטל", "Я пайшоў.")
+        self.assertIn("«מוטל»", found[0])
+
+    def test_other_caseless_scripts_not_checked_yet(self):
+        self.assertEqual(msgs({"بغداد": {"bel": "Багдад"}}, "في بغداد", "Там."), [])
+        self.assertEqual(msgs({"ʻokina": {"bel": "окіна"}}, "an ʻokina", "Знак."), [])
+
     def test_hebrew_prefix_only_for_hebrew(self):
         entry = {"Anna": {"bel": "Ганна"}}
         self.assertEqual(msgs(entry, "Ask banna.", "Спытай яе."), [])
