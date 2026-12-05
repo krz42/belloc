@@ -57,6 +57,38 @@ class AliasesTest(unittest.TestCase):
     def test_alias_is_a_whole_word(self):
         self.assertEqual(msgs(self.entry, "Motals and more.", "І гэтак далей."), [])
 
+    def test_message_names_the_alias_found(self):
+        found = msgs(self.entry, "Life in Motol.", "Жыццё ў горадзе.")
+        self.assertIn("Motol (Motele)", found[0])
+
+    def test_caseless_script_alias(self):
+        entry = {"Motele": {"bel": "Моталь", "aliases": ["מוטילי"]}}
+        self.assertEqual(len(msgs(entry, "עירתי מוטילי", "Маё мястэчка.")), 1)
+
+
+class MalformedFieldsTest(unittest.TestCase):
+    """Лінтэр не выклікае validate: зламанае поле не мусіць ламаць праверку."""
+
+    def test_forms_as_a_string_is_ignored(self):
+        entry = {"Peter": {"bel": "Пётр", "forms": "Пятра"}}
+        self.assertEqual(len(msgs(entry, "Ask Peter.", "Спытай яго.")), 1)
+
+    def test_null_forms(self):
+        entry = {"Peter": {"bel": "Пётр", "forms": None}}
+        self.assertEqual(len(msgs(entry, "Ask Peter.", "Спытай яго.")), 1)
+
+    def test_aliases_as_a_string_is_ignored(self):
+        entry = {"Motele": {"bel": "Моталь", "aliases": "Motol"}}
+        self.assertEqual(msgs(entry, "I want o and M.", "Хачу."), [])
+
+    def test_empty_alias_matches_nothing(self):
+        entry = {"Motele": {"bel": "Моталь", "aliases": [""]}}
+        self.assertEqual(msgs(entry, "Any line at all.", "Любы радок."), [])
+
+    def test_lowercase_alias_is_not_a_name(self):
+        entry = {"Motele": {"bel": "Моталь", "aliases": ["motel"]}}
+        self.assertEqual(msgs(entry, "A motel by the road.", "Матэль ля дарогі."), [])
+
 
 class ValidateTest(unittest.TestCase):
     def errors(self, info):
@@ -71,6 +103,9 @@ class ValidateTest(unittest.TestCase):
 
     def test_forms_must_be_a_list(self):
         self.assertEqual(len(self.errors({"forms": "Моталі"})), 1)
+
+    def test_lowercase_alias(self):
+        self.assertEqual(len(self.errors({"aliases": ["motel"]})), 1)
 
     def test_unknown_status(self):
         self.assertEqual(len(self.errors({"status": "done"})), 1)

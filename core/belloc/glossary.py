@@ -15,10 +15,10 @@ glossary.json:
         "sources": ["https://…"],        # адкуль рашэнне (карта, слоўнік, Вікіпедыя)
         "ru": "…", "de": "…", "key": "…"  # падказкі: як у RU/DE, дзе ў гульні
       }
-
-Усе палі, акрамя bel, неабавязковыя.
     }
   }
+
+Усе палі, акрамя bel, неабавязковыя.
 
 Крыжаваныя спасылкі: "bel": "гл. <ключ>" — ключ мусіць існаваць.
 
@@ -99,6 +99,10 @@ def validate(data: dict) -> list[str]:
             for url in info.get("sources", []) if isinstance(info.get("sources"), list) else []:
                 if isinstance(url, str) and not url.startswith("https://"):
                     errors.append(f"{sec}/{en}: крыніца не https — {url}")
+            for alias in info.get("aliases", []) if isinstance(info.get("aliases"), list) else []:
+                if isinstance(alias, str) and alias[:1].islower():
+                    errors.append(f"{sec}/{en}: aliases «{alias}» з малой літары — гэта агульнае "
+                                  f"слова, а не назва; лінтэр яго не ўлічвае")
             bel = info.get("bel", "")
             if isinstance(bel, str):
                 for msg in text_problems(bel):
