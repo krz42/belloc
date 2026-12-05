@@ -89,6 +89,34 @@ class CapsTest(unittest.TestCase):
         self.assertEqual(msgs(entry, "Ask PEter.", "Спытай яго."), [])
 
 
+class CaselessKeyTest(unittest.TestCase):
+    """Ключ на іўрыце: у пісьменстве без рэгістру назва не пазнаецца па літары."""
+
+    entry = {"מוטל": {"bel": "Моталь", "forms": ["Моталі"]}}
+
+    def test_hebrew_key_is_checked(self):
+        self.assertEqual(len(msgs(self.entry, "עירתי מוטל", "Маё мястэчка.")), 1)
+        self.assertEqual(msgs(self.entry, "עירתי מוטל", "Маё мястэчка Моталь."), [])
+
+    def test_hebrew_prefixes(self):
+        for word in ("במוטל", "למוטל", "ומוטל", "ובמוטל"):
+            with self.subTest(word=word):
+                self.assertEqual(len(msgs(self.entry, f"הלכתי {word}", "Я пайшоў.")), 1)
+                self.assertEqual(msgs(self.entry, f"הלכתי {word}", "Я быў у Моталі."), [])
+
+    def test_hebrew_name_inside_another_word(self):
+        self.assertEqual(msgs(self.entry, "מוטלים", "Нешта іншае."), [])
+        self.assertEqual(msgs(self.entry, "אמוטל", "Нешта іншае."), [])
+
+    def test_hebrew_prefix_only_for_hebrew(self):
+        entry = {"Anna": {"bel": "Ганна"}}
+        self.assertEqual(msgs(entry, "Ask banna.", "Спытай яе."), [])
+
+    def test_digit_and_lowercase_keys_still_skipped(self):
+        self.assertEqual(msgs({"3D": {"bel": "3D-рэжым"}}, "Turn on 3D.", "Уключы."), [])
+        self.assertEqual(msgs({"sword": {"bel": "меч"}}, "A sword.", "Шабля."), [])
+
+
 class MalformedFieldsTest(unittest.TestCase):
     """Лінтэр не выклікае validate: зламанае поле не мусіць ламаць праверку."""
 

@@ -757,6 +757,31 @@ def _strings(value) -> list[str]:
     return [v for v in value if isinstance(v, str) and v.strip()] if isinstance(value, list) else []
 
 
+def is_name(word: str) -> bool:
+    """Ці падобны ключ гласарыя на ўласную назву.
+
+    У пісьменствах з рэгістрам — вялікая першая літара. У пісьменствах без
+    рэгістру (іўрыт, арабская) назву па літары не адрозніць, таму назвай
+    лічыцца любы ключ, які пачынаецца з літары: перакладчык, які піша такі
+    ключ у гласарый, хоча, каб яго правяралі.
+    """
+    first = word[:1]
+    return first.isupper() or (first.isalpha() and not first.islower())
+
+
+# Іўрыт: аднабуквенныя прыназоўнікі, злучнік і артыкль пішуцца разам са
+# словам (במוטל — «у Моталі», ולמוטל — «і ў Моталь»), таму \b перад назвай
+# іх не прапускае. Да трох такіх літар перад назвай лічацца за трапленне.
+HEBREW_PREFIX = "[ובהכלמש]{0,3}"
+
+
+def name_pattern(name: str) -> str:
+    """Рэгулярны выраз для назвы цэлым словам (з прыстаўкамі іўрыту)."""
+    if "א" <= name[:1] <= "ת":
+        return HEBREW_PREFIX + re.escape(name)
+    return re.escape(name)
+
+
 def load_glossary(path: str) -> tuple[list[tuple[str, str, list[str], list[str]]], list[str]]:
     """Вяртае (тэрміны для праверкі glossary, усе беларускія значэнні).
 
@@ -788,8 +813,9 @@ def load_glossary(path: str) -> tuple[list[tuple[str, str, list[str], list[str]]
             aliases = [a for a in _strings(info.get("aliases")) if not a[:1].islower()]
             all_bel += alt
             # крыжаваныя спасылкі («гл. …»), агульныя словы (з малой літары)
-            # і запісы з некалькімі варыянтамі перакладу не правяраюцца
-            if not en[:1].isupper() or bel.startswith("гл.") or "1)" in bel:
+            # і запісы з некалькімі варыянтамі перакладу не правяраюцца;
+            # ключы на іўрыце і іншых пісьменствах без рэгістру правяраюцца
+            if not is_name(en) or bel.startswith("гл.") or "1)" in bel:
                 continue
             terms.append((en, bel, alt, aliases))
     return terms, all_bel
@@ -832,7 +858,7 @@ def compile_glossary(terms):
         # тая ж назва КАПСАМ (загалоўкі, крыкі, інтэрфейс): інакш яе нідзе
         # не правяраюць; пісьменствы без рэгістру не мяняюцца
         names += [n.upper() for n in names if n.upper() != n]
-        en_re = re.compile(r"\b(?:" + "|".join(map(re.escape, names)) + r")\b")
+        en_re = re.compile(r"\b(?:" + "|".join(map(name_pattern, names)) + r")\b")
         stems = [glossary_stem(w)
                  for variant in [bel, *alt]
                  for w in CYR_WORD_RE.findall(fold(variant))]
