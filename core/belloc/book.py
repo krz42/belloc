@@ -31,6 +31,7 @@ book.json:
      "notes": {"marks": {"editor": "Зноска Альтэра Друянава"},
                "kinds": {"ch01/n5-1": "editor"}},  # від зноскі арыгінала (па змаўчанні аўтарская)
      "cover": {"preset": "classic", "image": "images/…", "credit": "…"},  # вокладка (writers.cover)
+     "fonts": {"title": "…", "text": "…", "extra": ["…"]},  # Google Fonts (fonts.google)
      "file_name": "…"}                            # неабавязкова: замест назвы лацінкай
 
 Пераклад пазначаецца як нейрапераклад (contributors з role translator).
@@ -201,6 +202,8 @@ def validate(raw: dict) -> list[str]:
         errors.append("«units»: start ідуць па парадку блокаў")
     from belloc.documents.writers.cover import problems as cover_problems
     errors += cover_problems(raw.get("cover"))
+    from belloc.fonts.google import problems as font_problems
+    errors += font_problems(raw.get("fonts"))
     notes = raw.get("notes", {})
     if not isinstance(notes, dict):
         errors.append("«notes» — аб'ект з marks і kinds")
