@@ -19,6 +19,7 @@
 """
 from __future__ import annotations
 
+import difflib
 import io
 import re
 import shutil
@@ -112,11 +113,17 @@ def strip_running(pages: dict[int, list[Line]], heights: dict[int, float]):
         edge[n] = [ln for ln in (lines[:1] + lines[-1:]) if ln.y > h * 0.9 or ln.y < h * 0.08]
     seen = Counter(k for n in pages for k in {_norm(ln.text) for ln in edge[n]} if k)
 
+    heads = [k for k, c in seen.items() if c >= 2]
+
+    def like_head(key: str) -> bool:
+        # OCR псуе калантытул па-рознаму на кожнай старонцы: «עייריתי מוטילי» ≈ «עיירתי מוטילי»
+        return any(difflib.SequenceMatcher(None, key, h).ratio() >= 0.6 for h in heads)
+
     def running(ln: Line) -> bool:
         key = _norm(ln.text)
         numbered = re.search(r"(?<![\w.])\d{1,4}(?![\w.])", ln.text)
         return (not key or seen[key] >= 3
-                or (len(ln.text) < 40 and numbered is not None and seen[key] >= 2))
+                or (len(ln.text) < 40 and numbered is not None and like_head(key)))
 
     for n, lines in pages.items():
         pages[n] = [ln for ln in lines if not (ln in edge[n] and running(ln))]
