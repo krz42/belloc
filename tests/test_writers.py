@@ -305,6 +305,17 @@ class PdfTest(WritersBase):
         data, _ = pdf.render(ms, date=DATE)
         self.assertTrue(data.startswith(b"%PDF"))
 
+    def test_title_fonts_on_title_page(self):
+        from belloc.documents.writers import pdf
+        src = pdf.source(self.ms, fonts=["Noto Serif"], date=DATE, title_fonts=["Cormorant Garamond"])
+        chain = '("Cormorant Garamond", "Noto Serif",)'
+        self.assertIn(f"#show heading: set text(font: {chain})", src)
+        title_page = src.split("#page(numbering: none)[", 1)[1]
+        self.assertTrue(title_page.startswith("#set align(center)\n#set text(font: " + chain + ")"))
+        self.assertNotIn("Cormorant", pdf.source(self.ms, fonts=["Noto Serif"], date=DATE))
+        data, _ = pdf.render(self.ms, date=DATE, title_fonts=["Libertinus Serif"])
+        self.assertTrue(data.startswith(b"%PDF"))
+
 
 if __name__ == "__main__":
     unittest.main()

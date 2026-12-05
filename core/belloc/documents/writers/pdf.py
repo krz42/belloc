@@ -113,6 +113,7 @@ def source(ms: Manuscript, cover: str = "", fonts: list[str] | None = None,
     r = _Renderer(ms)
     date = date or dt.datetime.now(dt.timezone.utc)
     font = f", font: ({', '.join(string(f) for f in fonts)},)" if fonts else ""
+    title_font = f"({', '.join(string(f) for f in title_fonts + (fonts or []))},)" if title_fonts else ""
     head = [
         f"#set document(title: {string(ms.title)}, author: ({string(author.get('name', ''))},), "
         f"description: {string('Нейрапераклад на беларускую мову')}, "
@@ -122,8 +123,7 @@ def source(ms: Manuscript, cover: str = "", fonts: list[str] | None = None,
         "#set par(justify: true, first-line-indent: 1.2em, spacing: 0.65em)",
         "#show heading: set align(center)",
         "#show heading: set text(weight: \"regular\")",
-        *([f"#show heading: set text(font: ({', '.join(string(f) for f in title_fonts + (fonts or []))},))"]
-          if title_fonts else []),
+        *([f"#show heading: set text(font: {title_font})"] if title_font else []),
         "#show heading.where(level: 1): it => { pagebreak(weak: true); v(12%); text(size: 1.4em, it); v(1.5em) }",
         "#show heading.where(level: 2): set text(size: 1.15em)",
         "#show quote.where(block: true): set pad(x: 1.5em)",
@@ -136,7 +136,8 @@ def source(ms: Manuscript, cover: str = "", fonts: list[str] | None = None,
     elif cover:
         body.append(f"#page(margin: 0pt, numbering: none)[#image({string(cover)}, width: 100%, height: 100%, "
                     f"fit: \"cover\", alt: {string('Вокладка: ' + ms.title)})]")
-    title = ["#v(20%)"]
+    title = [f"#set text(font: {title_font})"] if title_font else []
+    title.append("#v(20%)")
     if author.get("be"):
         title.append(f"#text(size: 1.3em)[{esc(author['be'])}]\n#v(2em)")
     title.append(f"#text(size: 2em)[{esc(ms.title)}]")

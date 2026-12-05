@@ -71,11 +71,42 @@ class FetchTest(unittest.TestCase):
     def test_fewer_axes_on_400(self):
         get = FakeGet(refuse_axes=True)
         self.assertEqual(len(google.fetch("Test Serif", self.root, get)), 2)
-        self.assertTrue(get.calls[2].endswith("family=Test+Serif"))
+        self.assertTrue(get.calls[len(google.VARIANTS) - 1].endswith("family=Test+Serif"))
+
+    def test_italic_without_bold_italic(self):
+        get = FakeGet()
+        full = google.CSS_API + "?family=Test+Serif:" + google.VARIANTS[0]
+
+        def no_bold_italic(url):
+            if url == full:
+                raise urllib.error.HTTPError(url, 400, "Bad Request", {}, None)
+            return get(url)
+        google.fetch("Test Serif", self.root, no_bold_italic)
+        self.assertTrue(get.calls[0].endswith(":ital,wght@0,400;0,700;1,400"))   # курсіў 400 застаецца
+
+    def test_interrupted_download_not_cached(self):
+        def broken(url):
+            if url.endswith("b.ttf"):
+                raise urllib.error.URLError("сетка знікла")
+            return FakeGet()(url)
+        with self.assertRaises(ValueError) as cm:
+            google.fetch("Test Serif", self.root, broken)
+        self.assertIn("Test Serif", str(cm.exception))
+        self.assertFalse(os.path.exists(google.folder("Test Serif", self.root)))
+        self.assertEqual(len(google.fetch("Test Serif", self.root, FakeGet())), 2)   # спампоўваецца нанова
+        self.assertFalse(os.path.exists(google.folder("Test Serif", self.root) + ".part"))
+
+    def test_same_weight_twice(self):
+        css = CSS.replace("font-style: italic", "font-style: normal").replace("font-weight: 700", "font-weight: 400")
+
+        def get(url):
+            return css.encode() if url.startswith(google.CSS_API) else url.encode()
+        files = google.fetch("Test Serif", self.root, get)
+        self.assertEqual([os.path.basename(f) for f in files], ["test-serif-400-2.ttf", "test-serif-400.ttf"])
 
     def test_builtin_and_bad_names(self):
         self.assertEqual(google.fetch("Libertinus Serif", self.root, FakeGet()), [])
-        for name in ("../x", "Inter&display=swap", ""):
+        for name in ("../x", "Inter&display=swap", "", "Noto Serif ", "Noto  Serif", " Inter"):
             with self.subTest(name=name), self.assertRaises(ValueError):
                 google.fetch(name, self.root, FakeGet())
 
