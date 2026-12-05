@@ -1,0 +1,189 @@
+"""Вокладка кнігі: адна старонка Typst — старонка 1 PDF і PNG для EPUB.
+
+Без згенераваных выяў. Спачатку вектар: вялікія чыстыя формы; выява — па
+жаданні: з самой кнігі або партрэт аўтара (ліцэнзія праверана) з дробным
+подпісам уздоўж краю (вертыкальна). Выява ніколі не абразаецца (fit contain),
+каб не было «ампутацый».
+
+book.json:
+
+    "cover": {"preset": "classic",                 # classic | swiss | code
+              "image": "images/portrait.jpg",       # неабавязкова, у папцы кнігі
+              "credit": "Фота: …, CC BY-SA 4.0",    # подпіс выявы (вертыкальна)
+              "accent": "#7a2e1f"}                  # неабавязкова: колер акцэнту
+
+Прэсэты: classic — успаміны, гісторыя; swiss — нон-фікшн; code — тэхніка, будучыня.
+Тыпаграфія: палі большыя за прамежкі ўнутры; без капса; без «вісячых»
+прыназоўнікаў і злучнікаў (неразрыўны прабел); подпіс без кропкі ў канцы.
+"""
+from __future__ import annotations
+
+import os
+import re
+from dataclasses import dataclass, field
+
+from belloc.documents.writers import Manuscript
+from belloc.documents.writers.pdf import PAGE, esc, string
+
+NBSP = " "
+# кароткія словы, якія не застаюцца ў канцы радка
+SHORT_WORDS = {
+    "а", "і", "й", "у", "ў", "з", "са", "ад", "да", "на", "па", "пра", "праз", "не", "ні", "ці", "за", "як",
+    "бо", "аб", "без", "для", "пад", "над", "пры", "ля", "ж", "б", "што", "але", "ды", "ва", "ам", "к",
+}
+HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+
+PRESETS = {
+    "classic": {"paper": "#f3ede2", "ink": "#2b241d", "accent": "#7a2e1f",
+                "title_fonts": ["Cormorant Garamond", "Libertinus Serif"],
+                "text_fonts": ["Libertinus Serif"]},
+    "swiss": {"paper": "#ffffff", "ink": "#111111", "accent": "#d62718",
+              "title_fonts": ["Inter", "IBM Plex Sans", "Libertinus Serif"],
+              "text_fonts": ["Inter", "IBM Plex Sans", "Libertinus Serif"]},
+    "code": {"paper": "#0e1116", "ink": "#c9d1d9", "accent": "#3fb950",
+             "title_fonts": ["JetBrains Mono", "IBM Plex Mono", "DejaVu Sans Mono"],
+             "text_fonts": ["JetBrains Mono", "IBM Plex Mono", "DejaVu Sans Mono"]},
+}
+
+
+def nbsp(text: str) -> str:
+    """Неразрыўны прабел пасля кароткіх прыназоўнікаў, злучнікаў і часціц."""
+    return re.sub(r"(?<![\w’'])(\w{1,4})[ \t]+(?=\S)",
+                  lambda m: m.group(1) + (NBSP if m.group(1).lower() in SHORT_WORDS else " "), text)
+
+
+def caption(text: str) -> str:
+    """Подпіс без кропкі ў канцы (шматкроп’е застаецца)."""
+    text = text.strip()
+    return text[:-1].rstrip() if text.endswith(".") and not text.endswith("..") else text
+
+
+def problems(spec) -> list[str]:
+    """Памылкі «cover» у book.json."""
+    if spec is None:
+        return []
+    if not isinstance(spec, dict):
+        return ["«cover» — аб'ект з preset, image, credit, accent"]
+    out = []
+    if spec.get("preset", "classic") not in PRESETS:
+        out.append(f"«cover.preset»: адзін з {', '.join(PRESETS)}")
+    image = spec.get("image")
+    if image is not None and (not isinstance(image, str) or not image.strip()
+                              or re.match(r"[a-z][a-z0-9+.-]*:", image, re.I) or os.path.isabs(image)):
+        out.append("«cover.image» — шлях да файла ў папцы кнігі")
+    if spec.get("credit") is not None and not isinstance(spec.get("credit"), str):
+        out.append("«cover.credit» — радок")
+    if image and not (isinstance(spec.get("credit"), str) and spec["credit"].strip()):
+        out.append("«cover.credit»: у выявы на вокладцы патрэбны подпіс (аўтар, крыніца, ліцэнзія)")
+    if spec.get("accent") is not None and not (isinstance(spec["accent"], str) and HEX_RE.match(spec["accent"])):
+        out.append("«cover.accent» — колер #rrggbb")
+    return out
+
+
+@dataclass
+class Cover:
+    markup: str                                             # #page(...)[...] з памерам кнігі
+    files: dict[str, str] = field(default_factory=dict)     # імя ў каранёвай папцы Typst → шлях
+
+
+def _fonts(names: list[str]) -> str:
+    return "(" + ", ".join(string(n) for n in names) + ",)"
+
+
+def _t(text: str) -> str:
+    return esc(nbsp(text))
+
+
+def build(ms: Manuscript, spec: dict | None = None, title_fonts: list[str] | None = None,
+          text_fonts: list[str] | None = None) -> Cover:
+    """Старонка вокладкі. title_fonts / text_fonts — замест шрыфтоў прэсэта (fonts)."""
+    spec = spec or {}
+    errors = problems(spec)
+    if errors:
+        raise ValueError("; ".join(errors))
+    preset = spec.get("preset", "classic")
+    p = PRESETS[preset]
+    paper, ink, accent = p["paper"], p["ink"], spec.get("accent") or p["accent"]
+    tf, xf = _fonts(title_fonts or p["title_fonts"]), _fonts(text_fonts or p["text_fonts"])
+    files = {}
+    art = ""
+    if spec.get("image"):
+        path = ms.image_path(spec["image"])
+        if not os.path.isfile(path):
+            raise ValueError(f"няма файла выявы вокладкі {spec['image']}")
+        name = "cover-art" + os.path.splitext(path)[1].lower()
+        files[name] = path
+        art = f"image({string(name)}, width: 100%, height: 100%, fit: \"contain\", alt: {string(ms.title)})"
+    title, author = _t(ms.title), _t(ms.author.get("be", ""))
+    subtitle = _t(ms.subtitle) if ms.subtitle else ""
+    credit = esc(caption(spec.get("credit", ""))) if art and spec.get("credit") else ""
+    body = {"classic": _classic, "swiss": _swiss, "code": _code}[preset](
+        title, subtitle, author, art, ink, accent, tf, xf)
+    if credit:
+        body += (f"\n#place(right + bottom, dx: -3.2mm, dy: -14mm, rotate(-90deg, reflow: true, "
+                 f"text(font: {xf}, size: 5.5pt, fill: rgb({string(ink)}).transparentize(35%))[{credit}]))")
+    markup = (f"#page(width: {PAGE['width']}, height: {PAGE['height']}, margin: 0pt, numbering: none, "
+              f"header: none, footer: none, fill: rgb({string(paper)}))[\n"
+              f"#set text(fill: rgb({string(ink)}), lang: \"be\", hyphenate: false)\n"
+              f"#set par(justify: false, first-line-indent: 0pt, leading: 0.45em)\n{body}\n]")
+    return Cover(markup, files)
+
+
+def _classic(title, subtitle, author, art, ink, accent, tf, xf) -> str:
+    # палі 16 мм; аўтар уверсе, назва ўнізе, выява ў цэнтры
+    sub = f"\n#v(3mm)\n#text(font: {tf}, size: 12pt, style: \"italic\")[{subtitle}]" if subtitle else ""
+    picture = f"#block(width: 100%, height: 1fr)[#{art}]" if art else "#v(1fr)"
+    return (f"#pad(x: 16mm, top: 18mm, bottom: 20mm)[#block(height: 100%)[\n"
+            f"#set align(center)\n"
+            f"#text(font: {xf}, size: 12pt, tracking: 0.04em)[{author}]\n"
+            f"#v(5mm)\n#line(length: 18mm, stroke: 0.6pt + rgb({string(accent)}))\n#v(7mm)\n"
+            f"{picture}\n#v(9mm)\n"
+            f"#text(font: {tf}, size: 30pt, fill: rgb({string(accent)}))[{title}]{sub}\n"
+            f"#v(7mm)\n#line(length: 18mm, stroke: 0.6pt + rgb({string(accent)}))\n]]")
+
+
+def _swiss(title, subtitle, author, art, ink, accent, tf, xf) -> str:
+    # вялікі колеравы блок зверху, тэкст па левым краі, выява — у блоку
+    sub = f"\n#v(4mm)\n#text(font: {xf}, size: 11pt)[{subtitle}]" if subtitle else ""
+    inside = (f"#pad(x: 14mm, top: 14mm, bottom: 10mm)[#{art}]" if art else "")
+    return (f"#block(width: 100%, height: 52%, fill: rgb({string(accent)}), inset: 0pt)[{inside}]\n"
+            f"#pad(x: 14mm, top: 12mm)[\n"
+            f"#text(font: {xf}, size: 11pt, weight: \"bold\")[{author}]\n#v(8mm)\n"
+            f"#text(font: {tf}, size: 30pt, weight: \"bold\")[{title}]{sub}\n]")
+
+
+def _code(title, subtitle, author, art, ink, accent, tf, xf) -> str:
+    # рэдактар кода: нумары радкоў, аўтар як каментарый, назва акцэнтам з курсорам
+    dim = f"rgb({string(ink)}).transparentize(55%)"
+    lines = [f"#text(fill: {dim})[\\/\\/ {author}]", "",
+             f"#text(font: {tf}, size: 26pt, fill: rgb({string(accent)}), weight: \"bold\")[{title}]"
+             f"#text(fill: rgb({string(accent)}), size: 26pt)[▍]"]
+    if subtitle:
+        lines += ["", f"#text(fill: {dim})[\\/\\* {subtitle} \\*\\/]"]
+    rows = ", ".join(f"text(fill: {dim})[{i}], [{line}]" for i, line in enumerate(lines, 1))
+    picture = f"#v(1fr)\n#block(width: 100%, height: 42%)[#{art}]" if art else "#v(1fr)"
+    return (f"#pad(x: 14mm, top: 22mm, bottom: 18mm)[#block(height: 100%)[\n"
+            f"#set text(font: {xf}, size: 10pt)\n"
+            f"#grid(columns: (6mm, 1fr), column-gutter: 5mm, row-gutter: 3.5mm, align: (right + top, left + top), {rows})\n"
+            f"{picture}\n]]")
+
+
+def png(cover: Cover, font_paths: list[str] | None = None, ppi: float = 200) -> bytes:
+    """Вокладка асобна як PNG (для EPUB)."""
+    import shutil
+    import tempfile
+
+    import typst
+
+    root = tempfile.mkdtemp(prefix="belloc-cover-")
+    try:
+        for name, path in cover.files.items():
+            shutil.copyfile(path, os.path.join(root, name))
+        main = os.path.join(root, "cover.typ")
+        with open(main, "w", encoding="utf-8", newline="\n") as f:
+            f.write(cover.markup + "\n")
+        out = typst.compile(main, root=root, format="png", ppi=ppi, font_paths=font_paths or [],
+                            ignore_system_fonts=True)
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    return out[0] if isinstance(out, list) else out

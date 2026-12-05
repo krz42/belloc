@@ -30,6 +30,7 @@ book.json:
                {"id": "ch02", "start": "p57"}],   # іначай: першы блок у вынятым тэксце
      "notes": {"marks": {"editor": "Зноска Альтэра Друянава"},
                "kinds": {"ch01/n5-1": "editor"}},  # від зноскі арыгінала (па змаўчанні аўтарская)
+     "cover": {"preset": "classic", "image": "images/…", "credit": "…"},  # вокладка (writers.cover)
      "file_name": "…"}                            # неабавязкова: замест назвы лацінкай
 
 Пераклад пазначаецца як нейрапераклад (contributors з role translator).
@@ -198,6 +199,8 @@ def validate(raw: dict) -> list[str]:
               if isinstance(u.get("start"), str) and re.fullmatch(r"p\d+", u["start"])]
     if any(a >= b for a, b in zip(starts, starts[1:])):
         errors.append("«units»: start ідуць па парадку блокаў")
+    from belloc.documents.writers.cover import problems as cover_problems
+    errors += cover_problems(raw.get("cover"))
     notes = raw.get("notes", {})
     if not isinstance(notes, dict):
         errors.append("«notes» — аб'ект з marks і kinds")
