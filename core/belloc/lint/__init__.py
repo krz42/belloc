@@ -769,12 +769,18 @@ def load_glossary(path: str) -> tuple[list[tuple[str, str]], list[str]]:
             # «alt» — іншыя законныя перадачы тэрміна (Coast War →
             # Берагавая вайна): іх асновы таксама лічацца за трапленне
             alt = info.get("alt", []) if isinstance(info, dict) else []
+            # «forms» — склонавыя формы, якіх аснова не ловіць (Пётр → Пятра,
+            # Слуцак → Слуцка): лічацца за трапленне, як і «alt»
+            alt = [*alt, *(info.get("forms", []) if isinstance(info, dict) else [])]
+            # «aliases» — іншыя напісанні назвы ў арыгінале (Motele, Motol):
+            # любое з іх у арыгінале патрабуе тэрміна ў перакладзе
+            aliases = info.get("aliases", []) if isinstance(info, dict) else []
             all_bel += alt
             # крыжаваныя спасылкі («гл. …»), агульныя словы (з малой літары)
             # і запісы з некалькімі варыянтамі перакладу не правяраюцца
             if not en[:1].isupper() or bel.startswith("гл.") or "1)" in bel:
                 continue
-            terms.append((en, bel, alt))
+            terms.append((en, bel, alt, aliases))
     return terms, all_bel
 
 
@@ -810,8 +816,9 @@ def glossary_stem(word: str) -> str:
 
 def compile_glossary(terms):
     compiled = []
-    for en, bel, alt in terms:
-        en_re = re.compile(r"\b" + re.escape(en) + r"\b")
+    for en, bel, alt, *rest in terms:
+        names = [en, *(rest[0] if rest else [])]
+        en_re = re.compile(r"\b(?:" + "|".join(map(re.escape, names)) + r")\b")
         stems = [glossary_stem(w)
                  for variant in [bel, *alt]
                  for w in CYR_WORD_RE.findall(fold(variant))]

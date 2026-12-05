@@ -1,0 +1,86 @@
+"""Неабавязковыя палі гласарыя: forms, aliases, status, sources.
+
+    python -X utf8 -m unittest discover -s tests
+"""
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "core"))
+
+from belloc import glossary  # noqa: E402
+from belloc.lint import Segment, check_glossary, compile_glossary, load_glossary  # noqa: E402
+
+
+def msgs(entry, src, dst):
+    d = tempfile.mkdtemp()
+    try:
+        path = os.path.join(d, "glossary.json")
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"characters": entry}, f, ensure_ascii=False)
+        terms, _ = load_glossary(path)
+    finally:
+        shutil.rmtree(d)
+    return list(check_glossary(Segment("f", "k", src, dst), compile_glossary(terms)))
+
+
+class FormsTest(unittest.TestCase):
+    def test_stem_misses_vowel_alternation(self):
+        entry = {"Peter": {"bel": "Пётр"}}
+        self.assertEqual(len(msgs(entry, "Ask Peter.", "Спытай Пятра.")), 1)
+
+    def test_forms_count_as_a_match(self):
+        entry = {"Peter": {"bel": "Пётр", "forms": ["Пятра", "Пятру"]}}
+        self.assertEqual(msgs(entry, "Ask Peter.", "Спытай Пятра."), [])
+
+    def test_fleeting_vowel(self):
+        entry = {"Slutsk": {"bel": "Слуцак", "forms": ["Слуцка"]}}
+        self.assertEqual(msgs(entry, "Back to Slutsk.", "Назад да Слуцка."), [])
+        self.assertEqual(len(msgs(entry, "Back to Slutsk.", "Назад дадому.")), 1)
+
+    def test_old_three_field_terms_still_compile(self):
+        compiled = compile_glossary([("Corodiz", "Кародзіз", [])])
+        seg = Segment("f", "k", "Go to Corodiz.", "Ляці туды.")
+        self.assertEqual(len(list(check_glossary(seg, compiled))), 1)
+
+
+class AliasesTest(unittest.TestCase):
+    entry = {"Motele": {"bel": "Моталь", "aliases": ["Motol", "Motal"]}}
+
+    def test_alias_in_source_requires_the_term(self):
+        self.assertEqual(len(msgs(self.entry, "Life in Motol.", "Жыццё ў горадзе.")), 1)
+        self.assertEqual(msgs(self.entry, "Life in Motol.", "Жыццё ў Моталі."), [])
+
+    def test_alias_is_a_whole_word(self):
+        self.assertEqual(msgs(self.entry, "Motals and more.", "І гэтак далей."), [])
+
+
+class ValidateTest(unittest.TestCase):
+    def errors(self, info):
+        return glossary.validate({"places": {"Motele": {"bel": "Моталь", **info}}})
+
+    def test_new_fields_are_optional(self):
+        self.assertEqual(self.errors({}), [])
+
+    def test_valid_fields(self):
+        self.assertEqual(self.errors({"forms": ["Моталі"], "aliases": ["Motol"], "status": "verified",
+                                      "sources": ["https://be.wikipedia.org/wiki/Моталь"]}), [])
+
+    def test_forms_must_be_a_list(self):
+        self.assertEqual(len(self.errors({"forms": "Моталі"})), 1)
+
+    def test_unknown_status(self):
+        self.assertEqual(len(self.errors({"status": "done"})), 1)
+
+    def test_sources_must_be_https(self):
+        self.assertEqual(len(self.errors({"sources": ["http://example.org"]})), 1)
+
+    def test_forms_are_spell_checked(self):
+        self.assertTrue(self.errors({"forms": ["Мотадія"]}))
+
+
+if __name__ == "__main__":
+    unittest.main()
