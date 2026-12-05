@@ -26,6 +26,9 @@
   package    рэліз: усталёўшчык .exe + ЧЫТАЙ.txt → build/release/ (release.py)
   catalog    пакет перакладу для лаўнчара + запіс у catalog/catalog.json і подпіс (catalog.py)
 
+Кнігі (books/<кніга>/book.json; падрабязна — docs/new-book.md):
+  book new|extract|split|check|lint|build <кніга>  гл. `python -m belloc book -h`, bookcmd.py
+
 Без гульні:
   list                  спіс гульняў
   dicts [--force] [імёны…]  спампаваць слоўнікі ў local/dicts/
@@ -70,12 +73,14 @@ def game_lint_args(args) -> list[str]:
     return out
 
 
-def run_lint(loc, pairs, report, extra, hint=None):
-    """Лінтэр з гласарыем, белымі спісамі і слоўнікамі гэтай гульні."""
+def run_lint(loc, pairs, report, extra, hint=None, mono=None):
+    """Лінтэр з гласарыем, белымі спісамі і слоўнікамі гэтай гульні (або кнігі: mono — тэксты без пары)."""
     from . import lint
     argv = ["belloc.lint", "--pairs", pairs, "--report", report, *dicts.lint_args()]
     if hint and os.path.exists(hint):
         argv += ["--hint", hint]
+    if mono:
+        argv += ["--mono", mono]
     for path in loc.glossaries:
         argv += ["--glossary", path]
     if loc.lint_allow:
@@ -98,6 +103,8 @@ def main(argv=None):
         return p
 
     sub.add_parser("list", help="спіс гульняў")
+    from . import bookcmd
+    bookcmd.add_parser(sub)
     p = sub.add_parser("dicts", help="спампаваць слоўнікі")
     p.add_argument("names", nargs="*", help=f"толькі гэтыя: {', '.join(dicts.NAMES)}")
     p.add_argument("--force", action="store_true")
@@ -180,9 +187,11 @@ def main(argv=None):
     p.add_argument("--dry-run", action="store_true", help="apply: толькі паказаць")
 
     args, extra = ap.parse_known_args(argv)
-    if extra and args.cmd not in ("lint", "batch"):
+    if extra and args.cmd not in ("lint", "batch", "book"):
         ap.error(f"невядомыя аргументы: {' '.join(extra)}")
 
+    if args.cmd == "book":
+        return bookcmd.run(args, extra)
     if args.cmd == "list":
         for name in config.known_games():
             loc = config.load(name)
