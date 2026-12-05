@@ -32,6 +32,12 @@ class TypographyTest(unittest.TestCase):
         self.assertEqual(cover.caption("Фота: аўтар, CC0."), "Фота: аўтар, CC0")
         self.assertEqual(cover.caption("Фота…"), "Фота…")
         self.assertEqual(cover.caption("Фота..."), "Фота...")
+        self.assertEqual(cover.caption("Рэшумот, т."), "Рэшумот, т.")
+        self.assertEqual(cover.caption("."), "")
+
+    def test_title_size(self):
+        self.assertEqual(cover.title_size("Кароткая назва", 30), "30.0pt")
+        self.assertLess(float(cover.title_size("Д" * 120, 30)[:-2]), 15)
 
 
 class ProblemsTest(unittest.TestCase):
@@ -41,8 +47,11 @@ class ProblemsTest(unittest.TestCase):
         self.assertEqual(cover.problems({"image": "images/a.jpg", "credit": "Фота: X", "accent": "#112233"}), [])
 
     def test_errors(self):
-        for spec in ("classic", {"preset": "pop"}, {"image": "https://x.org/a.jpg", "credit": "X"},
-                     {"image": "images/a.jpg"}, {"accent": "red"}, {"credit": 5}):
+        for spec in ("classic", {"preset": "pop"}, {"preset": ["classic"]}, {"preset": {"a": 1}},
+                     {"image": "https://x.org/a.jpg", "credit": "X"}, {"image": "../a.jpg", "credit": "X"},
+                     {"image": "images\\..\\..\\a.jpg", "credit": "X"}, {"image": "images/a.jpg"},
+                     {"image": "images/a.jpg", "credit": "."}, {"accent": "red"}, {"accent": "#112233\n"},
+                     {"credit": 5}):
             with self.subTest(spec=spec):
                 self.assertTrue(cover.problems(spec))
 
@@ -85,6 +94,19 @@ class BuildTest(unittest.TestCase):
                 with self.subTest(spec=spec):
                     data = cover.png(cover.build(self.ms, spec), ppi=20)
                     self.assertTrue(data.startswith(b"\x89PNG"))
+
+    @unittest.skipUnless(HAS_TYPST, "typst не ўсталяваны")
+    def test_one_page_no_font_warnings(self):
+        import typst
+        long = writers.Manuscript({**META, "title": "Вельмі доўгая назва кнігі " * 8,
+                                   "subtitle": "І яшчэ доўгі падзагаловак " * 6}, self.ms.parts, self.root)
+        for preset in cover.PRESETS:
+            with self.subTest(preset=preset):
+                c = cover.build(long, {"preset": preset})
+                pages, warnings = typst.compile_with_warnings(c.markup.encode(), format="png", ppi=10,
+                                                              ignore_system_fonts=True)
+                self.assertEqual(len(pages) if isinstance(pages, list) else 1, 1)
+                self.assertEqual(list(warnings or []), [])
 
     @unittest.skipUnless(HAS_TYPST, "typst не ўсталяваны")
     def test_pdf_page_one(self):

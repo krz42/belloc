@@ -13,6 +13,8 @@ book.json:
               "accent": "#7a2e1f"}                  # неабавязкова: колер акцэнту
 
 Прэсэты: classic — успаміны, гісторыя; swiss — нон-фікшн; code — тэхніка, будучыня.
+Шрыфты прэсэта — пажаданыя; без шрыфтоў кнігі (title_fonts, text_fonts) бяруцца
+толькі ўбудаваныя ў Typst. Вокладку ў PDF і EPUB ставіць зборка кнігі (CLI).
 Тыпаграфія: палі большыя за прамежкі ўнутры; без капса; без «вісячых»
 прыназоўнікаў і злучнікаў (неразрыўны прабел); подпіс без кропкі ў канцы.
 """
@@ -31,7 +33,8 @@ SHORT_WORDS = {
     "а", "і", "й", "у", "ў", "з", "са", "ад", "да", "на", "па", "пра", "праз", "не", "ні", "ці", "за", "як",
     "бо", "аб", "без", "для", "пад", "над", "пры", "ля", "ж", "б", "што", "але", "ды", "ва", "ам", "к",
 }
-HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+HEX_RE = re.compile(r"#[0-9a-fA-F]{6}")
+BUILTIN_FONTS = {"Libertinus Serif", "New Computer Modern", "DejaVu Sans Mono"}   # ёсць у Typst заўсёды
 
 PRESETS = {
     "classic": {"paper": "#f3ede2", "ink": "#2b241d", "accent": "#7a2e1f",
@@ -53,9 +56,21 @@ def nbsp(text: str) -> str:
 
 
 def caption(text: str) -> str:
-    """Подпіс без кропкі ў канцы (шматкроп’е застаецца)."""
+    """Подпіс без кропкі ў канцы; шматкроп’е і скарачэнні («т.», «г.») застаюцца."""
     text = text.strip()
-    return text[:-1].rstrip() if text.endswith(".") and not text.endswith("..") else text
+    if not text.endswith(".") or text.endswith(".."):
+        return text
+    last = re.search(r"(\w+)\.$", text)
+    if last and len(last.group(1)) <= 2 and last.group(1).islower():
+        return text
+    return text[:-1].rstrip()
+
+
+def title_size(title: str, base: float) -> str:
+    """Кегль назвы: доўгая назва драбнее, каб вокладка заставалася адной старонкай."""
+    n = len(title)
+    size = base if n <= 28 else max(base * 0.45, base * (28 / n) ** 0.5)
+    return f"{size:.1f}pt"
 
 
 def problems(spec) -> list[str]:
@@ -65,17 +80,20 @@ def problems(spec) -> list[str]:
     if not isinstance(spec, dict):
         return ["«cover» — аб'ект з preset, image, credit, accent"]
     out = []
-    if spec.get("preset", "classic") not in PRESETS:
+    preset = spec.get("preset", "classic")
+    if not isinstance(preset, str) or preset not in PRESETS:
         out.append(f"«cover.preset»: адзін з {', '.join(PRESETS)}")
     image = spec.get("image")
     if image is not None and (not isinstance(image, str) or not image.strip()
-                              or re.match(r"[a-z][a-z0-9+.-]*:", image, re.I) or os.path.isabs(image)):
+                              or re.match(r"[a-z][a-z0-9+.-]*:", image, re.I) or os.path.isabs(image)
+                              or ".." in re.split(r"[\\/]", image)):
         out.append("«cover.image» — шлях да файла ў папцы кнігі")
     if spec.get("credit") is not None and not isinstance(spec.get("credit"), str):
         out.append("«cover.credit» — радок")
-    if image and not (isinstance(spec.get("credit"), str) and spec["credit"].strip()):
+    if image and not (isinstance(spec.get("credit"), str) and caption(spec["credit"])):
         out.append("«cover.credit»: у выявы на вокладцы патрэбны подпіс (аўтар, крыніца, ліцэнзія)")
-    if spec.get("accent") is not None and not (isinstance(spec["accent"], str) and HEX_RE.match(spec["accent"])):
+    if spec.get("accent") is not None and not (isinstance(spec["accent"], str)
+                                               and HEX_RE.fullmatch(spec["accent"])):
         out.append("«cover.accent» — колер #rrggbb")
     return out
 
@@ -104,7 +122,9 @@ def build(ms: Manuscript, spec: dict | None = None, title_fonts: list[str] | Non
     preset = spec.get("preset", "classic")
     p = PRESETS[preset]
     paper, ink, accent = p["paper"], p["ink"], spec.get("accent") or p["accent"]
-    tf, xf = _fonts(title_fonts or p["title_fonts"]), _fonts(text_fonts or p["text_fonts"])
+    # без шрыфтоў кнігі — толькі ўбудаваныя ў Typst з пажаданых прэсэтам (без «unknown font family»)
+    tf = _fonts(title_fonts or [f for f in p["title_fonts"] if f in BUILTIN_FONTS])
+    xf = _fonts(text_fonts or [f for f in p["text_fonts"] if f in BUILTIN_FONTS])
     files = {}
     art = ""
     if spec.get("image"):
@@ -117,19 +137,21 @@ def build(ms: Manuscript, spec: dict | None = None, title_fonts: list[str] | Non
     title, author = _t(ms.title), _t(ms.author.get("be", ""))
     subtitle = _t(ms.subtitle) if ms.subtitle else ""
     credit = esc(caption(spec.get("credit", ""))) if art and spec.get("credit") else ""
+    size = title_size(ms.title, {"classic": 30, "swiss": 30, "code": 26}[preset])
     body = {"classic": _classic, "swiss": _swiss, "code": _code}[preset](
-        title, subtitle, author, art, ink, accent, tf, xf)
+        title, subtitle, author, art, ink, accent, tf, xf, size)
     if credit:
         body += (f"\n#place(right + bottom, dx: -3.2mm, dy: -14mm, rotate(-90deg, reflow: true, "
                  f"text(font: {xf}, size: 5.5pt, fill: rgb({string(ink)}).transparentize(35%))[{credit}]))")
     markup = (f"#page(width: {PAGE['width']}, height: {PAGE['height']}, margin: 0pt, numbering: none, "
               f"header: none, footer: none, fill: rgb({string(paper)}))[\n"
               f"#set text(fill: rgb({string(ink)}), lang: \"be\", hyphenate: false)\n"
-              f"#set par(justify: false, first-line-indent: 0pt, leading: 0.45em)\n{body}\n]")
+              f"#set par(justify: false, first-line-indent: 0pt, leading: 0.45em)\n"
+              f"#block(width: 100%, height: 100%, clip: true)[\n{body}\n]\n]")
     return Cover(markup, files)
 
 
-def _classic(title, subtitle, author, art, ink, accent, tf, xf) -> str:
+def _classic(title, subtitle, author, art, ink, accent, tf, xf, size) -> str:
     # палі 16 мм; аўтар уверсе, назва ўнізе, выява ў цэнтры
     sub = f"\n#v(3mm)\n#text(font: {tf}, size: 12pt, style: \"italic\")[{subtitle}]" if subtitle else ""
     picture = f"#block(width: 100%, height: 1fr)[#{art}]" if art else "#v(1fr)"
@@ -138,26 +160,26 @@ def _classic(title, subtitle, author, art, ink, accent, tf, xf) -> str:
             f"#text(font: {xf}, size: 12pt, tracking: 0.04em)[{author}]\n"
             f"#v(5mm)\n#line(length: 18mm, stroke: 0.6pt + rgb({string(accent)}))\n#v(7mm)\n"
             f"{picture}\n#v(9mm)\n"
-            f"#text(font: {tf}, size: 30pt, fill: rgb({string(accent)}))[{title}]{sub}\n"
+            f"#text(font: {tf}, size: {size}, fill: rgb({string(accent)}))[{title}]{sub}\n"
             f"#v(7mm)\n#line(length: 18mm, stroke: 0.6pt + rgb({string(accent)}))\n]]")
 
 
-def _swiss(title, subtitle, author, art, ink, accent, tf, xf) -> str:
+def _swiss(title, subtitle, author, art, ink, accent, tf, xf, size) -> str:
     # вялікі колеравы блок зверху, тэкст па левым краі, выява — у блоку
     sub = f"\n#v(4mm)\n#text(font: {xf}, size: 11pt)[{subtitle}]" if subtitle else ""
     inside = (f"#pad(x: 14mm, top: 14mm, bottom: 10mm)[#{art}]" if art else "")
     return (f"#block(width: 100%, height: 52%, fill: rgb({string(accent)}), inset: 0pt)[{inside}]\n"
             f"#pad(x: 14mm, top: 12mm)[\n"
             f"#text(font: {xf}, size: 11pt, weight: \"bold\")[{author}]\n#v(8mm)\n"
-            f"#text(font: {tf}, size: 30pt, weight: \"bold\")[{title}]{sub}\n]")
+            f"#text(font: {tf}, size: {size}, weight: \"bold\")[{title}]{sub}\n]")
 
 
-def _code(title, subtitle, author, art, ink, accent, tf, xf) -> str:
+def _code(title, subtitle, author, art, ink, accent, tf, xf, size) -> str:
     # рэдактар кода: нумары радкоў, аўтар як каментарый, назва акцэнтам з курсорам
     dim = f"rgb({string(ink)}).transparentize(55%)"
     lines = [f"#text(fill: {dim})[\\/\\/ {author}]", "",
-             f"#text(font: {tf}, size: 26pt, fill: rgb({string(accent)}), weight: \"bold\")[{title}]"
-             f"#text(fill: rgb({string(accent)}), size: 26pt)[▍]"]
+             f"#text(font: {tf}, size: {size}, fill: rgb({string(accent)}), weight: \"bold\")[{title}]"
+             f"#text(fill: rgb({string(accent)}), size: {size})[▍]"]
     if subtitle:
         lines += ["", f"#text(fill: {dim})[\\/\\* {subtitle} \\*\\/]"]
     rows = ", ".join(f"text(fill: {dim})[{i}], [{line}]" for i, line in enumerate(lines, 1))
