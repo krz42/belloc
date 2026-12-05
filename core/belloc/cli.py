@@ -34,6 +34,8 @@
   wiki НАЗВЫ|QID… [--from en|--reverse|--refresh|--note|--alias]  рэальныя назвы: артыкул
                         Вікіпедыі → беларускі + Вікіданыя: тып, пол, метка be (dicts/wikipedia.json)
   ttf-glyphs ПАПКА [--apply]  дапісаць І/і ў cmap TTF/OTF (fonts/ttf_glyphs.py)
+  font-coverage ШРЫФТ|ПАПКА … [--text ФАЙЛ] [--script he]  ці хапае знакаў для беларускага
+                        тэксту: літары, двукоссі, працяжнікі, № (fonts/coverage.py)
   catalog-key           новы ключ подпісу каталога (local/keys/, раз)
   catalog-sign [ФАЙЛ]   падпісаць каталог нанова (пасля праўкі рукамі)
   catalog-launcher ZIP [--changes ТЭКСТ]  новы лаўнчар (launcher/build.py) у каталог
@@ -124,6 +126,11 @@ def main(argv=None):
     g.add_argument("--offline", action="store_true", help="толькі слоўнік, без сеткі")
     p.add_argument("--note", help="наша заўвага да запісу (рашэнне, калі пішам інакш)")
     p.add_argument("--alias", action="append", default=[], help="іншае напісанне → гэты артыкул (можна некалькі)")
+    p = sub.add_parser("font-coverage", help="ці пакрывае шрыфт беларускі тэкст")
+    p.add_argument("paths", nargs="+", help="файлы TTF/OTF або папкі з імі")
+    p.add_argument("--text", action="append", default=[], metavar="ФАЙЛ",
+                   help="таксама ўсе знакі гэтага тэксту (можна некалькі)")
+    p.add_argument("--script", action="append", default=[], help="таксама пісьменства: he, pl, lacinka…")
     p = sub.add_parser("ttf-glyphs", help="дапісаць І/і ў TTF")
     p.add_argument("dir")
     p.add_argument("--apply", action="store_true")
@@ -199,6 +206,9 @@ def main(argv=None):
             ap.error("wiki: дайце назву (або --list, --refresh)")
         return wiki.run(args.words, args.src, args.refresh, args.offline, args.note, args.alias,
                         args.reverse, args.list)
+    if args.cmd == "font-coverage":
+        from .fonts import coverage
+        return coverage.run(args.paths, args.script, args.text)
     if args.cmd == "ttf-glyphs":
         from .fonts import ttf_glyphs
         return ttf_glyphs.run(args.dir, args.apply)
