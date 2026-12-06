@@ -155,7 +155,7 @@ def _classic(title, subtitle, author, art, ink, accent, tf, xf, size) -> str:
     # палі 16 мм; аўтар уверсе, назва ўнізе, выява ў цэнтры
     sub = f"\n#v(3mm)\n#text(font: {tf}, size: 12pt, style: \"italic\")[{subtitle}]" if subtitle else ""
     picture = f"#block(width: 100%, height: 1fr)[#{art}]" if art else "#v(1fr)"
-    return (f"#pad(x: 16mm, top: 18mm, bottom: 20mm)[#block(height: 100%)[\n"
+    return (f"#pad(x: 16mm, top: 18mm, bottom: 20mm)[#block(width: 100%, height: 100%)[\n"
             f"#set align(center)\n"
             f"#text(font: {xf}, size: 12pt, tracking: 0.04em)[{author}]\n"
             f"#v(5mm)\n#line(length: 18mm, stroke: 0.6pt + rgb({string(accent)}))\n#v(7mm)\n"
@@ -185,7 +185,7 @@ def _code(title, subtitle, author, art, ink, accent, tf, xf, size) -> str:
         lines += ["", f"#text(fill: {dim})[\\/\\* {subtitle} \\*\\/]"]
     rows = ", ".join(f"text(fill: {dim})[{i}], [{line}]" for i, line in enumerate(lines, 1))
     picture = f"#v(1fr)\n#block(width: 100%, height: 42%)[#{art}]" if art else "#v(1fr)"
-    return (f"#pad(x: 14mm, top: 22mm, bottom: 18mm)[#block(height: 100%)[\n"
+    return (f"#pad(x: 14mm, top: 22mm, bottom: 18mm)[#block(width: 100%, height: 100%)[\n"
             f"#set text(font: {xf}, size: 10pt)\n"
             f"#grid(columns: (6mm, 1fr), column-gutter: 5mm, row-gutter: 3.5mm, align: (right + top, left + top), {rows})\n"
             f"{picture}\n]]")

@@ -108,6 +108,13 @@ class BuildTest(unittest.TestCase):
                 self.assertEqual(len(pages) if isinstance(pages, list) else 1, 1)
                 self.assertEqual(list(warnings or []), [])
 
+    def test_full_width_block(self):
+        # без width: 100% блок сціскаўся да шырыні назвы і цэнтраваў адносна яе, а не старонкі
+        for preset in ("classic", "code"):
+            with self.subTest(preset=preset):
+                self.assertIn("#block(width: 100%, height: 100%)[\n",
+                              cover.build(self.ms, {"preset": preset}).markup.split("#block(width: 100%, height: 100%, clip")[1])
+
     def test_swiss_author_close_to_title(self):
         # аўтар і назва — адна група: невялікі інтэрвал, а не 8 мм + інтэрвал абзаца
         markup = cover.build(self.ms, {"preset": "swiss"}).markup
