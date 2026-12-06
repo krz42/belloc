@@ -164,8 +164,68 @@ class BookCmdTest(unittest.TestCase):
         self.book.raw["fonts"] = {"text": "Libertinus Serif"}
         got = bookcmd.fonts(self.book, [], get=lambda url: self.fail("сетка"))
         self.assertEqual(got["text"], ["Libertinus Serif"])
-        self.assertEqual(got["missing"], "?")
+        self.assertIn("Libertinus Serif", got["unchecked"])
         self.assertEqual(bookcmd.fonts(self.book.__class__("x", "", "", {}), [])["paths"], [])
+
+    def test_extract_images_in_source_images(self):
+        from belloc.documents import readers
+        real = readers.read
+
+        def fake(path, **opts):
+            src = real(path, **opts)
+            src.images = {"fig1.png": b"PNG1", "images/fig2.png": b"PNG2"}
+            return src
+        readers.read = fake
+        try:
+            quiet(bookcmd.extract, self.book)
+        finally:
+            readers.read = real
+        for name, data in (("fig1.png", b"PNG1"), ("fig2.png", b"PNG2")):
+            with open(self.book.local_path("source", "images", name), "rb") as f:
+                self.assertEqual(f.read(), data)
+
+    def test_extract_bad_scheme(self):
+        self.book.raw["original"] = "http://example.com/book.html"
+        with self.assertRaises(SystemExit) as cm:
+            quiet(bookcmd.extract, self.book)
+        self.assertIn("https://", str(cm.exception))
+
+    def test_check_bad_units_no_traceback(self):
+        quiet(bookcmd.extract, self.book)
+        for units, notes in (([{"start": "p1"}], {}), ([{"id": "../x"}], {}), (META["units"], [])):
+            with self.subTest(units=units, notes=notes):
+                self.book.raw.update(units=units, notes=notes)
+                code, out = quiet(bookcmd.check, self.book)
+                self.assertEqual(code, 1)
+                self.assertIn("book.json: «", out)
+
+    def test_draft_without_original(self):
+        quiet(bookcmd.extract, self.book)
+        self.translate()
+        shutil.rmtree(self.book.local_path("source"))
+        with self.assertRaises(SystemExit):
+            quiet(bookcmd.build, self.book, ["md"])
+        code, out = quiet(bookcmd.build, self.book, ["md"], draft=True)
+        self.assertIn("праверка прапушчаная", out)
+        self.assertTrue(os.path.isfile(os.path.join(self.book.build, "Majo apaviadannie — Džon Doŭ.md")))
+
+    def test_draft_bad_cover(self):
+        quiet(bookcmd.extract, self.book)
+        self.translate()
+        self.book.raw["cover"] = {"preset": "nope"}
+        with self.assertRaises(SystemExit) as cm:
+            quiet(bookcmd.build, self.book, ["epub"], draft=True)
+        self.assertIn("вокладка", str(cm.exception))
+
+    def test_fonts_chains(self):
+        no_net = lambda url: self.fail("сетка")    # noqa: E731
+        self.book.raw["fonts"] = {"extra": "Libertinus Serif"}
+        got = bookcmd.fonts(self.book, [], get=no_net)
+        self.assertEqual(got["text"], [bookcmd.TYPST_DEFAULT, "Libertinus Serif"])
+        self.book.raw["fonts"] = {"title": "Libertinus Serif"}
+        got = bookcmd.fonts(self.book, [], get=no_net)
+        self.assertEqual((got["title"], got["text"]), (["Libertinus Serif"], []))
+        self.assertIn("fonts.text", got["unchecked"])
 
     def test_ranges(self):
         self.assertEqual(bookcmd._ranges([1, 2, 3, 5, 7, 8]), "1–3, 5, 7–8")

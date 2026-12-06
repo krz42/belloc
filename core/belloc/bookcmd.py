@@ -28,6 +28,7 @@ from belloc.documents import translation
 
 ALL = "_all"                     # уся вынятая плынь: id часткі не можа пачынацца з «_»
 FORMATS = ("md", "epub", "pdf")
+TYPST_DEFAULT = "Libertinus Serif"     # шрыфт тэксту Typst па змаўчанні
 
 TEMPLATE = {
     "title": "",
@@ -91,14 +92,18 @@ def extract(book: books.Book) -> int:
     from belloc.documents import readers
     if not book.raw.get("original"):
         raise SystemExit("у book.json няма «original»")
-    path = book.original
+    try:
+        path = book.original
+    except ValueError as e:
+        raise SystemExit(str(e)) from None
     if not path.startswith("https://") and not os.path.isfile(path):
         raise SystemExit(f"няма файла арыгінала {path} — пакладзіце яго ў {book.local_path('original')}")
     opts = {"ocr": book.raw["ocr"]} if book.raw.get("ocr") else {}
     src = readers.read(path, **opts)
     documents.save(_source_path(book), src.blocks)
-    for name, data in src.images.items():
-        dst = os.path.join(book.local_path("source"), *name.split("/"))
+    for name, data in src.images.items():           # ключ — імя ў images/ (у тэксце «images/<імя>»)
+        name = name.removeprefix("images/")
+        dst = book.local_path("source", "images", *name.split("/"))
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         with open(dst, "wb") as f:
             f.write(data)
@@ -176,6 +181,9 @@ def check(book: books.Book, stamp: bool = False, quiet: bool = False) -> int:
         errors.append(problem)
     for e in errors:
         _say(f"book.json: {e}")
+    if any(e.startswith(("«units»", "«notes")) for e in errors):
+        _say("часткі і зноскі ў book.json трэба выправіць да праверкі перакладу")
+        return 1
     try:
         pairs = {u["id"]: _pair(book, u["id"]) for u in book.units}
     except documents.DocumentError as e:
@@ -222,33 +230,52 @@ def lint(book: books.Book, extra: list[str]) -> int:
 # ---------------------------------------------------------------- build
 
 def fonts(book: books.Book, translations: list[str], get=None) -> dict:
-    """Шрыфты кнігі з Google Fonts: {"paths", "title", "text", "missing"}.
+    """Шрыфты кнігі з Google Fonts: {"paths", "title", "text", "missing", "title_missing", "unchecked"}.
 
-    text — асноўныя і дадатковыя па парадку (ланцужок для Typst); missing — знакі
-    тэксту і беларускага набору, якіх няма ні ў адным шрыфце ланцужка («?» — праверыць
-    нельга: у ланцужку шрыфт, убудаваны ў Typst, або няма fonttools).
+    text — ланцужок тэксту для Typst: «text», потым «extra» (без «text» першым ідзе
+    шрыфт Typst па змаўчанні); title — «title» (у вёрстцы за імі ідзе ланцужок
+    тэксту: Typst бярэ знак з наступнага шрыфту, калі ў папярэднім яго няма). missing — знакі
+    тэксту, назваў і беларускага набору, якіх няма ні ў адным шрыфце ланцужка
+    тэксту; title_missing — беларускія літары і знакі назвы, якіх няма ў шрыфтах
+    «title» (загалоўкі будуць набраныя мяшана). unchecked — чаму пакрыццё не
+    праверана («» — праверана).
     """
     from belloc.fonts import google
     spec = book.raw.get("fonts")
-    out = {"paths": [], "title": [], "text": [], "missing": ""}
+    out = {"paths": [], "title": [], "text": [], "missing": "", "title_missing": "", "unchecked": ""}
     if not spec:
         return out
     files = google.ensure(spec, get=get) if get else google.ensure(spec)
     out["paths"] = sorted({os.path.dirname(p) for fs in files.values() for p in fs})
-    out["title"] = google.families(spec, "title")
-    out["text"] = google.families(spec, "text") + google.families(spec, "extra")
-    chain = [files[f] for f in out["text"]]
-    if not chain or any(not fs for fs in chain):
-        out["missing"] = "?"
-        return out
+    text = google.families(spec, "text")
+    extra = google.families(spec, "extra")
+    if extra and not text:
+        text = [TYPST_DEFAULT]
+    out["text"] = text + extra
+    titles = google.families(spec, "title")
+    out["title"] = titles
     try:
         from belloc.fonts import coverage
-        meta = [book.title, book.raw.get("subtitle", ""), book.raw.get("original_title", ""),
-                book.raw.get("author", {}).get("name", ""), book.author_be]
-        chars = set(coverage.required(texts=translations)) | {c for s in meta for c in s if not c.isspace()}
-        out["missing"] = google.chain_missing(chain, "".join(sorted(chars)))
     except ImportError:
-        out["missing"] = "?"
+        out["unchecked"] = "няма fonttools"
+        return out
+    meta = [book.title, book.raw.get("subtitle", ""), book.raw.get("original_title", ""),
+            book.raw.get("author", {}).get("name", ""), book.author_be]
+    names = {c for s in meta for c in s if not c.isspace()}
+    chain = [files.get(f, []) for f in out["text"]]
+    builtin = [f for f in out["text"] if not files.get(f)]
+    if not out["text"]:
+        out["unchecked"] = f"шрыфт тэксту не зададзены («fonts.text»), Typst возьме {TYPST_DEFAULT}"
+    elif builtin:
+        out["unchecked"] = f"у ланцужку тэксту шрыфт, убудаваны ў Typst ({', '.join(builtin)})"
+    elif chain:
+        chars = set(coverage.required(texts=translations)) | names
+        out["missing"] = google.chain_missing(chain, "".join(sorted(chars)))
+    title_files = [files.get(f, []) for f in titles]
+    if title_files and all(title_files):
+        own = {c for c in coverage.BELARUSIAN if c.isalpha()} | {c for c in book.title + book.author_be
+                                                                 if not c.isspace()}
+        out["title_missing"] = google.chain_missing(title_files, "".join(sorted(own)))
     return out
 
 
@@ -268,7 +295,14 @@ def build(book: books.Book, only: list[str] | None = None, draft: bool = False, 
     bad = [f for f in only if f not in FORMATS]
     if bad:
         raise SystemExit(f"--only: {', '.join(bad)}; ёсць {', '.join(FORMATS)}")
-    if check(book, quiet=True) and not draft:
+    try:
+        failed = check(book, quiet=True)
+    except SystemExit as e:                     # няма арыгінала ў local/: --draft збірае з перакладу
+        if not draft:
+            raise
+        _say(f"праверка прапушчаная: {e}")
+        failed = 1
+    if failed and not draft:
         raise SystemExit(f"ёсць памылкі — `belloc book check {book.id}` (або --draft)")
     ms = book.manuscript()
     trs = [book.translation(u["id"]) for u in book.units]
@@ -281,16 +315,22 @@ def build(book: books.Book, only: list[str] | None = None, draft: bool = False, 
     if "epub" not in only and "pdf" not in only:
         return code
     f = fonts(book, trs, get)
-    if f["missing"] == "?":
-        _say("шрыфты: пакрыццё не праверана (шрыфт Typst у ланцужку або няма fonttools)")
-    elif f["missing"]:
-        from belloc.fonts.coverage import show
+    from belloc.fonts.coverage import show
+    if f["unchecked"]:
+        _say(f"шрыфты: пакрыццё не праверана — {f['unchecked']}")
+    if f["title_missing"]:
+        _say(f"шрыфты: у «fonts.title» няма {show(f['title_missing'])} — загалоўкі і вокладка "
+             f"возьмуць іх са шрыфту тэксту")
+    if f["missing"]:
         _say(f"шрыфты: няма знакаў {show(f['missing'])} — дадайце шрыфт у «fonts.extra»")
         if not draft:
             return 1
         code = 1
-    cv = covers.build(ms, book.raw.get("cover") or {}, title_fonts=f["title"] or None,
-                      text_fonts=f["text"] or None)
+    try:
+        tf = f["title"] + (f["text"] or [TYPST_DEFAULT]) if f["title"] else None
+        cv = covers.build(ms, book.raw.get("cover") or {}, title_fonts=tf, text_fonts=f["text"] or None)
+    except ValueError as e:
+        raise SystemExit(f"вокладка: {e}") from None
     if "epub" in only:
         epub.write(ms, stem + ".epub", cover=covers.png(cv, f["paths"]))
         _say(f"EPUB: {stem}.epub")
