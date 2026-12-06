@@ -66,6 +66,21 @@ def caption(text: str) -> str:
     return text[:-1].rstrip()
 
 
+SWISS_CREDIT_MAX = 90     # знакаў: даўжэйшы подпіс не змесціцца ўздоўж колеравага блока — ён унізе старонкі
+
+
+def _light(color: str) -> float:
+    """Адносная яркасць колеру #rrggbb (0 — чорны, 1 — белы)."""
+    c = color.lstrip("#")
+    if len(c) == 3:
+        c = "".join(ch * 2 for ch in c)
+    try:
+        r, g, b = (int(c[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    except ValueError:
+        return 0.0
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
 def title_size(title: str, base: float) -> str:
     """Кегль назвы: доўгая назва драбнее, каб вокладка заставалася адной старонкай."""
     n = len(title)
@@ -140,11 +155,12 @@ def build(ms: Manuscript, spec: dict | None = None, title_fonts: list[str] | Non
     size = title_size(ms.title, {"classic": 30, "swiss": 40, "code": 26}[preset])
     body = {"classic": _classic, "swiss": _swiss, "code": _code}[preset](
         title, subtitle, author, art, ink, accent, tf, xf, size)
-    if credit and preset == "swiss":
-        # подпіс — у колеравым блоку побач з выявай, колерам паперы
+    if credit and preset == "swiss" and len(spec.get("credit", "")) <= SWISS_CREDIT_MAX:
+        # подпіс — у колеравым блоку побач з выявай: светлы на цёмным акцэнце, цёмны на светлым
+        on = paper if _light(accent) < 0.6 else ink
         body += (f"\n#place(top + left, block(width: 100%, height: 52%)[#place(right + bottom, dx: -3.2mm, dy: -4mm, "
                  f"rotate(-90deg, reflow: true, text(font: {xf}, size: 5.5pt, "
-                 f"fill: rgb({string(paper)}).transparentize(25%))[{credit}]))])")
+                 f"fill: rgb({string(on)}).transparentize(25%))[{credit}]))])")
     elif credit:
         body += (f"\n#place(right + bottom, dx: -3.2mm, dy: -14mm, rotate(-90deg, reflow: true, "
                  f"text(font: {xf}, size: 5.5pt, fill: rgb({string(ink)}).transparentize(35%))[{credit}]))")

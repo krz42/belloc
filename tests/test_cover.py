@@ -132,8 +132,23 @@ class BuildTest(unittest.TestCase):
         self.assertLess(author, 15)
 
     def test_swiss_credit_in_colour_block(self):
-        markup = cover.build(self.ms, {"preset": "swiss", "image": "images/art.png", "credit": "Фота: X"}).markup
+        spec = {"preset": "swiss", "image": "images/art.png", "credit": "Фота: X"}
+        markup = cover.build(self.ms, spec).markup
         self.assertIn("#place(top + left, block(width: 100%, height: 52%)[#place(right + bottom", markup)
+        paper = cover.PRESETS["swiss"]["paper"]
+        self.assertIn(f'fill: rgb("{paper}").transparentize(25%))[Фота', markup)    # светлы на чырвоным
+        light = cover.build(self.ms, {**spec, "accent": "#f2e6b8"}).markup
+        self.assertIn(f'fill: rgb("{cover.PRESETS["swiss"]["ink"]}").transparentize(25%))[Фота', light)
+        long = cover.build(self.ms, {**spec, "credit": "Фота: " + "а" * cover.SWISS_CREDIT_MAX}).markup
+        self.assertNotIn("height: 52%)[#place(right + bottom", long)                     # доўгі — унізе старонкі
+
+    @unittest.skipUnless(HAS_TYPST, "typst не ўсталяваны")
+    def test_swiss_credit_rendered(self):
+        from pypdf import PdfReader
+        from belloc.documents.writers import pdf
+        c = cover.build(self.ms, {"preset": "swiss", "image": "images/art.png", "credit": "Фота: Прыклад"})
+        data, _ = pdf.render(self.ms, cover_page=c, date=DATE)
+        self.assertIn("Прыклад", PdfReader(io.BytesIO(data)).pages[0].extract_text())
 
     def test_swiss_author_close_to_title(self):
         # аўтар і назва — адна група: невялікі інтэрвал, а не 8 мм + інтэрвал абзаца
