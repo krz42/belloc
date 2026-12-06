@@ -201,6 +201,11 @@ class MarkdownTest(WritersBase):
 
 
 class EpubTest(WritersBase):
+    def test_css_indent(self):
+        # водступ і пасля загалоўка; тытул — па цэнтры
+        self.assertNotIn("h1 + p", epub.CSS)
+        self.assertIn(".title p { text-indent: 0; text-align: center; }", epub.CSS)
+
     def build(self, **opts):
         path = os.path.join(self.root, "book.epub")
         epub.write(self.ms, path, modified=DATE, **opts)
@@ -305,13 +310,25 @@ class PdfTest(WritersBase):
         data, _ = pdf.render(ms, date=DATE)
         self.assertTrue(data.startswith(b"%PDF"))
 
+    def test_indent_after_heading(self):
+        # беларускі набор: водступ і ў першым абзацы пасля загалоўка; на тытуле — без водступу
+        from belloc.documents.writers import pdf
+        src = pdf.source(self.ms, date=DATE)
+        self.assertIn("first-line-indent: (amount: 1.2em, all: true)", src)
+        self.assertIn("#page(numbering: none)[#set align(center)\n#set par(first-line-indent: 0pt)", src)
+        for el in ("footnote.entry", "quote.where(block: true)", "figure", "list", "enum", "table"):
+            self.assertIn(f"#show {el}: set par(first-line-indent: 0pt)", src)
+        data, warnings = pdf.render(self.ms, date=DATE)
+        self.assertEqual(warnings, [])
+
     def test_title_fonts_on_title_page(self):
         from belloc.documents.writers import pdf
         src = pdf.source(self.ms, fonts=["Noto Serif"], date=DATE, title_fonts=["Cormorant Garamond"])
         chain = '("Cormorant Garamond", "Noto Serif",)'
         self.assertIn(f"#show heading: set text(font: {chain})", src)
         title_page = src.split("#page(numbering: none)[", 1)[1]
-        self.assertTrue(title_page.startswith("#set align(center)\n#set text(font: " + chain + ")"))
+        self.assertTrue(title_page.startswith("#set align(center)\n#set par(first-line-indent: 0pt)\n"
+                                             "#set text(font: " + chain + ")"))
         self.assertNotIn("Cormorant", pdf.source(self.ms, fonts=["Noto Serif"], date=DATE))
         data, _ = pdf.render(self.ms, date=DATE, title_fonts=["Libertinus Serif"])
         self.assertTrue(data.startswith(b"%PDF"))
