@@ -137,7 +137,7 @@ def build(ms: Manuscript, spec: dict | None = None, title_fonts: list[str] | Non
     title, author = _t(ms.title), _t(ms.author.get("be", ""))
     subtitle = _t(ms.subtitle) if ms.subtitle else ""
     credit = esc(caption(spec.get("credit", ""))) if art and spec.get("credit") else ""
-    size = title_size(ms.title, {"classic": 30, "swiss": 30, "code": 26}[preset])
+    size = title_size(ms.title, {"classic": 30, "swiss": 40, "code": 26}[preset])
     body = {"classic": _classic, "swiss": _swiss, "code": _code}[preset](
         title, subtitle, author, art, ink, accent, tf, xf, size)
     if credit:
@@ -165,13 +165,14 @@ def _classic(title, subtitle, author, art, ink, accent, tf, xf, size) -> str:
 
 
 def _swiss(title, subtitle, author, art, ink, accent, tf, xf, size) -> str:
-    # вялікі колеравы блок зверху, тэкст па левым краі, выява — у блоку
-    sub = f"\n#v(4mm)\n#text(font: {xf}, size: 11pt)[{subtitle}]" if subtitle else ""
+    # вялікі колеравы блок зверху, выява — у блоку; аўтар і назва буйна ўнізе белага поля
+    # (ураўнаважваюць цяжкі верх), па левым краі адной групай
+    sub = f"\n#v(4mm, weak: true)\n#text(font: {xf}, size: 13pt)[{subtitle}]" if subtitle else ""
     inside = (f"#pad(x: 14mm, top: 14mm, bottom: 10mm)[#{art}]" if art else "")
     return (f"#block(width: 100%, height: 52%, fill: rgb({string(accent)}), inset: 0pt)[{inside}]\n"
-            f"#pad(x: 14mm, top: 12mm)[\n"
-            f"#text(font: {xf}, size: 11pt, weight: \"bold\")[{author}]\n#v(4mm, weak: true)\n"   # аўтар і назва — адна група
-            f"#text(font: {tf}, size: {size}, weight: \"bold\")[{title}]{sub}\n]")
+            f"#pad(x: 14mm, bottom: 16mm)[#block(height: 1fr)[\n#v(1fr)\n"
+            f"#text(font: {xf}, size: 15pt, weight: \"bold\")[{author}]\n#v(4mm, weak: true)\n"
+            f"#text(font: {tf}, size: {size}, weight: \"bold\")[{title}]{sub}\n]]")
 
 
 def _code(title, subtitle, author, art, ink, accent, tf, xf, size) -> str:
