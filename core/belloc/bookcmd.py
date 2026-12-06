@@ -9,7 +9,8 @@
              --stamp — паставіць хэш арыгінала перакладзеным блокам
     lint     пары для лінтэра → build/pairs.json, build/mono.json → build/lint_report.md
     build    MD, EPUB, PDF у local/books/<id>/build/: шрыфты з «fonts» (Google Fonts,
-             з праверкай пакрыцця), вокладка з «cover» (па змаўчанні classic);
+             з праверкай пакрыцця; у EPUB — падмноства шрыфтоў для іўрыту і іншых
+             пісьменстваў тэксту, fonts.embed), вокладка з «cover» (па змаўчанні classic);
              --only md,epub,pdf; --draft — і з памылкамі праверкі; --epubcheck
 
 <кніга> — імя папкі ў books/ (tshemerinsky-motele) або шлях да яе. Падрабязна —
@@ -332,8 +333,22 @@ def build(book: books.Book, only: list[str] | None = None, draft: bool = False, 
     except ValueError as e:
         raise SystemExit(f"вокладка: {e}") from None
     if "epub" in only:
-        epub.write(ms, stem + ".epub", cover=covers.png(cv, f["paths"]))
+        embedded = []
+
+        def provide(chars: str) -> list:
+            from belloc.fonts import embed
+            try:
+                embedded[:] = embed.for_text(chars, book.raw.get("fonts"), get=get)
+            except ImportError:
+                raise SystemExit("EPUB: для шрыфтоў іншых пісьменстваў патрэбны fonttools") from None
+            except ValueError as e:
+                raise SystemExit(f"EPUB: {e}") from None
+            return embedded
+
+        epub.write(ms, stem + ".epub", cover=covers.png(cv, f["paths"]), fonts=provide)
         _say(f"EPUB: {stem}.epub")
+        for e in embedded:
+            _say(f"  шрыфт {e.family} ({e.script}): {len(e.chars)} знакаў, {len(e.data) // 1024} КБ")
         if epubcheck:
             code |= run_epubcheck(stem + ".epub")
     if "pdf" in only:
