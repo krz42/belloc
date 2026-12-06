@@ -7,6 +7,8 @@
              калі файла арыгінала няма, а ў book.json ёсць original_url, — спампоўвае яго
     split    _all.md → source/<частка>.md па units з book.json (без новага чытання
              арыгінала) + нарыхтоўкі translation/<частка>.md, калі іх яшчэ няма
+    batch    пачкі і хвалі для паралельнага перакладу, як `belloc batch` у гульняў:
+             batch plan|status|export|lint|apply <кніга> [пачкі…] [--wave N] (bookbatch.py)
     check    book.json і кожная пара «арыгінал — пераклад» (documents.translation);
              --stamp — паставіць хэш арыгінала перакладзеным блокам; гласарый — тыя ж
              праверкі, што `belloc glossary` (памылкі — glossary.validate, папярэджанні —
@@ -495,10 +497,17 @@ def run_epubcheck(path: str) -> int:
 
 def add_parser(sub):
     import argparse
-    p = sub.add_parser("book", help="кнігі: new, extract, split, check, glossary, lint, facts, build", description=__doc__,
-                       formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("action", choices=["new", "extract", "split", "check", "glossary", "lint", "facts", "build"])
-    p.add_argument("book", help="імя ў books/ або шлях (new — id кнігі «прозвішча-кніга»)")
+    p = sub.add_parser("book", help="кнігі: new, extract, split, batch, check, glossary, lint, facts, build",
+                       description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("action", choices=["new", "extract", "split", "batch", "check", "glossary", "lint", "facts",
+                                      "build"])
+    p.add_argument("book", help="імя ў books/ або шлях (new — id кнігі «прозвішча-кніга»; "
+                                "batch — дзеянне: plan|status|export|lint|apply)")
+    p.add_argument("rest", nargs="*", help="batch: кніга і пачкі")
+    p.add_argument("--wave", type=int, help="batch: усе пачкі гэтай хвалі")
+    p.add_argument("--force", action="store_true", help="batch plan/export: перазапісаць")
+    p.add_argument("--dry-run", action="store_true", help="batch apply: толькі паказаць")
+    p.add_argument("--words", type=int, default=1700, help="batch plan: слоў у пачцы (1700)")
     p.add_argument("--original", help="new: файл арыгінала або https://…")
     p.add_argument("--stamp", action="store_true", help="check: хэш арыгінала перакладзеным блокам")
     p.add_argument("--check", action="store_true", help="glossary: толькі праверыць, ці build/glossary.md актуальны")
@@ -509,7 +518,39 @@ def add_parser(sub):
     return p
 
 
+BATCH_ACTIONS = ("plan", "status", "export", "lint", "apply")
+
+
+def batch(args, extra: list[str]) -> int:
+    """`belloc book batch <дзеянне> <кніга> [пачкі…] [--wave N]` — пачкі кнігі (bookbatch.py)."""
+    from belloc import bookbatch
+    action = args.book
+    if action not in BATCH_ACTIONS:
+        raise SystemExit(f"book batch: дзеянне — {'|'.join(BATCH_ACTIONS)}, а не «{action}»")
+    if not args.rest:
+        raise SystemExit(f"book batch {action}: пазначце кнігу")
+    if extra and action != "lint":
+        raise SystemExit(f"невядомыя аргументы: {' '.join(extra)}")
+    book = books.load(args.rest[0])
+    if action == "plan":
+        return bookbatch.plan(book, args.words, args.force)
+    if action == "status":
+        return bookbatch.status(book)
+    names = bookbatch.names_of(book, args.rest[1:], args.wave)
+    if not names:
+        raise SystemExit(f"book batch {action}: пазначце пачкі або --wave N")
+    if action == "export":
+        return bookbatch.export(book, names, args.force)
+    if action == "apply":
+        return bookbatch.apply(book, names, args.dry_run)
+    return bookbatch.lint(book, names, extra)
+
+
 def run(args, extra: list[str]) -> int:
+    if args.action == "batch":
+        return batch(args, extra)
+    if getattr(args, "rest", None):
+        raise SystemExit(f"лішнія аргументы: {' '.join(args.rest)}")
     if extra and args.action != "lint":
         raise SystemExit(f"невядомыя аргументы: {' '.join(extra)}")
     if args.action == "new":

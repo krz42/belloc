@@ -176,14 +176,31 @@ def _split_notes(chunk: str, first_line: int, errors: list[str]) -> tuple[str, l
     return "\n".join(body).strip(), notes
 
 
-def parse(text: str) -> list[Block]:
-    """Разбірае файл на блокі; памылкі разметкі → DocumentError (усе разам)."""
-    text = text.replace("\r\n", "\n").lstrip("﻿")
+def _marks(text: str) -> list[re.Match]:
+    """Пазнакі блокаў у тэксце (не ўнутры блокаў кода)."""
     fences = [m.start() for m in FENCE_RE.finditer(text)]
     if len(fences) % 2:
         fences.append(len(text))
     inside = list(zip(fences[::2], fences[1::2]))
-    marks = [m for m in MARK_RE.finditer(text) if not any(a < m.start() < b for a, b in inside)]
+    return [m for m in MARK_RE.finditer(text) if not any(a < m.start() < b for a, b in inside)]
+
+
+def spans(text: str) -> tuple[str, list[tuple[str, int, int]]]:
+    """(тэкст, [(id, пачатак, канец)]): кавалак блока — ад яго пазнакі да наступнай.
+
+    Каб замяніць адзін блок у файле і не чапаць астатнія байт у байт (dump
+    нармалізуе прабелы паміж зноскамі). Тэкст нармалізуецца, як у parse.
+    """
+    text = text.replace("\r\n", "\n").lstrip("﻿")
+    marks = _marks(text)
+    return text, [(m.group(1), m.start(), marks[i + 1].start() if i + 1 < len(marks) else len(text))
+                  for i, m in enumerate(marks)]
+
+
+def parse(text: str) -> list[Block]:
+    """Разбірае файл на блокі; памылкі разметкі → DocumentError (усе разам)."""
+    text = text.replace("\r\n", "\n").lstrip("﻿")
+    marks = _marks(text)
     errors = []
     if not marks:
         if text.strip():

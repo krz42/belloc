@@ -28,6 +28,7 @@
 
 Кнігі (books/<кніга>/book.json; падрабязна — docs/new-book.md):
   book new|extract|split|check|glossary|lint|facts|build <кніга>  гл. `python -m belloc book -h`, bookcmd.py
+  book batch plan|status|export|lint|apply <кніга> [пачкі…] [--wave N]  пачкі і хвалі, bookbatch.py
 
 Без гульні:
   list                  спіс гульняў і кніг

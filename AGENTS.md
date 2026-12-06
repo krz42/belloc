@@ -8,12 +8,15 @@
 
 ## Дакументацыя
 
+- [docs/new.md](docs/new.md) — з чаго пачаць новы пераклад: агульныя прынцыпы і які
+  шлях браць (гульня ці кніга);
 - [docs/new-game.md](docs/new-game.md) — увесь шлях лакалізацыі па кроках: ад ацэнкі
   гульні да рэліза;
 - [docs/new-book.md](docs/new-book.md) — тое ж для кнігі: ад арыгінала да MD, EPUB і PDF
   (`belloc book …`);
 - [docs/agent-brief.md](docs/agent-brief.md) — шаблон задання агенту, які перакладае
-  пачку радкоў, і правілы такой працы;
+  пачку радкоў, і правілы такой працы; для кнігі —
+  [docs/book-agent-brief.md](docs/book-agent-brief.md);
 - [docs/launcher.md](docs/launcher.md) — каталог перакладаў, пакеты, метка
   ўсталёўкі, версіі і лаўнчар;
 - [docs/engines.md](docs/engines.md) — рухавікі, шрыфты, новы рухавік; падрабязнасці
