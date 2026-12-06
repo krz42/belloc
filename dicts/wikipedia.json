@@ -546,6 +546,15 @@
    "note": "",
    "checked": "2026-12-06"
   },
+  "en:HaLevanon": {
+   "be": null,
+   "ru": null,
+   "desc": "Hebrew-language newspaper",
+   "qid": "Q7210876",
+   "type": "periodical",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:Hel (location)": {
    "be": "Хэльхэйм",
    "ru": "Хельхейм",
@@ -655,6 +664,17 @@
    "type": "country, sovereign state",
    "note": "",
    "checked": "2026-11-11"
+  },
+  "en:Israel Brodsky": {
+   "be": null,
+   "ru": "Бродский, Израиль Маркович",
+   "desc": "Russian businessman, founder of the \"Sugar Empire\" and philanthropist",
+   "qid": "Q4096786",
+   "type": "human",
+   "sex": "м",
+   "be_label": "Ізраіль Маркавіч БродскіІ",
+   "note": "",
+   "checked": "2026-12-06"
   },
   "en:Italian lira": {
    "be": null,
@@ -859,6 +879,16 @@
    "note": "у Indiana Jones — мітрэум",
    "checked": "2026-11-11"
   },
+  "en:Moladava": {
+   "be": "Моладава (Іванаўскі раён)",
+   "ru": "Молодово (Брестская область)",
+   "desc": "Agrotown in Brest Region, Belarus",
+   "qid": "Q6515209",
+   "type": "agrotown",
+   "be_label": "Моладава",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:Mount Tambora": {
    "be": "Тамбора",
    "ru": "Тамбора",
@@ -932,6 +962,15 @@
    "note": "",
    "checked": "2026-12-04"
   },
+  "en:Oginski Canal": {
+   "be": "Агінскі канал",
+   "ru": "Огинский канал",
+   "desc": "Canal in Belarus",
+   "qid": "Q1250696",
+   "type": "canal",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:Okada": {
    "be": null,
    "ru": null,
@@ -949,6 +988,16 @@
    "type": "written work",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Otto von Bismarck": {
+   "be": "Ота фон Бісмарк",
+   "ru": "Бисмарк, Отто фон",
+   "desc": "Chancellor of Germany from 1871 to 1890",
+   "qid": "Q8442",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-06"
   },
   "en:Panopticon": {
    "be": "Паноптыкон",
@@ -1504,6 +1553,7 @@
   "en:gizeh": "en:Giza",
   "en:great pyramid": "en:Great Pyramid of Giza",
   "en:great sphinx": "en:Great Sphinx of Giza",
+  "en:ha-levanon": "en:HaLevanon",
   "en:ha-tsefirah": "en:Ha-Tsfira",
   "en:hitler": "en:Adolf Hitler",
   "en:inca": "en:Inca Empire",
