@@ -1,7 +1,9 @@
 # Заданне агенту — «Маё мястэчка Моталь»
 
-Заданне, па якім агенты перакладалі кнігу пачкамі (27 пачак, мадэль Claude Opus 5.5). Агульныя
-правілы такой працы — [docs/agent-brief.md](../../docs/agent-brief.md); стыль — [STYLE.md](STYLE.md),
+Заданне, па якім агенты перакладалі кнігу пачкамі (27 пачак, мадэль Claude Opus 5.5), — запіс
+таго, як кніга была зроблена: тады яшчэ не было `belloc book batch`, і пачкі рабіў
+`research/batches.py`. Для новай кнігі — шаблон [docs/book-agent-brief.md](../../docs/book-agent-brief.md)
+і `belloc book batch` ([docs/new-book.md](../../docs/new-book.md), крок 4). Стыль — [STYLE.md](STYLE.md),
 назвы — [glossary.json](glossary.json); як зроблены пачкі — [RESEARCH.md](RESEARCH.md).
 Каардынатар падстаўляе `<пачка>` (напр. `ch02-c`). Шляхі — ад кораня belloc,
 `L` = `local/books/tshemerinsky-motele`.
