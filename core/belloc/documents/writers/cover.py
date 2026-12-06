@@ -66,6 +66,21 @@ def caption(text: str) -> str:
     return text[:-1].rstrip()
 
 
+SWISS_CREDIT_MAX = 90     # знакаў: даўжэйшы подпіс не змесціцца ўздоўж колеравага блока — ён унізе старонкі
+
+
+def _light(color: str) -> float:
+    """Адносная яркасць колеру #rrggbb (0 — чорны, 1 — белы)."""
+    c = color.lstrip("#")
+    if len(c) == 3:
+        c = "".join(ch * 2 for ch in c)
+    try:
+        r, g, b = (int(c[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    except ValueError:
+        return 0.0
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
 def title_size(title: str, base: float) -> str:
     """Кегль назвы: доўгая назва драбнее, каб вокладка заставалася адной старонкай."""
     n = len(title)
@@ -137,10 +152,16 @@ def build(ms: Manuscript, spec: dict | None = None, title_fonts: list[str] | Non
     title, author = _t(ms.title), _t(ms.author.get("be", ""))
     subtitle = _t(ms.subtitle) if ms.subtitle else ""
     credit = esc(caption(spec.get("credit", ""))) if art and spec.get("credit") else ""
-    size = title_size(ms.title, {"classic": 30, "swiss": 30, "code": 26}[preset])
+    size = title_size(ms.title, {"classic": 30, "swiss": 40, "code": 26}[preset])
     body = {"classic": _classic, "swiss": _swiss, "code": _code}[preset](
         title, subtitle, author, art, ink, accent, tf, xf, size)
-    if credit:
+    if credit and preset == "swiss" and len(spec.get("credit", "")) <= SWISS_CREDIT_MAX:
+        # подпіс — у колеравым блоку побач з выявай: светлы на цёмным акцэнце, цёмны на светлым
+        on = paper if _light(accent) < 0.6 else ink
+        body += (f"\n#place(top + left, block(width: 100%, height: 52%)[#place(right + bottom, dx: -3.2mm, dy: -4mm, "
+                 f"rotate(-90deg, reflow: true, text(font: {xf}, size: 5.5pt, "
+                 f"fill: rgb({string(on)}).transparentize(25%))[{credit}]))])")
+    elif credit:
         body += (f"\n#place(right + bottom, dx: -3.2mm, dy: -14mm, rotate(-90deg, reflow: true, "
                  f"text(font: {xf}, size: 5.5pt, fill: rgb({string(ink)}).transparentize(35%))[{credit}]))")
     markup = (f"#page(width: {PAGE['width']}, height: {PAGE['height']}, margin: 0pt, numbering: none, "
@@ -155,7 +176,7 @@ def _classic(title, subtitle, author, art, ink, accent, tf, xf, size) -> str:
     # палі 16 мм; аўтар уверсе, назва ўнізе, выява ў цэнтры
     sub = f"\n#v(3mm)\n#text(font: {tf}, size: 12pt, style: \"italic\")[{subtitle}]" if subtitle else ""
     picture = f"#block(width: 100%, height: 1fr)[#{art}]" if art else "#v(1fr)"
-    return (f"#pad(x: 16mm, top: 18mm, bottom: 20mm)[#block(height: 100%)[\n"
+    return (f"#pad(x: 16mm, top: 18mm, bottom: 20mm)[#block(width: 100%, height: 100%)[\n"
             f"#set align(center)\n"
             f"#text(font: {xf}, size: 12pt, tracking: 0.04em)[{author}]\n"
             f"#v(5mm)\n#line(length: 18mm, stroke: 0.6pt + rgb({string(accent)}))\n#v(7mm)\n"
@@ -165,13 +186,17 @@ def _classic(title, subtitle, author, art, ink, accent, tf, xf, size) -> str:
 
 
 def _swiss(title, subtitle, author, art, ink, accent, tf, xf, size) -> str:
-    # вялікі колеравы блок зверху, тэкст па левым краі, выява — у блоку
-    sub = f"\n#v(4mm)\n#text(font: {xf}, size: 11pt)[{subtitle}]" if subtitle else ""
+    # вялікі колеравы блок зверху, выява — у блоку; аўтар і назва буйна ўнізе белага поля
+    # (ураўнаважваюць цяжкі верх), па левым краі адной групай
+    # кеглі ад кегля назвы: доўгая назва драбнее — аўтар і падзагаловак таксама, падзагаловак найменшы
+    pt = float(size.removesuffix("pt"))
+    author_pt, sub_pt = max(9.0, pt * 0.375), max(8.0, pt * 0.3)
+    sub = f"\n#v(4mm, weak: true)\n#text(font: {xf}, size: {sub_pt:.1f}pt)[{subtitle}]" if subtitle else ""
     inside = (f"#pad(x: 14mm, top: 14mm, bottom: 10mm)[#{art}]" if art else "")
     return (f"#block(width: 100%, height: 52%, fill: rgb({string(accent)}), inset: 0pt)[{inside}]\n"
-            f"#pad(x: 14mm, top: 12mm)[\n"
-            f"#text(font: {xf}, size: 11pt, weight: \"bold\")[{author}]\n#v(8mm)\n"
-            f"#text(font: {tf}, size: {size}, weight: \"bold\")[{title}]{sub}\n]")
+            f"#pad(x: 14mm, bottom: 16mm)[#block(height: 1fr)[\n#v(1fr)\n"
+            f"#text(font: {xf}, size: {author_pt:.1f}pt, weight: \"bold\")[{author}]\n#v(4mm, weak: true)\n"
+            f"#text(font: {tf}, size: {size}, weight: \"bold\")[{title}]{sub}\n]]")
 
 
 def _code(title, subtitle, author, art, ink, accent, tf, xf, size) -> str:
@@ -183,8 +208,9 @@ def _code(title, subtitle, author, art, ink, accent, tf, xf, size) -> str:
     if subtitle:
         lines += ["", f"#text(fill: {dim})[\\/\\* {subtitle} \\*\\/]"]
     rows = ", ".join(f"text(fill: {dim})[{i}], [{line}]" for i, line in enumerate(lines, 1))
-    picture = f"#v(1fr)\n#block(width: 100%, height: 42%)[#{art}]" if art else "#v(1fr)"
-    return (f"#pad(x: 14mm, top: 22mm, bottom: 18mm)[#block(height: 100%)[\n"
+    # выява — усё вольнае месца пад тэкстам на шырыню калонкі (раўнавага з тэкстам уверсе)
+    picture = f"#v(12mm)\n#block(width: 100%, height: 1fr)[#{art}]" if art else "#v(1fr)"
+    return (f"#pad(x: 14mm, top: 22mm, bottom: 18mm)[#block(width: 100%, height: 100%)[\n"
             f"#set text(font: {xf}, size: 10pt)\n"
             f"#grid(columns: (6mm, 1fr), column-gutter: 5mm, row-gutter: 3.5mm, align: (right + top, left + top), {rows})\n"
             f"{picture}\n]]")
