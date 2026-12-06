@@ -118,6 +118,12 @@ class ProblemsTest(unittest.TestCase):
     def test_clean_block(self):
         self.assertEqual(self.probs("Text.[^1]", [Note("1", "A note.")]), [])
 
+    def test_reference_before_colon(self):
+        # «[^1]:» унутры радка — спасылка, а не азначэнне (азначэнне — толькі з пачатку радка)
+        self.assertEqual(self.probs("A field[^1]: we measure it.", [Note("1", "A note.")]), [])
+        from belloc.documents import NOTE_REF_RE
+        self.assertEqual(NOTE_REF_RE.findall("[^1]: def\nText[^2]: more [^3]"), ["2", "3"])
+
     def test_missing_definition_and_reference(self):
         self.assertEqual(len(self.probs("Text.[^1]")), 1)
         self.assertEqual(len(self.probs("Text.", [Note("1", "A note.")])), 1)

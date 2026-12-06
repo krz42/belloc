@@ -10,7 +10,7 @@ from __future__ import annotations
 import os
 import re
 
-from belloc.documents import Block, Note
+from belloc.documents import NOTE_REF_RE, Block, Note
 from belloc.documents.readers import Source, join_lines
 
 NOTE_DEF = re.compile(r"^\[\^([^\]\s]+)\]:[ \t]?(.*)$")
@@ -83,7 +83,7 @@ def read(path: str, **_) -> Source:
         blocks.append(Block("", chunk.strip(), f"{name}:{line}"))
     placed = set()
     for b in blocks:
-        for label in re.findall(r"\[\^([^\]\s]+)\](?!:)", b.body):
+        for label in NOTE_REF_RE.findall(b.body):
             if label in defs and label not in placed:
                 b.notes.append(Note(label, defs[label]))
                 placed.add(label)
