@@ -120,6 +120,21 @@ class BuildTest(unittest.TestCase):
         markup = cover.build(self.ms, {"preset": "code", "image": "images/art.png", "credit": "X"}).markup
         self.assertIn("#block(width: 100%, height: 1fr)[#image(", markup)
 
+    def test_swiss_sizes_follow_title(self):
+        # доўгая назва драбнее — аўтар і падзагаловак таксама; падзагаловак найменшы
+        import re
+        from belloc.documents.writers import Manuscript
+        long = Manuscript({**self.ms.meta, "title": "Маё мястэчка Моталь: успаміны, людзі і звычаі старога жыцця",
+                           "subtitle": "Успаміны"}, self.ms.parts, self.ms.base)
+        sizes = [float(x) for x in re.findall(r"size: ([0-9.]+)pt", cover.build(long, {"preset": "swiss"}).markup)]
+        author, title, sub = sizes[-3:]
+        self.assertTrue(sub < author < title, sizes)
+        self.assertLess(author, 15)
+
+    def test_swiss_credit_in_colour_block(self):
+        markup = cover.build(self.ms, {"preset": "swiss", "image": "images/art.png", "credit": "Фота: X"}).markup
+        self.assertIn("#place(top + left, block(width: 100%, height: 52%)[#place(right + bottom", markup)
+
     def test_swiss_author_close_to_title(self):
         # аўтар і назва — адна група: невялікі інтэрвал, а не 8 мм + інтэрвал абзаца
         markup = cover.build(self.ms, {"preset": "swiss"}).markup

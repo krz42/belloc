@@ -140,7 +140,12 @@ def build(ms: Manuscript, spec: dict | None = None, title_fonts: list[str] | Non
     size = title_size(ms.title, {"classic": 30, "swiss": 40, "code": 26}[preset])
     body = {"classic": _classic, "swiss": _swiss, "code": _code}[preset](
         title, subtitle, author, art, ink, accent, tf, xf, size)
-    if credit:
+    if credit and preset == "swiss":
+        # подпіс — у колеравым блоку побач з выявай, колерам паперы
+        body += (f"\n#place(top + left, block(width: 100%, height: 52%)[#place(right + bottom, dx: -3.2mm, dy: -4mm, "
+                 f"rotate(-90deg, reflow: true, text(font: {xf}, size: 5.5pt, "
+                 f"fill: rgb({string(paper)}).transparentize(25%))[{credit}]))])")
+    elif credit:
         body += (f"\n#place(right + bottom, dx: -3.2mm, dy: -14mm, rotate(-90deg, reflow: true, "
                  f"text(font: {xf}, size: 5.5pt, fill: rgb({string(ink)}).transparentize(35%))[{credit}]))")
     markup = (f"#page(width: {PAGE['width']}, height: {PAGE['height']}, margin: 0pt, numbering: none, "
@@ -167,11 +172,14 @@ def _classic(title, subtitle, author, art, ink, accent, tf, xf, size) -> str:
 def _swiss(title, subtitle, author, art, ink, accent, tf, xf, size) -> str:
     # вялікі колеравы блок зверху, выява — у блоку; аўтар і назва буйна ўнізе белага поля
     # (ураўнаважваюць цяжкі верх), па левым краі адной групай
-    sub = f"\n#v(4mm, weak: true)\n#text(font: {xf}, size: 13pt)[{subtitle}]" if subtitle else ""
+    # кеглі ад кегля назвы: доўгая назва драбнее — аўтар і падзагаловак таксама, падзагаловак найменшы
+    pt = float(size.removesuffix("pt"))
+    author_pt, sub_pt = max(9.0, pt * 0.375), max(8.0, pt * 0.3)
+    sub = f"\n#v(4mm, weak: true)\n#text(font: {xf}, size: {sub_pt:.1f}pt)[{subtitle}]" if subtitle else ""
     inside = (f"#pad(x: 14mm, top: 14mm, bottom: 10mm)[#{art}]" if art else "")
     return (f"#block(width: 100%, height: 52%, fill: rgb({string(accent)}), inset: 0pt)[{inside}]\n"
             f"#pad(x: 14mm, bottom: 16mm)[#block(height: 1fr)[\n#v(1fr)\n"
-            f"#text(font: {xf}, size: 15pt, weight: \"bold\")[{author}]\n#v(4mm, weak: true)\n"
+            f"#text(font: {xf}, size: {author_pt:.1f}pt, weight: \"bold\")[{author}]\n#v(4mm, weak: true)\n"
             f"#text(font: {tf}, size: {size}, weight: \"bold\")[{title}]{sub}\n]]")
 
 
