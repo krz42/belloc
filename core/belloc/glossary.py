@@ -31,6 +31,11 @@ glossary.json:
 
     python -m belloc glossary <гульня>            # праверка + local/<гульня>/build/glossary.md
     python -m belloc glossary <гульня> --check    # код 1, калі md састарэў
+
+Рэальныя месцы правяраюцца па крыніцах (`belloc wiki`, карты, даведнікі):
+праверанае — "status": "verified" і "sources". `glossary` называе запісы
+секцыі places без праверкі — гэта не памылка (выдуманае месца крыніцы не мае),
+а спіс, што яшчэ трэба паглядзець.
 """
 from __future__ import annotations
 
@@ -114,6 +119,24 @@ def validate(data: dict) -> list[str]:
     return errors
 
 
+def unverified(data: dict, section: str = "places") -> list[tuple[str, str]]:
+    """Запісы секцыі без праверкі: [(арыгінал, bel)].
+
+    Праверка — "status": "verified" і хоць адна крыніца ў "sources".
+    Крыжаваныя спасылкі («гл. …») не лічацца: правяраецца запіс, на які яны вядуць.
+    """
+    out = []
+    for en, info in (data.get(section) or {}).items():
+        if not isinstance(info, dict):
+            continue
+        bel = info.get("bel", "")
+        if isinstance(bel, str) and bel.startswith("гл."):
+            continue
+        if info.get("status") != "verified" or not info.get("sources"):
+            out.append((en, bel if isinstance(bel, str) else ""))
+    return out
+
+
 def row(*cells: str) -> str:
     return "|" + "|".join(f" {c.replace('|', chr(92) + '|')} " if c else " "
                           for c in cells) + "|"
@@ -144,6 +167,13 @@ def run(glossary_paths: list[str], md_path: str, title: str, check: bool) -> int
     empty = sum(1 for _, e in sections(data) for i in e.values()
                 if isinstance(i, dict) and not i.get("bel"))
     print(f"запісаў {total}, без bel {empty}, памылак {len(errors)}")
+    todo = unverified(data)
+    if todo:
+        print(f"месцаў без праверкі (status verified + sources): {len(todo)}")
+        for en, bel in todo[:20]:
+            print(f"  {en} → {bel or '—'}")
+        if len(todo) > 20:
+            print(f"  … і яшчэ {len(todo) - 20}")
     text = render(data, title)
     if check:
         current = open(md_path, encoding="utf-8").read() if os.path.exists(md_path) else None

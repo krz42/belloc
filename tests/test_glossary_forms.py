@@ -191,5 +191,23 @@ class ValidateTest(unittest.TestCase):
         self.assertTrue(self.errors({"forms": ["Мотадія"]}))
 
 
+
+class UnverifiedTest(unittest.TestCase):
+    def test_place_without_status_or_sources(self):
+        data = {"places": {"Motele": {"bel": "Моталь"},
+                           "Pinsk": {"bel": "Пінск", "status": "verified"},
+                           "Brest": {"bel": "Брэст", "status": "verified",
+                                     "sources": ["https://be.wikipedia.org/wiki/Брэст"]}}}
+        self.assertEqual(glossary.unverified(data), [("Motele", "Моталь"), ("Pinsk", "Пінск")])
+
+    def test_cross_reference_is_skipped(self):
+        data = {"places": {"Motol": {"bel": "гл. Motele"}, "Motele": {"bel": "Моталь", "status": "verified",
+                                                                     "sources": ["https://x.org"]}}}
+        self.assertEqual(glossary.unverified(data), [])
+
+    def test_other_sections_and_missing_section(self):
+        self.assertEqual(glossary.unverified({"characters": {"Peter": {"bel": "Пётр"}}}), [])
+
+
 if __name__ == "__main__":
     unittest.main()
