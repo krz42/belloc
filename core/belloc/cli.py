@@ -33,6 +33,8 @@
   fantasy СЛОВЫ… [--exact|--reverse|--all]  англ.→бел. тэрміны фэнтэзі і D&D
   wiki НАЗВЫ|QID… [--from en|--reverse|--refresh|--note|--alias]  рэальныя назвы: артыкул
                         Вікіпедыі → беларускі + Вікіданыя: тып, пол, метка be (dicts/wikipedia.json)
+  pravapis 12.7|НАЗВЫ… [--short|--list]  пункт Правілаў правапісу (не ўвесь дакумент) або
+                        пункты, што датычаць назвы (pravapis.py)
   ttf-glyphs ПАПКА [--apply]  дапісаць І/і ў cmap TTF/OTF (fonts/ttf_glyphs.py)
   font-coverage ШРЫФТ|ПАПКА … [--text ФАЙЛ] [--script he]  ці хапае знакаў для беларускага
                         тэксту: літары, двукоссі, працяжнікі, № (fonts/coverage.py)
@@ -126,6 +128,11 @@ def main(argv=None):
     g.add_argument("--offline", action="store_true", help="толькі слоўнік, без сеткі")
     p.add_argument("--note", help="наша заўвага да запісу (рашэнне, калі пішам інакш)")
     p.add_argument("--alias", action="append", default=[], help="іншае напісанне → гэты артыкул (можна некалькі)")
+    p = sub.add_parser("pravapis", help="пункт Правілаў правапісу або пункты для назвы")
+    p.add_argument("words", nargs="*", help="12, 12.7, §12.7 — пункт; іначай — беларуская назва")
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--short", action="store_true", help="для назваў — толькі спасылкі, без тэксту")
+    g.add_argument("--list", action="store_true", help="усе шаблоны")
     p = sub.add_parser("font-coverage", help="ці пакрывае шрыфт беларускі тэкст")
     p.add_argument("paths", nargs="+", help="файлы TTF/OTF або папкі з імі")
     p.add_argument("--text", action="append", default=[], metavar="ФАЙЛ",
@@ -206,6 +213,11 @@ def main(argv=None):
             ap.error("wiki: дайце назву (або --list, --refresh)")
         return wiki.run(args.words, args.src, args.refresh, args.offline, args.note, args.alias,
                         args.reverse, args.list)
+    if args.cmd == "pravapis":
+        from . import pravapis
+        if not args.words and not args.list:
+            ap.error("pravapis: дайце пункт (12.7) або назву (або --list)")
+        return pravapis.run(args.words, args.short, args.list)
     if args.cmd == "font-coverage":
         from .fonts import coverage
         return coverage.run(args.paths, args.script, args.text)

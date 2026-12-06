@@ -12,7 +12,8 @@ glossary.json:
         "forms": ["…"],                  # склонавыя формы, якіх не ловіць аснова: Пётр → Пятра
         "aliases": ["…"],                # іншыя напісанні ў арыгінале (Motele, Motol)
         "status": "draft|verified",      # ці праверана рашэнне
-        "sources": ["https://…"],        # адкуль рашэнне (карта, слоўнік, Вікіпедыя)
+        "sources": ["https://…"],        # адкуль рашэнне (карта, слоўнік, Вікіпедыя) або
+                                         # пункт Правілаў: "pravapis:§12.7" (pravapis.py)
         "ru": "…", "de": "…", "key": "…"  # падказкі: як у RU/DE, дзе ў гульні
       }
     }
@@ -36,6 +37,12 @@ glossary.json:
 праверанае — "status": "verified" і "sources". `glossary` называе запісы
 секцыі places без праверкі — гэта не памылка (выдуманае месца крыніцы не мае),
 а спіс, што яшчэ трэба паглядзець.
+
+Назвы, дзе спрацаваў шаблон правапісу (pravapis.py: д/т, падвоеныя, -э на канцы,
+часціцы…), `glossary` таксама называе — з пунктамі Правілаў, без іх тэксту; поўны спіс —
+у build/pravapis.md. Назва знікае са спісу, калі ў sources ёсць "pravapis:§…" або
+be.wikipedia, ці калі такая беларуская назва ёсць у dicts/wikipedia.json. Гэта не памылка,
+а спіс для каардынатара паміж хвалямі: `belloc pravapis 12.7` дае тэкст пункта.
 """
 from __future__ import annotations
 
@@ -43,6 +50,7 @@ import json
 import os
 import re
 
+from . import pravapis
 from .ortho import text_problems
 
 TITLES = {
@@ -102,8 +110,14 @@ def validate(data: dict) -> list[str]:
             if info.get("status", "draft") not in ("draft", "verified"):
                 errors.append(f"{sec}/{en}: невядомы status «{info['status']}»")
             for url in info.get("sources", []) if isinstance(info.get("sources"), list) else []:
-                if isinstance(url, str) and not url.startswith("https://"):
-                    errors.append(f"{sec}/{en}: крыніца не https — {url}")
+                if not isinstance(url, str):
+                    continue
+                if url.startswith("pravapis:"):
+                    if not pravapis.exists(url):
+                        errors.append(f"{sec}/{en}: такога пункта ў Правілах няма — {url} "
+                                      f"(фармат pravapis:§12.7)")
+                elif not url.startswith("https://"):
+                    errors.append(f"{sec}/{en}: крыніца не https і не pravapis:§… — {url}")
             for alias in info.get("aliases", []) if isinstance(info.get("aliases"), list) else []:
                 if isinstance(alias, str) and alias[:1].islower():
                     errors.append(f"{sec}/{en}: aliases «{alias}» з малой літары — гэта агульнае "
@@ -135,6 +149,59 @@ def unverified(data: dict, section: str = "places") -> list[tuple[str, str]]:
         if info.get("status") != "verified" or not info.get("sources"):
             out.append((en, bel if isinstance(bel, str) else ""))
     return out
+
+
+def _wiki_names() -> set[str]:
+    """Беларускія назвы артыкулаў са слоўніка dicts/wikipedia.json."""
+    from . import wiki
+    try:
+        entries = wiki.load()["entries"]
+    except (OSError, ValueError):
+        return set()
+    return {wiki.norm(e["be"]) for e in entries.values() if e.get("be")}
+
+
+def pravapis_todo(data: dict, wiki_names: set[str] | None = None
+                  ) -> list[tuple[str, str, str, list[str]]]:
+    """Назвы, дзе спрацаваў шаблон правапісу і рашэння яшчэ няма: [(секцыя, арыгінал, bel, пункты)].
+
+    Назва — bel з вялікай літары. Рашэнне — "pravapis:§…" або be.wikipedia у sources,
+    або такая назва беларускага артыкула ў dicts/wikipedia.json.
+    """
+    from .wiki import norm
+    if wiki_names is None:
+        wiki_names = _wiki_names()
+    out = []
+    for sec, entries in sections(data):
+        for en, info in entries.items():
+            if not isinstance(info, dict):
+                continue
+            bel = info.get("bel")
+            if not isinstance(bel, str) or not bel[:1].isupper() or bel.startswith("гл."):
+                continue
+            sources = info.get("sources") if isinstance(info.get("sources"), list) else []
+            if any(isinstance(s, str) and s.startswith(("pravapis:", "https://be.wikipedia.org"))
+                   for s in sources):
+                continue
+            if norm(bel) in wiki_names:
+                continue
+            refs: list[str] = []
+            for _, rs, _ in pravapis.check(bel):
+                refs += [r for r in rs if r not in refs]
+            if refs:
+                out.append((sec, en, bel, refs))
+    return out
+
+
+def render_pravapis(todo: list[tuple[str, str, str, list[str]]], title: str) -> str:
+    out = [f"# Правапіс: праверыць — {title}\n",
+           "> Назвы гласарыя, дзе спрацаваў шаблон правапісу (core/belloc/pravapis.py).",
+           "> Гэта не памылкі: пункт кажа, што прачытаць. Тэкст пункта — `belloc pravapis 12.7`.",
+           "> Рашэнне — у sources запісу: \"pravapis:§12.7\" (або спасылка на be.wikipedia).\n",
+           "| Секцыя | Арыгінал | Беларуская | Пункты |", "|---|---|---|---|"]
+    for sec, en, bel, refs in todo:
+        out.append(row(sec, en, bel, ", ".join(pravapis.label(r) for r in refs)))
+    return "\n".join(out) + "\n"
 
 
 def row(*cells: str) -> str:
@@ -174,6 +241,14 @@ def run(glossary_paths: list[str], md_path: str, title: str, check: bool) -> int
             print(f"  {en} → {bel or '—'}")
         if len(todo) > 20:
             print(f"  … і яшчэ {len(todo) - 20}")
+    pv = pravapis_todo(data)
+    pv_path = os.path.join(os.path.dirname(os.path.abspath(md_path)), "pravapis.md")
+    if pv:
+        print(f"правапіс — назваў праверыць: {len(pv)} (поўны спіс — {pv_path})")
+        for _, en, bel, refs in pv[:20]:
+            print(f"  {en} → {bel} — {', '.join(pravapis.label(r) for r in refs)}")
+        if len(pv) > 20:
+            print(f"  … і яшчэ {len(pv) - 20}")
     text = render(data, title)
     if check:
         current = open(md_path, encoding="utf-8").read() if os.path.exists(md_path) else None
@@ -185,4 +260,9 @@ def run(glossary_paths: list[str], md_path: str, title: str, check: bool) -> int
     with open(md_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
     print("запісана:", md_path)
+    if pv:
+        with open(pv_path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(render_pravapis(pv, title))
+    elif os.path.exists(pv_path):
+        os.remove(pv_path)
     return 1 if errors else 0
