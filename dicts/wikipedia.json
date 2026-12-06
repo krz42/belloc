@@ -11,6 +11,16 @@
    "note": "",
    "checked": "2026-12-04"
   },
+  "en:Abraham Mapu": {
+   "be": null,
+   "ru": "Мапу, Абрам Куселевич",
+   "desc": "Lithuanian Hebrew novelist (1808–1867)",
+   "qid": "Q330301",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:Adolf Hitler": {
    "be": "Адольф Гітлер",
    "ru": "Гитлер, Адольф",
@@ -223,6 +233,16 @@
    "be_label": "Чачапояс",
    "note": "горад і правінцыя — Чачапояс (Indiana Jones)",
    "checked": "2026-11-11"
+  },
+  "en:Chaim Weizmann": {
+   "be": "Хаім Вейцман",
+   "ru": "Вейцман, Хаим",
+   "desc": "Israeli statesman and British chemist (1874–1952)",
+   "qid": "Q172183",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-06"
   },
   "en:Charles Darwin": {
    "be": "Чарлз Дарвін",
