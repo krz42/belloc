@@ -11,6 +11,16 @@
    "note": "",
    "checked": "2026-12-04"
   },
+  "en:Abraham Mapu": {
+   "be": null,
+   "ru": "Мапу, Абрам Куселевич",
+   "desc": "Lithuanian Hebrew novelist (1808–1867)",
+   "qid": "Q330301",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:Adolf Hitler": {
    "be": "Адольф Гітлер",
    "ru": "Гитлер, Адольф",
@@ -224,6 +234,16 @@
    "note": "горад і правінцыя — Чачапояс (Indiana Jones)",
    "checked": "2026-11-11"
   },
+  "en:Chaim Weizmann": {
+   "be": "Хаім Вейцман",
+   "ru": "Вейцман, Хаим",
+   "desc": "Israeli statesman and British chemist (1874–1952)",
+   "qid": "Q172183",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:Charles Darwin": {
    "be": "Чарлз Дарвін",
    "ru": "Дарвин, Чарлз",
@@ -341,6 +361,25 @@
    "note": "",
    "checked": "2026-12-04"
   },
+  "en:Drahichyn": {
+   "be": "Драгічын",
+   "ru": "Дрогичин",
+   "desc": "Town in Brest Region, Belarus",
+   "qid": "Q956471",
+   "type": "city of raion subordinance",
+   "note": "",
+   "checked": "2026-12-06"
+  },
+  "en:Dubno": {
+   "be": "Дубна (Украіна)",
+   "ru": "Дубно",
+   "desc": "City in Rivne Oblast, Ukraine",
+   "qid": "Q932184",
+   "type": "city in Ukraine, city of regional significance of Ukraine",
+   "be_label": "Дубна",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:Edinburgh": {
    "be": "Эдынбург",
    "ru": "Эдинбург",
@@ -452,6 +491,15 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Gdańsk": {
+   "be": "Гданьск",
+   "ru": "Гданьск",
+   "desc": "City in Pomeranian Voivodeship, Poland",
+   "qid": "Q1792",
+   "type": "big city, city with powiat rights in Poland, Hanseatic city",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:George S. Patton": {
    "be": "Джордж Сміт Патан",
    "ru": "Паттон, Джордж Смит",
@@ -480,6 +528,16 @@
    "note": "",
    "checked": "2026-12-04"
   },
+  "en:Goliath": {
+   "be": "Галіяф",
+   "ru": "Голиаф",
+   "desc": "Philistine giant in the Bible",
+   "qid": "Q192785",
+   "type": "giant, human biblical figure",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:Great Pyramid of Giza": {
    "be": "Піраміда Хеопса",
    "ru": "Пирамида Хеопса",
@@ -497,6 +555,25 @@
    "type": "archaeological site, sphinx statue",
    "note": "",
    "checked": "2026-11-11"
+  },
+  "en:Ha-Tsfira": {
+   "be": null,
+   "ru": "Гацефира",
+   "desc": "Hebrew-language newspaper",
+   "qid": "Q2906544",
+   "type": "periodical",
+   "tarask": "Ха-Цэфіра",
+   "note": "",
+   "checked": "2026-12-06"
+  },
+  "en:HaLevanon": {
+   "be": null,
+   "ru": null,
+   "desc": "Hebrew-language newspaper",
+   "qid": "Q7210876",
+   "type": "periodical",
+   "note": "",
+   "checked": "2026-12-06"
   },
   "en:Hel (location)": {
    "be": "Хэльхэйм",
@@ -544,6 +621,15 @@
    "type": "Apostolic see, polity, subject of international law",
    "note": "у нас — Святы Пасад: так у беларускіх каталікоў (catholicnews.by/svyaty-prastol-tsi-svyaty-pasad)",
    "checked": "2026-11-11"
+  },
+  "en:Ichnia": {
+   "be": "Ічня",
+   "ru": "Ичня",
+   "desc": "Urban locality in Chernihiv Oblast, Ukraine",
+   "qid": "Q149201",
+   "type": "city in Ukraine",
+   "note": "",
+   "checked": "2026-12-06"
   },
   "en:Igloo": {
    "be": "Іглу",
@@ -599,6 +685,17 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Israel Brodsky": {
+   "be": null,
+   "ru": "Бродский, Израиль Маркович",
+   "desc": "Russian businessman, founder of the \"Sugar Empire\" and philanthropist",
+   "qid": "Q4096786",
+   "type": "human",
+   "sex": "м",
+   "be_label": "Ізраіль Маркавіч БродскіІ",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:Italian lira": {
    "be": null,
    "ru": "Итальянская лира",
@@ -609,6 +706,16 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Joseph Nasi": {
+   "be": null,
+   "ru": "Иосиф Наси",
+   "desc": "Ottoman Jewish statesman and financier (1524–1579)",
+   "qid": "Q472202",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:Journey to the Centre of the Earth": {
    "be": null,
    "ru": "Путешествие к центру Земли",
@@ -618,6 +725,15 @@
    "tarask": "Падарожжа да цэнтру Зямлі",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Kelmė": {
+   "be": "Кельмы",
+   "ru": "Кельме",
+   "desc": "Town in Samogitia Region, Lithuania",
+   "qid": "Q658230",
+   "type": "city",
+   "note": "",
+   "checked": "2026-12-06"
   },
   "en:Khafre": {
    "be": "Хефрэн",
@@ -649,6 +765,15 @@
    "note": "у Indiana Jones — Хуфу (егіпецкае імя; Хеопс — грэчаскае)",
    "checked": "2026-11-11"
   },
+  "en:Klaipėda": {
+   "be": "Клайпеда",
+   "ru": "Клайпеда",
+   "desc": "Coastal city in Lithuania",
+   "qid": "Q776965",
+   "type": "big city, city, port city",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:Krakatoa": {
    "be": "Кракатаў",
    "ru": "Кракатау",
@@ -666,6 +791,14 @@
    "type": "navy",
    "note": "",
    "checked": "2026-11-11"
+  },
+  "en:Lahishyn": {
+   "be": "Лагішын",
+   "ru": "Логишин",
+   "desc": "Urban-type settlement in Brest Region, Belarus",
+   "qid": "Q2471831",
+   "note": "",
+   "checked": "2026-12-06"
   },
   "en:Lake Hammar": {
    "be": null,
@@ -766,6 +899,16 @@
    "note": "у Indiana Jones — мітрэум",
    "checked": "2026-11-11"
   },
+  "en:Moladava": {
+   "be": "Моладава (Іванаўскі раён)",
+   "ru": "Молодово (Брестская область)",
+   "desc": "Agrotown in Brest Region, Belarus",
+   "qid": "Q6515209",
+   "type": "agrotown",
+   "be_label": "Моладава",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:Mount Tambora": {
    "be": "Тамбора",
    "ru": "Тамбора",
@@ -829,6 +972,15 @@
    "note": "",
    "checked": "2026-12-04"
   },
+  "en:Nyasvizh": {
+   "be": "Нясвіж",
+   "ru": "Несвиж",
+   "desc": "Town in Minsk Region, Belarus",
+   "qid": "Q201230",
+   "type": "city of raion subordinance",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:Ocean liner": {
    "be": null,
    "ru": "Океанский лайнер",
@@ -838,6 +990,15 @@
    "tarask": "акіянскі ляйнэр",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Oginski Canal": {
+   "be": "Агінскі канал",
+   "ru": "Огинский канал",
+   "desc": "Canal in Belarus",
+   "qid": "Q1250696",
+   "type": "canal",
+   "note": "",
+   "checked": "2026-12-06"
   },
   "en:Okada": {
    "be": null,
@@ -856,6 +1017,16 @@
    "type": "written work",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Otto von Bismarck": {
+   "be": "Ота фон Бісмарк",
+   "ru": "Бисмарк, Отто фон",
+   "desc": "Chancellor of Germany from 1871 to 1890",
+   "qid": "Q8442",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-06"
   },
   "en:Panopticon": {
    "be": "Паноптыкон",
@@ -911,6 +1082,25 @@
    "sex": "м",
    "note": "",
    "checked": "2026-11-11"
+  },
+  "en:Pruzhany": {
+   "be": "Пружаны",
+   "ru": "Пружаны",
+   "desc": "Town in Brest Region, Belarus",
+   "qid": "Q956159",
+   "type": "city of raion subordinance",
+   "note": "",
+   "checked": "2026-12-06"
+  },
+  "en:Rabbah bar bar Hana": {
+   "be": null,
+   "ru": null,
+   "desc": "Jewish Talmudist who lived in Babylonia",
+   "qid": "Q2124892",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-06"
   },
   "en:Ragnarök": {
    "be": "Рагнарок",
@@ -1005,6 +1195,26 @@
    "note": "",
    "checked": "2026-12-04"
   },
+  "en:Rumšiškės": {
+   "be": null,
+   "ru": "Румшишкес",
+   "desc": "Town in Dzūkija, Lithuania",
+   "qid": "Q1015264",
+   "type": "town",
+   "tarask": "Румшышкі",
+   "note": "",
+   "checked": "2026-12-06"
+  },
+  "en:Rusnė": {
+   "be": null,
+   "ru": "Русне (местечко)",
+   "desc": "Town in Lithuania",
+   "qid": "Q1939758",
+   "type": "human settlement",
+   "tarask": "Русь (мястэчка)",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:Saint Peter": {
    "be": "Пётр (апостал)",
    "ru": "Апостол Пётр",
@@ -1055,6 +1265,15 @@
    "note": "",
    "checked": "2026-12-04"
   },
+  "en:Serniki": {
+   "be": null,
+   "ru": null,
+   "desc": "Village in Lublin Voivodeship, Poland",
+   "qid": "Q21152399",
+   "type": "village of Poland",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:Shanghai": {
    "be": "Шанхай",
    "ru": "Шанхай",
@@ -1090,6 +1309,15 @@
    "type": "vehicle functional class",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Solec Kujawski": {
+   "be": "Солец Куяўскі",
+   "ru": "Солец-Куявски",
+   "desc": "Place in Kuyavian-Pomeranian Voivodeship, Poland",
+   "qid": "Q161912",
+   "type": "city",
+   "note": "",
+   "checked": "2026-12-06"
   },
   "en:St Edward's Crown": {
    "be": "Карона Святога Эдуарда",
@@ -1220,6 +1448,15 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Tsyelyakhany": {
+   "be": "Целяханы",
+   "ru": "Телеханы",
+   "desc": "Urban-type settlement in Brest Region, Belarus",
+   "qid": "Q576393",
+   "type": "urban settlement in Belarus",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:Union Jack": {
    "be": "Сцяг Вялікабрытаніі",
    "ru": "Флаг Великобритании",
@@ -1319,6 +1556,15 @@
    "note": "",
    "checked": "2026-12-04"
   },
+  "en:Yarmolyntsi": {
+   "be": "Ярмолынці",
+   "ru": "Ярмолинцы",
+   "desc": "Rural locality in Khmelnytskyi Oblast, Ukraine",
+   "qid": "Q2391335",
+   "type": "urban-type settlement in Ukraine",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:Ziggurat of Ur": {
    "be": "Зікурат ва Уры",
    "ru": "Зиккурат в Уре",
@@ -1327,6 +1573,29 @@
    "type": "ziggurat",
    "note": "у тэксце — «зікурат Ура»",
    "checked": "2026-11-11"
+  },
+  "wd:Q13029609": {
+   "label": "Damanava",
+   "lang": "en",
+   "be": "Даманава (Івацэвіцкі раён)",
+   "ru": "Доманово",
+   "desc": "agrotown in Ivacevičy district, Belarus",
+   "qid": "Q13029609",
+   "type": "agrotown",
+   "be_label": "Даманава",
+   "note": "",
+   "checked": "2026-12-06"
+  },
+  "wd:Q3919272": {
+   "label": "Liubiščycy",
+   "lang": "en",
+   "be": "Любішчыцы",
+   "ru": "Любищицы",
+   "desc": "agrotown in Belarus",
+   "qid": "Q3919272",
+   "type": "agrotown",
+   "note": "",
+   "checked": "2026-12-06"
   }
  },
  "aliases": {
@@ -1345,6 +1614,8 @@
   "en:gizeh": "en:Giza",
   "en:great pyramid": "en:Great Pyramid of Giza",
   "en:great sphinx": "en:Great Sphinx of Giza",
+  "en:ha-levanon": "en:HaLevanon",
+  "en:ha-tsefirah": "en:Ha-Tsfira",
   "en:hitler": "en:Adolf Hitler",
   "en:inca": "en:Inca Empire",
   "en:indiana jones": "en:Indiana Jones (character)",
@@ -1354,12 +1625,14 @@
   "en:lire": "en:Italian lira",
   "en:mussolini": "en:Benito Mussolini",
   "en:mvsn": "en:Blackshirts",
+  "en:nesvizh": "en:Nyasvizh",
   "en:piastre": "en:Egyptian pound",
   "en:piastres": "en:Egyptian pound",
   "en:pius xi": "en:Pope Pius XI",
   "en:pontifical swiss guard": "en:Swiss Guard",
   "en:ss": "en:Schutzstaffel",
   "en:sumerian": "en:Sumerian language",
+  "en:telekhany": "en:Tsyelyakhany",
   "en:the himalayas": "en:Himalayas",
   "en:the holy see": "en:Holy See",
   "en:the tiber river": "en:Tiber",
