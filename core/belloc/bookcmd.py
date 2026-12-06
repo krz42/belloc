@@ -1,0 +1,399 @@
+"""Каманды кніг: `python -X utf8 -m belloc book <дзеянне> <кніга>`.
+
+    new      books/<id>/book.json-нарыхтоўка; --original ФАЙЛ|https://… — арыгінал у local/
+    extract  арыгінал → local/books/<id>/source/_all.md (уся плынь блокаў) і выявы,
+             потым split; для PDF — колькі старонак з тэкставым пластом, з OCR, пустых
+    split    _all.md → source/<частка>.md па units з book.json (без новага чытання
+             арыгінала) + нарыхтоўкі translation/<частка>.md, калі іх яшчэ няма
+    check    book.json і кожная пара «арыгінал — пераклад» (documents.translation);
+             --stamp — паставіць хэш арыгінала перакладзеным блокам
+    lint     пары для лінтэра → build/pairs.json, build/mono.json → build/lint_report.md
+    build    MD, EPUB, PDF у local/books/<id>/build/: шрыфты з «fonts» (Google Fonts,
+             з праверкай пакрыцця), вокладка з «cover» (па змаўчанні classic);
+             --only md,epub,pdf; --draft — і з памылкамі праверкі; --epubcheck
+
+<кніга> — імя папкі ў books/ (tshemerinsky-motele) або шлях да яе. Падрабязна —
+docs/new-book.md.
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+
+from belloc import book as books
+from belloc import config, documents
+from belloc.documents import translation
+
+ALL = "_all"                     # уся вынятая плынь: id часткі не можа пачынацца з «_»
+FORMATS = ("md", "epub", "pdf")
+TYPST_DEFAULT = "Libertinus Serif"     # шрыфт тэксту Typst па змаўчанні
+
+TEMPLATE = {
+    "title": "",
+    "original_title": "",
+    "english_title": "",
+    "original_language": "",
+    "author": {"name": "", "be": "", "file_as": ""},
+    "contributors": [{"name": "", "role": "translator"}],
+    "source": {"edition": "", "url": ""},
+    "original": "",
+    "units": [{"id": "text"}],
+    "cover": {"preset": "classic"},
+}
+
+
+def _say(msg: str = ""):
+    print(msg)
+
+
+def _source_path(book: books.Book) -> str:
+    return book.source(ALL)
+
+
+# ---------------------------------------------------------------- new
+
+def new(bid: str, original: str | None = None, root: str | None = None) -> books.Book:
+    """Новая кніга: books/<id>/book.json і translation/, арыгінал — у local/books/<id>/original/."""
+    problem = books.check_id(bid)
+    if problem:
+        raise SystemExit(problem)
+    d = os.path.join(root or config.BOOK.repo, bid)
+    if os.path.exists(d):
+        raise SystemExit(f"кніга «{bid}» ужо ёсць: {d}")
+    raw = json.loads(json.dumps(TEMPLATE))
+    local = config.BOOK.local(bid)
+    if original:
+        if original.startswith("https://"):
+            raw["original"] = original
+        elif "://" in original:
+            raise SystemExit("арыгінал па адрасе — толькі https://")
+        elif not os.path.isfile(original):
+            raise SystemExit(f"няма файла {original}")
+        else:
+            name = os.path.basename(original)
+            os.makedirs(os.path.join(local, "original"), exist_ok=True)
+            shutil.copyfile(original, os.path.join(local, "original", name))
+            raw["original"] = name
+    os.makedirs(os.path.join(d, "translation"))
+    with open(os.path.join(d, config.BOOK.config), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(raw, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    _say(f"кніга: {d}\nлакальнае: {local}")
+    _say("далей: запоўніць book.json (поля апісаныя ў core/belloc/book.py), потым `belloc book extract`")
+    return books.load(d)
+
+
+# ---------------------------------------------------------------- extract / split
+
+def extract(book: books.Book) -> int:
+    """Арыгінал → source/_all.md і source/images/, потым split."""
+    from belloc.documents import readers
+    if not book.raw.get("original"):
+        raise SystemExit("у book.json няма «original»")
+    try:
+        path = book.original
+    except ValueError as e:
+        raise SystemExit(str(e)) from None
+    if not path.startswith("https://") and not os.path.isfile(path):
+        raise SystemExit(f"няма файла арыгінала {path} — пакладзіце яго ў {book.local_path('original')}")
+    opts = {"ocr": book.raw["ocr"]} if book.raw.get("ocr") else {}
+    src = readers.read(path, **opts)
+    documents.save(_source_path(book), src.blocks)
+    for name, data in src.images.items():           # ключ — імя ў images/ (у тэксце «images/<імя>»)
+        name = name.removeprefix("images/")
+        dst = book.local_path("source", "images", *name.split("/"))
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        with open(dst, "wb") as f:
+            f.write(data)
+    _say(f"блокаў: {len(src.blocks)} → {_source_path(book)}")
+    if src.images:
+        _say(f"выяў: {len(src.images)} → {book.local_path('source', 'images')} "
+             f"(у books/<id>/images/ — толькі тыя, што можна публікаваць)")
+    if src.pages:
+        by = {}
+        for n, how in sorted(src.pages.items()):
+            by.setdefault(how, []).append(n)
+        _say("старонкі: " + ", ".join(f"{how} {len(ns)}" for how, ns in sorted(by.items())))
+        if by.get("empty"):
+            _say(f"  без тэксту: {_ranges(by['empty'])} — OCR: \"ocr\" у book.json (код мовы Tesseract)")
+        _say("  тэкставы пласт — чарнавік: звярыце з выявамі старонак")
+    return split(book)
+
+
+def _ranges(nums: list[int]) -> str:
+    out, start = [], None
+    for i, n in enumerate(nums):
+        if start is None:
+            start = n
+        if i + 1 == len(nums) or nums[i + 1] != n + 1:
+            out.append(f"{start}" if start == n else f"{start}–{n}")
+            start = None
+    return ", ".join(out)
+
+
+def split(book: books.Book) -> int:
+    """source/_all.md → source/<частка>.md + нарыхтоўкі перакладу, якіх яшчэ няма."""
+    path = _source_path(book)
+    if not os.path.isfile(path):
+        raise SystemExit(f"няма {path} — спачатку `belloc book extract {book.id}`")
+    unit_errors = [e for e in books.validate(book.raw) if "units" in e]
+    if unit_errors:
+        raise SystemExit("book.json:\n  " + "\n  ".join(unit_errors))
+    blocks = documents.load(path)
+    try:
+        parts = books.split(blocks, book.units)
+    except ValueError as e:
+        raise SystemExit(str(e)) from None
+    used = sum(len(b) for b in parts.values())
+    for uid, unit_blocks in parts.items():
+        documents.save(book.source(uid), unit_blocks)
+        tr = book.translation(uid)
+        made = ""
+        if not os.path.exists(tr):
+            documents.save(tr, translation.skeleton(unit_blocks), anchors=False)
+            made = ", нарыхтоўка перакладу"
+        _say(f"  {uid}: {len(unit_blocks)} блокаў{made}")
+        if not unit_blocks:
+            _say(f"  {uid}: пустая частка — праверце pages/start у book.json")
+    if used < len(blocks):
+        _say(f"па-за часткамі: {len(blocks) - used} блокаў (тытул, выхадныя даныя?)")
+    return 0
+
+
+# ---------------------------------------------------------------- check / lint
+
+def _pair(book: books.Book, uid: str) -> tuple[list, list]:
+    src, tr = book.source(uid), book.translation(uid)
+    if not os.path.isfile(src):
+        raise SystemExit(f"няма {src} — `belloc book extract {book.id}` (арыгінал у local/ кожнага свой)")
+    if not os.path.isfile(tr):
+        raise SystemExit(f"няма {tr} — `belloc book split {book.id}`")
+    return documents.load(src), documents.load(tr)
+
+
+def check(book: books.Book, stamp: bool = False, quiet: bool = False) -> int:
+    """Код 1, калі ёсць памылкі (папярэджанні не лічацца)."""
+    errors = list(books.validate(book.raw))
+    problem = books.check_id(book.id)
+    if problem:
+        errors.append(problem)
+    for e in errors:
+        _say(f"book.json: {e}")
+    if any(e.startswith(("«units»", "«notes")) for e in errors):
+        _say("часткі і зноскі ў book.json трэба выправіць да праверкі перакладу")
+        return 1
+    try:
+        pairs = {u["id"]: _pair(book, u["id"]) for u in book.units}
+    except documents.DocumentError as e:
+        _say(f"памылка разбору: {e}")
+        return 1
+    kinds_all = set()
+    for uid, (src, tr) in pairs.items():
+        kinds_all |= translation.note_kinds(src, tr, book.note_kinds(uid), book.note_marks)
+    n_err = len(errors)
+    done = total = 0
+    for uid, (src, tr) in pairs.items():
+        if stamp and translation.stamp(src, tr):
+            documents.save(book.translation(uid), tr, anchors=False)
+        found = translation.check(src, tr, book.note_kinds(uid), book.note_marks, kinds_all)
+        n_err += sum(f.level == "error" for f in found)
+        total += sum(1 for b in src if b.body)
+        done += sum(1 for b in tr if b.body)
+        if not quiet:
+            for f in found:
+                _say(f"{uid}/{f} [{'памылка' if f.level == 'error' else 'папярэджанне'}]")
+    _say(f"перакладзена блокаў: {done} з {total}; памылак: {n_err}")
+    return 1 if n_err else 0
+
+
+def lint(book: books.Book, extra: list[str]) -> int:
+    from belloc.cli import run_lint
+    paired, mono = {}, {}
+    for u in book.units:
+        src, tr = _pair(book, u["id"])
+        p, m = translation.pairs(src, tr, u["id"])
+        for k, v in p.items():
+            translation._put(paired, k, v)
+        mono.update(m)
+    os.makedirs(book.build, exist_ok=True)
+    files = {}
+    for name, data in (("pairs", paired), ("mono", mono)):
+        files[name] = os.path.join(book.build, f"{name}.json")
+        with open(files[name], "w", encoding="utf-8", newline="\n") as f:
+            json.dump({"strings": data}, f, ensure_ascii=False, indent=1)
+    return run_lint(book, files["pairs"], os.path.join(book.build, "lint_report.md"), extra,
+                    mono=files["mono"] if mono else None)
+
+
+# ---------------------------------------------------------------- build
+
+def fonts(book: books.Book, translations: list[str], get=None) -> dict:
+    """Шрыфты кнігі з Google Fonts: {"paths", "title", "text", "missing", "title_missing", "unchecked"}.
+
+    text — ланцужок тэксту для Typst: «text», потым «extra» (без «text» першым ідзе
+    шрыфт Typst па змаўчанні); title — «title» (у вёрстцы за імі ідзе ланцужок
+    тэксту: Typst бярэ знак з наступнага шрыфту, калі ў папярэднім яго няма). missing — знакі
+    тэксту, назваў і беларускага набору, якіх няма ні ў адным шрыфце ланцужка
+    тэксту; title_missing — беларускія літары і знакі назвы, якіх няма ў шрыфтах
+    «title» (загалоўкі будуць набраныя мяшана). unchecked — чаму пакрыццё не
+    праверана («» — праверана).
+    """
+    from belloc.fonts import google
+    spec = book.raw.get("fonts")
+    out = {"paths": [], "title": [], "text": [], "missing": "", "title_missing": "", "unchecked": ""}
+    if not spec:
+        return out
+    files = google.ensure(spec, get=get) if get else google.ensure(spec)
+    out["paths"] = sorted({os.path.dirname(p) for fs in files.values() for p in fs})
+    text = google.families(spec, "text")
+    extra = google.families(spec, "extra")
+    if extra and not text:
+        text = [TYPST_DEFAULT]
+    out["text"] = text + extra
+    titles = google.families(spec, "title")
+    out["title"] = titles
+    try:
+        from belloc.fonts import coverage
+    except ImportError:
+        out["unchecked"] = "няма fonttools"
+        return out
+    meta = [book.title, book.raw.get("subtitle", ""), book.raw.get("original_title", ""),
+            book.raw.get("author", {}).get("name", ""), book.author_be]
+    names = {c for s in meta for c in s if not c.isspace()}
+    chain = [files.get(f, []) for f in out["text"]]
+    builtin = [f for f in out["text"] if not files.get(f)]
+    if not out["text"]:
+        out["unchecked"] = f"шрыфт тэксту не зададзены («fonts.text»), Typst возьме {TYPST_DEFAULT}"
+    elif builtin:
+        out["unchecked"] = f"у ланцужку тэксту шрыфт, убудаваны ў Typst ({', '.join(builtin)})"
+    elif chain:
+        chars = set(coverage.required(texts=translations)) | names
+        out["missing"] = google.chain_missing(chain, "".join(sorted(chars)))
+    title_files = [files.get(f, []) for f in titles]
+    if title_files and all(title_files):
+        own = {c for c in coverage.BELARUSIAN if c.isalpha()} | {c for c in book.title + book.author_be
+                                                                 if not c.isspace()}
+        out["title_missing"] = google.chain_missing(title_files, "".join(sorted(own)))
+    return out
+
+
+def epubcheck_jar() -> str | None:
+    for path in (os.environ.get("BELLOC_EPUBCHECK", ""),
+                 os.path.join(config.local_root(), "tools", "epubcheck", "epubcheck.jar")):
+        if path and os.path.isfile(path):
+            return path
+    return None
+
+
+def build(book: books.Book, only: list[str] | None = None, draft: bool = False, epubcheck: bool = False,
+          get=None) -> int:
+    from belloc.documents.writers import cover as covers
+    from belloc.documents.writers import epub, markdown, pdf
+    only = only or list(FORMATS)
+    bad = [f for f in only if f not in FORMATS]
+    if bad:
+        raise SystemExit(f"--only: {', '.join(bad)}; ёсць {', '.join(FORMATS)}")
+    try:
+        failed = check(book, quiet=True)
+    except SystemExit as e:                     # няма арыгінала ў local/: --draft збірае з перакладу
+        if not draft:
+            raise
+        _say(f"праверка прапушчаная: {e}")
+        failed = 1
+    if failed and not draft:
+        raise SystemExit(f"ёсць памылкі — `belloc book check {book.id}` (або --draft)")
+    ms = book.manuscript()
+    trs = [book.translation(u["id"]) for u in book.units]
+    stem = os.path.join(book.build, book.file_stem)
+    os.makedirs(book.build, exist_ok=True)
+    code = 0
+    if "md" in only:
+        markdown.write(ms, stem + ".md")
+        _say(f"MD:   {stem}.md")
+    if "epub" not in only and "pdf" not in only:
+        return code
+    f = fonts(book, trs, get)
+    from belloc.fonts.coverage import show
+    if f["unchecked"]:
+        _say(f"шрыфты: пакрыццё не праверана — {f['unchecked']}")
+    if f["title_missing"]:
+        _say(f"шрыфты: у «fonts.title» няма {show(f['title_missing'])} — загалоўкі і вокладка "
+             f"возьмуць іх са шрыфту тэксту")
+    if f["missing"]:
+        _say(f"шрыфты: няма знакаў {show(f['missing'])} — дадайце шрыфт у «fonts.extra»")
+        if not draft:
+            return 1
+        code = 1
+    try:
+        tf = f["title"] + (f["text"] or [TYPST_DEFAULT]) if f["title"] else None
+        cv = covers.build(ms, book.raw.get("cover") or {}, title_fonts=tf, text_fonts=f["text"] or None)
+    except ValueError as e:
+        raise SystemExit(f"вокладка: {e}") from None
+    if "epub" in only:
+        epub.write(ms, stem + ".epub", cover=covers.png(cv, f["paths"]))
+        _say(f"EPUB: {stem}.epub")
+        if epubcheck:
+            code |= run_epubcheck(stem + ".epub")
+    if "pdf" in only:
+        warnings = pdf.write(ms, stem + ".pdf", fonts=f["text"] or None, font_paths=f["paths"],
+                             cover_page=cv, title_fonts=f["title"] or None)
+        _say(f"PDF:  {stem}.pdf")
+        for w in warnings:
+            _say(f"  Typst: {w}")
+        if warnings:
+            code = 1
+    return code
+
+
+def run_epubcheck(path: str) -> int:
+    jar = epubcheck_jar()
+    if not jar:
+        _say("epubcheck: няма — пакладзіце epubcheck.jar у local/tools/epubcheck/ або задайце BELLOC_EPUBCHECK")
+        return 1
+    if not shutil.which("java"):
+        _say("epubcheck: няма java")
+        return 1
+    r = subprocess.run(["java", "-jar", jar, "--quiet", path], capture_output=True, text=True, check=False,
+                       encoding="utf-8", errors="replace")
+    out = "\n".join(line for line in (r.stdout + r.stderr).splitlines()
+                    if line.strip() and not line.startswith("Picked up "))   # шум JVM пра JAVA_TOOL_OPTIONS
+    _say("epubcheck: " + ("без памылак" if r.returncode == 0 and not out else out or f"код {r.returncode}"))
+    return 1 if r.returncode else 0
+
+
+# ---------------------------------------------------------------- CLI
+
+def add_parser(sub):
+    import argparse
+    p = sub.add_parser("book", help="кнігі: new, extract, split, check, lint, build", description=__doc__,
+                       formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("action", choices=["new", "extract", "split", "check", "lint", "build"])
+    p.add_argument("book", help="імя ў books/ або шлях (new — id кнігі «прозвішча-кніга»)")
+    p.add_argument("--original", help="new: файл арыгінала або https://…")
+    p.add_argument("--stamp", action="store_true", help="check: хэш арыгінала перакладзеным блокам")
+    p.add_argument("--only", help="build: фарматы праз коску (md,epub,pdf)")
+    p.add_argument("--draft", action="store_true", help="build: і з памылкамі праверкі")
+    p.add_argument("--epubcheck", action="store_true", help="build: праверыць EPUB праз epubcheck")
+    return p
+
+
+def run(args, extra: list[str]) -> int:
+    if extra and args.action != "lint":
+        raise SystemExit(f"невядомыя аргументы: {' '.join(extra)}")
+    if args.action == "new":
+        new(args.book, args.original)
+        return 0
+    book = books.load(args.book)
+    if args.action == "extract":
+        return extract(book)
+    if args.action == "split":
+        return split(book)
+    if args.action == "check":
+        return check(book, args.stamp)
+    if args.action == "lint":
+        return lint(book, extra)
+    only = [x.strip() for x in args.only.split(",")] if args.only else None
+    return build(book, only, args.draft, args.epubcheck)
+

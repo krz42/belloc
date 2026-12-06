@@ -11,8 +11,9 @@
 браўзера сервер аддае TTF). Шрыфты, убудаваныя ў Typst (Libertinus Serif, New
 Computer Modern, DejaVu Sans Mono), не спампоўваюцца.
 
-Пакуль book.json «fonts» толькі правяраецца (problems): ensure, font_paths,
-title_fonts і chain_missing у зборку падключае каманда `belloc book` (наступны крок).
+Зборка (`belloc book build`, bookcmd.fonts) спампоўвае сямействы праз ensure,
+дае папкі Typst як font_paths, «title» — як title_fonts, «text» і «extra» — як
+ланцужок тэксту і правярае яго праз chain_missing да вёрсткі.
 
 Праверка (chain_missing): кожны знак тэксту і беларускага набору мусіць быць
 хоць у адным шрыфце ланцужка па парадку — іначай у вёрстцы будзе квадрат.

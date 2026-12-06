@@ -259,7 +259,7 @@ def render(ms: Manuscript, cover: bytes | None = None, cover_type: str = "image/
         title.append(f'<p class="original"{_lang_attrs(ms.original_language)}>{_x(orig)}</p>')
         title.append(f'<p{_lang_attrs(ms.original_language)}>{_x(ms.author.get("name", ""))}</p>')
     title.append("</section>")
-    add("title.xhtml", _page(ms.title, "\n".join(title)), "title")
+    add("title.xhtml", _page(ms.title, "\n".join(title)), "titlepage")     # id «title» — у dc:title
 
     heads = []
     for i, (part, blocks) in enumerate(ms.parts, 1):
