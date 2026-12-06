@@ -118,6 +118,15 @@ class CaselessKeyTest(unittest.TestCase):
         found = msgs(self.entry, "הלכתי במוטל", "Я пайшоў.")
         self.assertIn("«מוטל»", found[0])
 
+    def test_hebrew_common_word_not_checked(self):
+        # агульнае слова (беларускае значэнне з малой літары) — не назва
+        entry = {"גוי": {"bel": "гой"}}
+        self.assertEqual(msgs(entry, "הגוי בא", "Прыйшоў селянін."), [])
+
+    def test_hebrew_name_in_quotes_is_checked(self):
+        entry = {"רשומות": {"bel": "«Рэшумот»"}}
+        self.assertEqual(len(msgs(entry, "רשומות", "Зборнік.")), 1)
+
     def test_other_caseless_scripts_not_checked_yet(self):
         self.assertEqual(msgs({"بغداد": {"bel": "Багдад"}}, "في بغداد", "Там."), [])
         self.assertEqual(msgs({"ʻokina": {"bel": "окіна"}}, "an ʻokina", "Знак."), [])
