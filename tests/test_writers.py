@@ -201,6 +201,11 @@ class MarkdownTest(WritersBase):
 
 
 class EpubTest(WritersBase):
+    def test_css_indent(self):
+        # водступ і пасля загалоўка; тытул — па цэнтры
+        self.assertNotIn("h1 + p", epub.CSS)
+        self.assertIn(".title p { text-indent: 0; text-align: center; }", epub.CSS)
+
     def build(self, **opts):
         path = os.path.join(self.root, "book.epub")
         epub.write(self.ms, path, modified=DATE, **opts)
@@ -311,7 +316,10 @@ class PdfTest(WritersBase):
         src = pdf.source(self.ms, date=DATE)
         self.assertIn("first-line-indent: (amount: 1.2em, all: true)", src)
         self.assertIn("#page(numbering: none)[#set align(center)\n#set par(first-line-indent: 0pt)", src)
-        self.assertNotIn("h1 + p", epub.CSS)
+        for el in ("footnote.entry", "quote.where(block: true)", "figure", "list", "enum", "table"):
+            self.assertIn(f"#show {el}: set par(first-line-indent: 0pt)", src)
+        data, warnings = pdf.render(self.ms, date=DATE)
+        self.assertEqual(warnings, [])
 
     def test_title_fonts_on_title_page(self):
         from belloc.documents.writers import pdf

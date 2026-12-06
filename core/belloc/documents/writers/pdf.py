@@ -127,6 +127,9 @@ def source(ms: Manuscript, cover: str = "", fonts: list[str] | None = None,
         "#show heading.where(level: 1): it => { pagebreak(weak: true); v(12%); text(size: 1.4em, it); v(1.5em) }",
         "#show heading.where(level: 2): set text(size: 1.15em)",
         "#show quote.where(block: true): set pad(x: 1.5em)",
+        # водступ — толькі ў абзацах тэксту: зноскі, цытаты, подпісы, спісы, табліцы — без яго (як у EPUB)
+        *(f"#show {el}: set par(first-line-indent: 0pt)" for el in
+          ("footnote.entry", "quote.where(block: true)", "figure", "list", "enum", "table")),
         "#show table: it => align(center, it)",
         "#set footnote.entry(separator: line(length: 30%, stroke: 0.4pt))",
     ]

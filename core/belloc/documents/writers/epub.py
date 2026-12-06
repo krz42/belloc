@@ -32,7 +32,8 @@ h1, h2, h3, h4, h5, h6 { font-weight: normal; text-align: center; line-height: 1
 h1 { font-size: 1.6em; margin: 2em 0 1.5em; }
 h2 { font-size: 1.3em; margin: 1.5em 0 1em; }
 p { margin: 0; text-indent: 1.2em; text-align: justify; }
-li p, .notes p, .colophon p, .title p { text-indent: 0; }
+blockquote p, figure p, li p, .notes p, .colophon p { text-indent: 0; }
+.title p { text-indent: 0; text-align: center; }
 blockquote { margin: 1em 2em; }
 figure { margin: 1em 0; text-align: center; }
 figure img { max-width: 100%; }
