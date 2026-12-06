@@ -68,10 +68,13 @@ class _Renderer:
 
     def blocks(self, part: str, blocks) -> list[str]:
         out = []
+        prev = None
         for b, st in grouped(blocks):
             kind = st[0]
             if kind == "heading":
-                out.append(f"#heading(level: {st[1]})[{self.inline(st[2], part)}]")
+                # загаловак адразу пасля загалоўка (частка → яе назва → раздзел) — на той жа старонцы
+                follow = "#follow-heading.update(true)\n" if prev == "heading" else ""
+                out.append(f"{follow}#heading(level: {st[1]})[{self.inline(st[2], part)}]")
             elif kind == "paragraph":
                 out.append(self.inline(st[1], part))
             elif kind == "quote":
@@ -100,6 +103,7 @@ class _Renderer:
                 out.append(f"#table(columns: {cols}, {', '.join(cells)})")
             elif kind == "code":
                 out.append(f"#raw({string(st[1])}, block: true)")
+            prev = kind
         return out
 
 
@@ -124,7 +128,10 @@ def source(ms: Manuscript, cover: str = "", fonts: list[str] | None = None,
         "#show heading: set align(center)",
         "#show heading: set text(weight: \"regular\")",
         *([f"#show heading: set text(font: {title_font})"] if title_font else []),
-        "#show heading.where(level: 1): it => { pagebreak(weak: true); v(12%); text(size: 1.4em, it); v(1.5em) }",
+        # загаловак 1-га ўзроўню пачынае старонку, калі толькі ён не ідзе адразу за іншым загалоўкам
+        "#let follow-heading = state(\"follow-heading\", false)",
+        "#show heading.where(level: 1): it => context { if follow-heading.get() { v(1em) } else "
+        "{ pagebreak(weak: true); v(12%) }; text(size: 1.4em, it); v(1.5em); follow-heading.update(false) }",
         "#show heading.where(level: 2): set text(size: 1.15em)",
         "#show quote.where(block: true): set pad(x: 1.5em)",
         # водступ — толькі ў абзацах тэксту: зноскі, цытаты, подпісы, спісы, табліцы — без яго (як у EPUB)
