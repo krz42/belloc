@@ -65,6 +65,9 @@ class KindsTest(unittest.TestCase):
         with self.assertRaises(SystemExit) as e:
             config.BOOK.resolve("nope")
         self.assertIn("кніга «nope» не знойдзена", str(e.exception))
+        with self.assertRaises(SystemExit) as e:          # кніга пад камандай гульні — падказка
+            config.GAME.resolve("demo")
+        self.assertIn("«demo» — кніга: python -m belloc book", str(e.exception))
 
     def test_kind_of(self):
         d = os.path.join(self.tmp.name, "p")

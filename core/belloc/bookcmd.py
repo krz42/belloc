@@ -8,8 +8,10 @@
     split    _all.md → source/<частка>.md па units з book.json (без новага чытання
              арыгінала) + нарыхтоўкі translation/<частка>.md, калі іх яшчэ няма
     check    book.json і кожная пара «арыгінал — пераклад» (documents.translation);
-             --stamp — паставіць хэш арыгінала перакладзеным блокам; папярэджвае пра
-             месцы гласарыя без праверкі (glossary.unverified)
+             --stamp — паставіць хэш арыгінала перакладзеным блокам; гласарый — тыя ж
+             праверкі, што `belloc glossary` (памылкі — glossary.validate, папярэджанні —
+             месцы без праверкі, glossary.unverified)
+    glossary гласарый кнігі → build/glossary.md (glossary.run, як `belloc glossary`); --check
     facts    рэестр фактаў local/books/<id>/facts.json (facts.py): адзінка — «<частка>/<блок>»
              (ch02/p69), кантэкст — блок арыгінала і перакладу; --pending — толькі
              непацверджаныя і састарэлыя
@@ -269,21 +271,27 @@ def check(book: books.Book, stamp: bool = False, quiet: bool = False) -> int:
         if not quiet:
             for f in found:
                 _say(f"{uid}/{f} [{'памылка' if f.level == 'error' else 'папярэджанне'}]")
+    n_err += _glossary(book, quiet)
     _say(f"перакладзена блокаў: {done} з {total}; памылак: {n_err}")
-    _unverified_places(book, quiet)
     return 1 if n_err else 0
 
 
-def _unverified_places(book: books.Book, quiet: bool = False) -> int:
-    """Папярэджанні: месцы гласарыя без "status": "verified" і "sources"."""
+def _glossary(book: books.Book, quiet: bool = False) -> int:
+    """Гласарый кнігі — тыя ж праверкі, што `belloc glossary` у гульняў: памылкі
+    (glossary.validate) і папярэджанні — месцы без "status": "verified" і "sources".
+    Вяртае колькасць памылак."""
     from belloc import glossary
-    todo = glossary.unverified(glossary.load_layers(book.glossaries))
+    data = glossary.load_layers(book.glossaries)
+    errors = glossary.validate(data)
+    for e in errors:
+        _say(f"glossary: {e} [памылка]")
+    todo = glossary.unverified(data)
     if todo and not quiet:
         for en, bel in todo:
             _say(f"glossary: месца без праверкі — {en} → {bel or '—'} [папярэджанне]")
     if todo:
         _say(f"месцаў без праверкі: {len(todo)} (крыніца і status verified у гласарыі, гл. docs/new-book.md)")
-    return len(todo)
+    return len(errors)
 
 
 def _block_text(block) -> str:
@@ -487,12 +495,13 @@ def run_epubcheck(path: str) -> int:
 
 def add_parser(sub):
     import argparse
-    p = sub.add_parser("book", help="кнігі: new, extract, split, check, lint, build, facts", description=__doc__,
+    p = sub.add_parser("book", help="кнігі: new, extract, split, check, glossary, lint, facts, build", description=__doc__,
                        formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("action", choices=["new", "extract", "split", "check", "lint", "build", "facts"])
+    p.add_argument("action", choices=["new", "extract", "split", "check", "glossary", "lint", "facts", "build"])
     p.add_argument("book", help="імя ў books/ або шлях (new — id кнігі «прозвішча-кніга»)")
     p.add_argument("--original", help="new: файл арыгінала або https://…")
     p.add_argument("--stamp", action="store_true", help="check: хэш арыгінала перакладзеным блокам")
+    p.add_argument("--check", action="store_true", help="glossary: толькі праверыць, ці build/glossary.md актуальны")
     p.add_argument("--pending", action="store_true", help="facts: без пацверджаных і свежых")
     p.add_argument("--only", help="build: фарматы праз коску (md,epub,pdf)")
     p.add_argument("--draft", action="store_true", help="build: і з памылкамі праверкі")
@@ -513,6 +522,9 @@ def run(args, extra: list[str]) -> int:
         return split(book)
     if args.action == "check":
         return check(book, args.stamp)
+    if args.action == "glossary":
+        from belloc import glossary
+        return glossary.run(book.glossaries, os.path.join(book.build, "glossary.md"), book.title, args.check)
     if args.action == "lint":
         return lint(book, extra)
     if args.action == "facts":

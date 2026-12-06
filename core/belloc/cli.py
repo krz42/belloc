@@ -27,10 +27,10 @@
   catalog    пакет перакладу для лаўнчара + запіс у catalog/catalog.json і подпіс (catalog.py)
 
 Кнігі (books/<кніга>/book.json; падрабязна — docs/new-book.md):
-  book new|extract|split|check|lint|build|facts <кніга>  гл. `python -m belloc book -h`, bookcmd.py
+  book new|extract|split|check|glossary|lint|facts|build <кніга>  гл. `python -m belloc book -h`, bookcmd.py
 
 Без гульні:
-  list                  спіс гульняў
+  list                  спіс гульняў і кніг
   dicts [--force] [імёны…]  спампаваць слоўнікі ў local/dicts/
   antykalka СЛОВЫ… [--exact|--reverse]  рус.→бел. слоўнік без калек
   fantasy СЛОВЫ… [--exact|--reverse|--all]  англ.→бел. тэрміны фэнтэзі і D&D
@@ -102,7 +102,7 @@ def main(argv=None):
         p.add_argument("loc", help="імя ў games/ або шлях")
         return p
 
-    sub.add_parser("list", help="спіс гульняў")
+    sub.add_parser("list", help="спіс гульняў і кніг")
     from . import bookcmd
     bookcmd.add_parser(sub)
     p = sub.add_parser("dicts", help="спампаваць слоўнікі")
@@ -197,6 +197,14 @@ def main(argv=None):
             loc = config.load(name)
             private = "" if loc.dir.startswith(config.GAMES + os.sep) else "  [прыватная]"
             print(f"  {name:20} {loc.name} ({loc.engine}){private}")
+        from . import book as books
+        names = config.BOOK.known()
+        if names:
+            print("кнігі (python -m belloc book …):")
+        for name in names:
+            b = books.load(name)
+            private = "" if b.dir.startswith(config.BOOK.repo + os.sep) else "  [прыватная]"
+            print(f"  {name:20} {b.title}{private}")
         return 0
     if args.cmd == "dicts":
         dicts.fetch(args.force, args.names)

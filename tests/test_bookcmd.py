@@ -131,6 +131,30 @@ class BookCmdTest(unittest.TestCase):
         self.assertNotIn("Pinsk", out)
         self.assertIn("месцаў без праверкі: 1", out)
 
+    def test_check_glossary_errors(self):
+        quiet(bookcmd.extract, self.book)
+        self.translate()
+        with open(os.path.join(self.dir, "glossary.json"), "w", encoding="utf-8") as f:
+            json.dump({"places": {"Pinsk": {"bel": "Пінск", "status": "done",
+                                            "sources": ["http://example.org"]}}}, f, ensure_ascii=False)
+        code, out = quiet(bookcmd.check, self.book)
+        self.assertEqual(code, 1, out)                  # тыя ж памылкі, што `belloc glossary`
+        self.assertIn("невядомы status «done» [памылка]", out)
+        self.assertIn("крыніца не https", out)
+        self.assertIn("памылак: 2", out)
+
+    def test_glossary_action(self):
+        import argparse
+        with open(os.path.join(self.dir, "glossary.json"), "w", encoding="utf-8") as f:
+            json.dump({"places": {"Pinsk": {"bel": "Пінск"}}}, f, ensure_ascii=False)
+        args = argparse.Namespace(action="glossary", book=self.dir, check=False)
+        code, out = quiet(bookcmd.run, args, [])
+        self.assertEqual(code, 0, out)
+        self.assertIn("Пінск", read(os.path.join(self.book.build, "glossary.md")))
+        self.assertIn("месцаў без праверкі", out)
+        args.check = True
+        self.assertEqual(quiet(bookcmd.run, args, [])[0], 0)
+
     def test_facts_units_and_run(self):
         from belloc import facts
         quiet(bookcmd.extract, self.book)

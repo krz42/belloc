@@ -68,6 +68,7 @@ class Kind:
     config: str         # канфіг у папцы праекта: "game.json"
     noun: str           # для паведамленняў: "гульня"
     local_sub: str = "" # падпапка ў local/: "" для гульняў
+    usage: str = ""     # як выклікаць каманды гэтага віду, для падказкі
 
     @property
     def repo(self) -> str:
@@ -96,8 +97,10 @@ class Kind:
                     found = os.path.abspath(cand)
                     break
         if found is None:
+            hint = "".join(f"; «{name_or_path}» — {k.noun}: {k.usage}" for k in KINDS.values()
+                           if k is not self and name_or_path in k.known())
             raise SystemExit(f"{self.noun} «{name_or_path}» не знойдзена; ёсць: "
-                             f"{', '.join(self.known()) or '—'}")
+                             f"{', '.join(self.known()) or '—'}{hint}")
         pid = os.path.basename(found)
         if not self.local_sub and pid in reserved_local():
             raise SystemExit(f"{self.noun} «{pid}»: імя занятае папкай local/{pid}/ — "
@@ -105,8 +108,8 @@ class Kind:
         return found
 
 
-GAME = Kind("games", "game.json", "гульня")
-BOOK = Kind("books", "book.json", "кніга", local_sub="books")
+GAME = Kind("games", "game.json", "гульня", usage="python -m belloc <каманда> <гульня>")
+BOOK = Kind("books", "book.json", "кніга", local_sub="books", usage="python -m belloc book <дзеянне> <кніга>")
 KINDS = {k.name: k for k in (GAME, BOOK)}
 
 
