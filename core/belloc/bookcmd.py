@@ -1,8 +1,10 @@
 """Каманды кніг: `python -X utf8 -m belloc book <дзеянне> <кніга>`.
 
     new      books/<id>/book.json-нарыхтоўка; --original ФАЙЛ|https://… — арыгінал у local/
+             (файл па https:// спампоўваецца, адрас і SHA-256 — у book.json)
     extract  арыгінал → local/books/<id>/source/_all.md (уся плынь блокаў) і выявы,
-             потым split; для PDF — колькі старонак з тэкставым пластом, з OCR, пустых
+             потым split; для PDF — колькі старонак з тэкставым пластом, з OCR, пустых;
+             калі файла арыгінала няма, а ў book.json ёсць original_url, — спампоўвае яго
     split    _all.md → source/<частка>.md па units з book.json (без новага чытання
              арыгінала) + нарыхтоўкі translation/<частка>.md, калі іх яшчэ няма
     check    book.json і кожная пара «арыгінал — пераклад» (documents.translation);
@@ -18,6 +20,7 @@ docs/new-book.md.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -26,6 +29,7 @@ import subprocess
 from belloc import book as books
 from belloc import config, documents
 from belloc.documents import translation
+from belloc.install.paths import inside
 
 ALL = "_all"                     # уся вынятая плынь: id часткі не можа пачынацца з «_»
 FORMATS = ("md", "epub", "pdf")
@@ -67,7 +71,18 @@ def new(bid: str, original: str | None = None, root: str | None = None) -> books
     local = config.BOOK.local(bid)
     if original:
         if original.startswith("https://"):
-            raw["original"] = original
+            from belloc.documents import readers
+            try:
+                dl = readers.fetch(original)
+            except (OSError, ValueError) as e:
+                raise SystemExit(f"не атрымалася спампаваць {original}: {e}") from None
+            if dl.ext == ".html":
+                raw["original"] = original          # старонка: чытаецца па адрасе (галоўны тэкст)
+            else:
+                _save_original(local, dl.name, dl.data)
+                raw["original"] = dl.name
+                raw["original_url"] = original
+                raw["original_sha256"] = hashlib.sha256(dl.data).hexdigest()
         elif "://" in original:
             raise SystemExit("арыгінал па адрасе — толькі https://")
         elif not os.path.isfile(original):
@@ -86,6 +101,46 @@ def new(bid: str, original: str | None = None, root: str | None = None) -> books
     return books.load(d)
 
 
+def _save_original(local: str, name: str, data: bytes) -> str:
+    return _write(inside(os.path.join(local, "original"), name), data)
+
+
+def _write(path: str, data: bytes) -> str:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as f:
+        f.write(data)
+    return path
+
+
+def fetch_original(book: books.Book, get=None) -> str:
+    """Файл арыгінала з original_url у local/books/<id>/original/; правяраецца original_sha256."""
+    from belloc.documents import readers
+    url, want = book.raw.get("original_url"), book.raw.get("original_sha256")
+    path = book.original
+    try:
+        dl = readers.fetch(url, get=get)
+    except (OSError, ValueError) as e:
+        raise SystemExit(f"не атрымалася спампаваць арыгінал {url}: {e}") from None
+    got = hashlib.sha256(dl.data).hexdigest()
+    if want and got != want:
+        raise SystemExit(f"арыгінал з {url} не той: SHA-256 {got}, у book.json {want}")
+    if os.path.splitext(path)[1].lower() != dl.ext:
+        raise SystemExit(f"па {url} — файл {dl.ext}, а «original» — {os.path.basename(path)}")
+    _write(path, dl.data)                 # book.original — ужо праз inside()
+    _say(f"арыгінал: {url} → {path}")
+    return path
+
+
+def _check_sha(book: books.Book, path: str):
+    want = book.raw.get("original_sha256")
+    if not want:
+        return
+    with open(path, "rb") as f:
+        got = hashlib.file_digest(f, "sha256").hexdigest()
+    if got != want:
+        _say(f"увага: SHA-256 арыгінала {got}, у book.json {want} — пераклад рабіўся з іншага файла")
+
+
 # ---------------------------------------------------------------- extract / split
 
 def extract(book: books.Book) -> int:
@@ -98,7 +153,12 @@ def extract(book: books.Book) -> int:
     except ValueError as e:
         raise SystemExit(str(e)) from None
     if not path.startswith("https://") and not os.path.isfile(path):
-        raise SystemExit(f"няма файла арыгінала {path} — пакладзіце яго ў {book.local_path('original')}")
+        if not book.raw.get("original_url"):
+            raise SystemExit(f"няма файла арыгінала {path} — пакладзіце яго ў {book.local_path('original')}"
+                             " або дадайце «original_url» у book.json")
+        fetch_original(book)
+    elif not path.startswith("https://"):
+        _check_sha(book, path)
     opts = {"ocr": book.raw["ocr"]} if book.raw.get("ocr") else {}
     src = readers.read(path, **opts)
     documents.save(_source_path(book), src.blocks)

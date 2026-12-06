@@ -7,10 +7,15 @@ from belloc.documents.readers import Source
 from belloc.documents.readers.html import parse_html
 
 
-def read(path: str, **_) -> Source:
+def read(path: str, page: bytes | str | None = None, **_) -> Source:
+    """page — ужо спампаваная старонка (readers.read спампоўвае сам, каб пазнаць фармат)."""
     import trafilatura
 
-    page = trafilatura.fetch_url(path)
+    if page is None:
+        page = trafilatura.fetch_url(path)
+    elif isinstance(page, bytes):
+        from trafilatura.utils import decode_file
+        page = decode_file(page)
     if not page:
         raise ValueError(f"не атрымалася спампаваць {path}")
     html = trafilatura.extract(page, url=path, output_format="html", include_images=True,

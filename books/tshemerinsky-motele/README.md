@@ -28,8 +28,9 @@
 
 ## Праца з перакладам
 
+`extract` сам спампуе PDF з `original_url` у book.json і праверыць SHA-256:
+
 ```bash
-python -X utf8 -m belloc book new tshemerinsky-motele --original https://www.zikaron.tourolib.org/pdf/270
 python -X utf8 -m belloc book extract tshemerinsky-motele
 python -X utf8 -m belloc book check tshemerinsky-motele
 python -X utf8 -m belloc book build --epubcheck tshemerinsky-motele   # MD, EPUB, PDF у local/books/…/build/

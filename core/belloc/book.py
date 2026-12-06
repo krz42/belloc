@@ -24,7 +24,9 @@ book.json:
                       {"name": "Claude Opus 5.5", "role": "translator"}],
      "source": {"edition": "Reshumot, т. 2, Тэль-Авіў, 1927, с. 3–124",
                 "url": "https://…"},
-     "original": "motele.pdf",                    # у local/books/<id>/original/ або https://…
+     "original": "motele.pdf",                    # у local/books/<id>/original/ або https://… (старонка HTML)
+     "original_url": "https://…/270",             # неабавязкова: адкуль extract спампуе original, калі яго няма
+     "original_sha256": "ba09…",                  # неабавязкова: хэш файла, з якога рабіўся пераклад
      "ocr": "heb",                                # неабавязкова: Tesseract для старонак без тэксту
      "units": [{"id": "ch01", "title": "Прадмова", "pages": [4, 5]},   # PDF: старонкі
                {"id": "ch02", "start": "p57"}],   # іначай: першы блок у вынятым тэксце
@@ -170,6 +172,14 @@ def validate(raw: dict) -> list[str]:
         errors.append("няма «original» (файл арыгінала ў local/books/<id>/original/ або https://…)")
     elif re.match(r"[a-z][a-z0-9+.-]*://", raw["original"], re.I) and not raw["original"].startswith("https://"):
         errors.append("«original»: адрас — толькі https://")
+    url = raw.get("original_url")
+    if url is not None and not (isinstance(url, str) and url.startswith("https://")):
+        errors.append("«original_url» — толькі https://")
+    elif url and str(raw.get("original", "")).startswith("https://"):
+        errors.append("«original_url» — для файла арыгінала, а «original» тут ужо адрас")
+    sha = raw.get("original_sha256")
+    if sha is not None and not (isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{64}", sha)):
+        errors.append("«original_sha256» — 64 шаснаццатковыя знакі (малымі)")
     units = raw.get("units", [])
     if not isinstance(units, list) or not units:
         errors.append("«units»: спіс частак, хоць адна")
@@ -235,7 +245,7 @@ class Book:
         return inside(self.dir, *parts)
 
     def local_path(self, *parts: str) -> str:
-        return os.path.join(self.local, *parts)
+        return inside(self.local, *parts) if parts else self.local
 
     @property
     def title(self) -> str:

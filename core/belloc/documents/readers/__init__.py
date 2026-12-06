@@ -8,7 +8,8 @@
     epub  — XHTML па парадку spine, зноскі EPUB 3 (noteref / footnote)
     docx  — абзацы, загалоўкі, зноскі, выявы з апісаннем
     html  — файл .html / .htm
-    url   — галоўны тэкст старонкі (trafilatura), без меню і рэкламы
+    url   — галоўны тэкст старонкі (trafilatura), без меню і рэкламы; файл па
+            https:// (PDF, EPUB…) спампоўваецца і чытаецца чытальнікам свайго фармату
     md, txt
 
 Залежнасці — у extra `documents` (pypdf, pdfminer.six, trafilatura); EPUB,
@@ -20,9 +21,15 @@ DOCX, HTML, Markdown чытаюцца без іх. Вынік чытальнік
 from __future__ import annotations
 
 import importlib
+import io
 import os
 import re
+import tempfile
 import unicodedata
+import urllib.error
+import urllib.parse
+import urllib.request
+import zipfile
 from dataclasses import dataclass, field
 
 from belloc.documents import Block
@@ -51,12 +58,109 @@ def reader_for(path: str) -> str:
 
 
 def read(path: str, **opts) -> Source:
-    """Чытае файл (ці URL) любым падыходным чытальнікам."""
+    """Чытае файл (ці URL) любым падыходным чытальнікам.
+
+    Па https:// спачатку спампоўваецца сам адрас: старонка HTML ідзе ў
+    чытальнік url (галоўны тэкст), а PDF, EPUB, DOCX і іншыя файлы —
+    у чытальнік свайго фармату, як лакальны файл.
+    """
+    if re.match(r"https?://", path):
+        dl = fetch(path)
+        if dl.ext == ".html":
+            from belloc.documents.readers import url
+            src = url.read(path, page=dl.data)
+        else:
+            with tempfile.TemporaryDirectory() as tmp:
+                local = os.path.join(tmp, "original" + dl.ext)
+                with open(local, "wb") as f:
+                    f.write(dl.data)
+                src = read(local, **opts)
+            src.meta["source"] = path
+        renumber(src.blocks)
+        return src
     name = reader_for(path)
     module = importlib.import_module(f"belloc.documents.readers.{name}")
     src = module.read(path, **opts)
     renumber(src.blocks)
     return src
+
+
+# ---------------------------------------------------------------- спампоўка
+
+FETCH_LIMIT = 512 * 1024 * 1024          # байтаў: большы файл — памылка, а не поўны дыск
+CONTENT_TYPES = {
+    "application/pdf": ".pdf", "application/epub+zip": ".epub",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx",
+    "text/html": ".html", "application/xhtml+xml": ".html",
+    "text/markdown": ".md", "text/plain": ".txt",
+}
+
+
+@dataclass
+class Download:
+    data: bytes
+    ext: str          # фармат па змесціве: .pdf, .epub, .docx, .html, .md, .txt
+    name: str         # імя файла для local/…/original/ (з Content-Disposition ці адраса)
+
+
+class _HttpsOnly(urllib.request.HTTPRedirectHandler):
+    """Перанакіраванні — толькі на https://."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not newurl.startswith("https://"):
+            raise urllib.error.URLError(f"перанакіраванне не на https://: {newurl}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _download(url: str, limit: int) -> tuple[bytes, str, str]:
+    """(байты, Content-Type, імя з Content-Disposition або «»)."""
+    opener = urllib.request.build_opener(_HttpsOnly)
+    req = urllib.request.Request(url, headers={"User-Agent": "belloc"})
+    with opener.open(req, timeout=120) as r:
+        data = r.read(limit + 1)
+        ctype = r.headers.get_content_type() or ""
+        name = r.headers.get_filename() or ""
+    if len(data) > limit:
+        raise ValueError(f"больш за {limit} байтаў: {url}")
+    return data, ctype, name
+
+
+def sniff(data: bytes, content_type: str = "", url: str = "") -> str:
+    """Фармат файла: спачатку па змесціве, потым па Content-Type, потым па адрасе."""
+    if data.startswith(b"%PDF-"):
+        return ".pdf"
+    if data.startswith(b"PK"):
+        try:
+            with zipfile.ZipFile(io.BytesIO(data)) as z:
+                names = set(z.namelist())
+                if "mimetype" in names and z.read("mimetype").strip() == b"application/epub+zip":
+                    return ".epub"
+                if "word/document.xml" in names:
+                    return ".docx"
+        except zipfile.BadZipFile:
+            pass
+    head = data[:1024].lstrip(b"\xef\xbb\xbf \t\r\n").lower()
+    if head.startswith((b"<!doctype html", b"<html")):
+        return ".html"
+    if content_type in CONTENT_TYPES:
+        return CONTENT_TYPES[content_type]
+    ext = os.path.splitext(urllib.parse.urlsplit(url).path)[1].lower()
+    if ext in READERS:
+        return {".htm": ".html", ".xhtml": ".html", ".markdown": ".md"}.get(ext, ext)
+    raise ValueError(f"невядомы фармат файла па адрасе {url} ({content_type or 'без Content-Type'})")
+
+
+def fetch(url: str, limit: int = FETCH_LIMIT, get=None) -> Download:
+    """Спампоўвае https://-адрас і пазнае фармат; get — замена сеткі ў тэстах."""
+    if not url.startswith("https://"):
+        raise ValueError(f"адрас — толькі https://: {url}")
+    data, ctype, name = (get or _download)(url, limit)
+    ext = sniff(data, ctype, url)
+    name = os.path.basename(name.replace("\\", "/")) if name else ""
+    if not name:
+        name = os.path.basename(urllib.parse.unquote(urllib.parse.urlsplit(url).path))
+    stem = os.path.splitext(name)[0]
+    stem = re.sub(r"[^\w.\- ]+", "_", stem).strip(" ._") or "original"
+    return Download(data, ext, stem + ext)
 
 
 def renumber(blocks: list[Block], start: int = 1):
