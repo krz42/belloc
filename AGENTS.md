@@ -10,6 +10,8 @@
 
 - [docs/new-game.md](docs/new-game.md) — увесь шлях лакалізацыі па кроках: ад ацэнкі
   гульні да рэліза;
+- [docs/new-book.md](docs/new-book.md) — тое ж для кнігі: ад арыгінала да MD, EPUB і PDF
+  (`belloc book …`);
 - [docs/agent-brief.md](docs/agent-brief.md) — шаблон задання агенту, які перакладае
   пачку радкоў, і правілы такой працы;
 - [docs/launcher.md](docs/launcher.md) — каталог перакладаў, пакеты, метка
