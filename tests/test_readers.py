@@ -252,6 +252,26 @@ class RunningHeadsTest(unittest.TestCase):
         self.assertEqual([ln.text for ln in pages[2]], ["Body text.", "3 Ibid."])
 
 
+class ScanHeadingsTest(unittest.TestCase):
+    """Кегль на скане плыве: кароткі радок або верш з большым кеглем — не загаловак."""
+
+    def test_drift_and_verse(self):
+        from belloc.documents.readers.pdf import Line, page_paras
+        y = [800]
+
+        def line(text, x0, x1, size, gap=15):
+            y[0] -= gap
+            return Line(text, x0, x1, y[0], size, False)
+        lines = [line("Body " * 12, 0, 300, 10) for _ in range(4)]
+        lines += [line("Drifted " * 10, 0, 300, 11.8) for _ in range(3)]
+        lines.append(line("end.", 0, 60, 11.8))                  # канец абзаца пасля дрэйфу
+        lines += [line("verse line", 80, 220, 11.8) for _ in range(3)]   # верш тым жа кеглем
+        lines.append(line("II", 140, 160, 14, gap=30))           # сапраўдны загаловак з прасторай
+        lines += [line("Body " * 12, 0, 300, 10) for _ in range(3)]
+        heads = [p.text for p in page_paras(1, lines, 10) if p.kind == "heading"]
+        self.assertEqual(heads, ["II"])
+
+
 @unittest.skipUnless(HAS_PDF, "патрэбны extra books: pdfminer.six, pypdf, typst")
 class PdfTest(TempDir):
     def make(self):

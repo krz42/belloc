@@ -162,15 +162,29 @@ def page_paras(n: int, lines: list[Line], body: float) -> list[Para]:
     gaps = [a.y - b.y for a, b in zip(main, main[1:]) if a.y > b.y]
     step = statistics.median(gaps) if gaps else body * 1.5
 
+    wide = [ln if abs(ln.x1 - ln.x0) > (right - left) - body * 2 else None for ln in main]
+
     paras: list[Para] = []
     prev, prev_short = None, True
-    for ln in main:
+    for i, ln in enumerate(main):
         if ln.rtl:
             indent, short = right - ln.x1, ln.x0 - left
         else:
             indent, short = ln.x0 - left, right - ln.x1
+        # кегль параўноўваецца з суседнімі радкамі на ўсю шырыню (загалоўкі побач яго не
+        # падымаюць): на скане ён плыве прыступкамі, і кароткі радок унізе можа выйсці
+        # большым за кегль старонкі — бярэцца большы з кегляў вышэй і ніжэй
+        above = [x.size for x in wide[:i] if x is not None][-3:]
+        below = [x.size for x in wide[i + 1:] if x is not None][:3]
+        local = max([body] + [statistics.median(s) for s in (above, below) if s])
         # радок на ўсю шырыню — не загаловак, нават калі OCR даў яму большы кегль
-        heading = ln.size > body * 1.15 and indent + short > body * 4
+        # і перад загалоўкам ёсць прастора: радок верша ці канец абзаца стаяць шчыльна
+        # (першы радок старонкі прасторы не мае — яму патрэбны выразна большы кегль)
+        if prev is None:
+            spaced = ln.size > local * 1.3
+        else:   # другі радок загалоўка ідзе шчыльна за першым
+            spaced = prev.y - ln.y > step * 1.45 or paras[-1].kind == "heading"
+        heading = ln.size > local * 1.15 and indent + short > body * 4 and spaced
         kind = "heading" if heading else "paragraph"
         centered = indent > body * 3 and abs((right - ln.x1) - (ln.x0 - left)) < body * 2
         new = (prev is None or kind != paras[-1].kind or kind == "heading" and abs(ln.size - prev.size) > 1
