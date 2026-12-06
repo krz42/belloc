@@ -757,6 +757,35 @@ def _strings(value) -> list[str]:
     return [v for v in value if isinstance(v, str) and v.strip()] if isinstance(value, list) else []
 
 
+def is_hebrew(word: str) -> bool:
+    return "א" <= word[:1] <= "ת"
+
+
+def is_name(word: str) -> bool:
+    """Ці падобны ключ гласарыя на ўласную назву.
+
+    У пісьменствах з рэгістрам — вялікая першая літара. У іўрыце рэгістру
+    няма, і назву па літары не адрозніць, таму правяраецца кожны ключ на
+    іўрыце: агульныя словы ў такі гласарый не пішуць. Іншыя пісьменствы без
+    рэгістру (арабская, кітайская) пакуль не правяраюцца: у іх свае
+    прыстаўкі або няма прабелаў паміж словамі.
+    """
+    return word[:1].isupper() or is_hebrew(word)
+
+
+# Іўрыт: злучнік ו, ש і прыназоўнікі ב כ ל מ пішуцца разам са словам
+# (במוטל — «у Моталі», ובמוטל — «і ў Моталі»), таму  перад назвай іх не
+# прапускае. Толькі ў гэтым парадку і па адной: так «הכלב» не трапляе на
+# «לב». Артыкль ה да імёнаў не далучаецца.
+HEBREW_PREFIX = "ו?ש?[בכלמ]?"
+
+
+def name_pattern(name: str) -> str:
+    """Рэгулярны выраз для назвы цэлым словам; сама назва — у групе."""
+    prefix = HEBREW_PREFIX if is_hebrew(name) else ""
+    return prefix + "(" + re.escape(name) + ")"
+
+
 def load_glossary(path: str) -> tuple[list[tuple[str, str, list[str], list[str]]], list[str]]:
     """Вяртае (тэрміны для праверкі glossary, усе беларускія значэнні).
 
@@ -788,8 +817,9 @@ def load_glossary(path: str) -> tuple[list[tuple[str, str, list[str], list[str]]
             aliases = [a for a in _strings(info.get("aliases")) if not a[:1].islower()]
             all_bel += alt
             # крыжаваныя спасылкі («гл. …»), агульныя словы (з малой літары)
-            # і запісы з некалькімі варыянтамі перакладу не правяраюцца
-            if not en[:1].isupper() or bel.startswith("гл.") or "1)" in bel:
+            # і запісы з некалькімі варыянтамі перакладу не правяраюцца;
+            # ключы на іўрыце і іншых пісьменствах без рэгістру правяраюцца
+            if not is_name(en) or bel.startswith("гл.") or "1)" in bel:
                 continue
             terms.append((en, bel, alt, aliases))
     return terms, all_bel
@@ -832,7 +862,7 @@ def compile_glossary(terms):
         # тая ж назва КАПСАМ (загалоўкі, крыкі, інтэрфейс): інакш яе нідзе
         # не правяраюць; пісьменствы без рэгістру не мяняюцца
         names += [n.upper() for n in names if n.upper() != n]
-        en_re = re.compile(r"\b(?:" + "|".join(map(re.escape, names)) + r")\b")
+        en_re = re.compile(r"\b(?:" + "|".join(map(name_pattern, names)) + r")\b")
         stems = [glossary_stem(w)
                  for variant in [bel, *alt]
                  for w in CYR_WORD_RE.findall(fold(variant))]
@@ -859,7 +889,8 @@ def check_glossary(seg, compiled):
                 dst_text = clean_markup(seg.dst_body)
             if en_re.search(dst_text):
                 continue
-            name = en if found.group() == en else f"{found.group()} ({en})"
+            word = next(g for g in found.groups() if g)
+            name = en if word == en else f"{word} ({en})"
             yield f"«{name}» → чакаецца «{bel}» — {excerpt(seg.dst)}"
 
 
