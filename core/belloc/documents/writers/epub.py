@@ -8,7 +8,12 @@
     OEBPS/title.xhtml     тытул
     OEBPS/<частка>.xhtml  тэкст; спасылкі на зноскі [1] … [N] (epub:type="noteref")
     OEBPS/notes.xhtml     зноскі ў канцы кнігі са зваротнымі спасылкамі
-    OEBPS/colophon.xhtml  «Пра выданне», пазнака «нейрапераклад»
+    OEBPS/colophon.xhtml  «Пра выданне», пазнака «нейрапераклад», шрыфты і іх ліцэнзіі
+    OEBPS/fonts/*.ttf     шрыфты для пісьменстваў, якіх можа не быць у чытанцы (іўрыт…):
+                          fonts — функцыя «знакі кнігі → [fonts.embed.Embedded]»
+
+Зваротная спасылка зноскі — «↑» (ёсць у WGL4, значыць, амаль ва ўсіх шрыфтах
+чытанак), а не «↩», які ў многіх чытанках — квадрат.
 
 Файл аднолькавы пры аднолькавым уваходзе (дата — параметр).
 """
@@ -21,6 +26,7 @@ import zipfile
 from html import escape
 
 from belloc.documents.writers import Manuscript, colophon, grouped, is_rtl, plain
+from belloc.fonts.embed import css as embed_css
 
 XHTML_NS = 'xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"'
 MEDIA = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif",
@@ -220,8 +226,12 @@ def _opf(ms: Manuscript, manifest: list, spine: list, identifier: str, modified:
 
 
 def render(ms: Manuscript, cover: bytes | None = None, cover_type: str = "image/png",
-           identifier: str = "", modified: dt.datetime | None = None) -> dict[str, bytes]:
-    """Файлы EPUB {шлях у архіве → байты} (без mimetype)."""
+           identifier: str = "", modified: dt.datetime | None = None, fonts=None) -> dict[str, bytes]:
+    """Файлы EPUB {шлях у архіве → байты} (без mimetype).
+
+    fonts(знакі) → [Embedded] — шрыфты для іншых пісьменстваў у тэксце (fonts.embed.for_text);
+    знакі — увесь тэкст старонак, назвы і «Пра выданне».
+    """
     ms.check()
     numbers = ms.note_numbers()
     images = ms.images()
@@ -276,18 +286,30 @@ def render(ms: Manuscript, cover: bytes | None = None, cover_type: str = "image/
         items = []
         for num, part, _, paras in notes:
             texts = [_inline(p, part, numbers) for p in paras] or [""]
-            texts[-1] += f' <a href="{where[part]}#r{num}" role="doc-backlink">↩</a>'
+            texts[-1] += f' <a href="{where[part]}#r{num}" role="doc-backlink" aria-label="назад да тэксту">↑</a>'
             items.append(f'<li id="n{num}" epub:type="endnote">' + "".join(f"<p>{t}</p>" for t in texts) + "</li>")
         add("notes.xhtml", _page("Зноскі", '<section class="notes" epub:type="endnotes" role="doc-endnotes">'
                                             f'<h1>Зноскі</h1><ol>{"".join(items)}</ol></section>', "backmatter"),
             "notes")
 
-    rows = "\n".join(f"<p><strong>{_x(label)}:</strong> {_x(value)}</p>" for label, value in colophon(ms))
+    rows_data = colophon(ms)
+    embedded = []
+    if fonts:
+        seen = "".join(b.decode("utf-8") for n, b in files.items() if n.endswith(".xhtml"))
+        seen += _nav(ms, heads, bool(notes)) + "".join(label + value for label, value in rows_data)
+        embedded = fonts(seen)
+    if embedded:
+        rows_data.append(("Шрыфты", "; ".join(f"{f.family}" + (f" ({f.license})" if f.license else "")
+                                             for f in embedded)))
+    rows = "\n".join(f"<p><strong>{_x(label)}:</strong> {_x(value)}</p>" for label, value in rows_data)
     add("colophon.xhtml", _page("Пра выданне", f'<section class="colophon" epub:type="colophon">'
                                                f"<h1>Пра выданне</h1>\n{rows}</section>"), "colophon")
 
     files["OEBPS/nav.xhtml"] = _nav(ms, heads, bool(notes)).encode("utf-8")
-    files["OEBPS/style.css"] = CSS.encode("utf-8")
+    files["OEBPS/style.css"] = (CSS + embed_css(embedded)).encode("utf-8")
+    for n, f in enumerate(embedded, 1):
+        files["OEBPS/fonts/" + f.file] = f.data
+        manifest.append((f"font{n}", "fonts/" + f.file, "font/ttf", ""))
     for n, (src, name) in enumerate(sorted(images.items(), key=lambda x: x[1]), 1):
         with open(ms.image_path(src), "rb") as f:
             files["OEBPS/" + name] = f.read()
