@@ -184,7 +184,8 @@ def _code(title, subtitle, author, art, ink, accent, tf, xf, size) -> str:
     if subtitle:
         lines += ["", f"#text(fill: {dim})[\\/\\* {subtitle} \\*\\/]"]
     rows = ", ".join(f"text(fill: {dim})[{i}], [{line}]" for i, line in enumerate(lines, 1))
-    picture = f"#v(1fr)\n#block(width: 100%, height: 42%)[#{art}]" if art else "#v(1fr)"
+    # выява — усё вольнае месца пад тэкстам на шырыню калонкі (раўнавага з тэкстам уверсе)
+    picture = f"#v(12mm)\n#block(width: 100%, height: 1fr)[#{art}]" if art else "#v(1fr)"
     return (f"#pad(x: 14mm, top: 22mm, bottom: 18mm)[#block(width: 100%, height: 100%)[\n"
             f"#set text(font: {xf}, size: 10pt)\n"
             f"#grid(columns: (6mm, 1fr), column-gutter: 5mm, row-gutter: 3.5mm, align: (right + top, left + top), {rows})\n"

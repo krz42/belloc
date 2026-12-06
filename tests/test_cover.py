@@ -115,6 +115,11 @@ class BuildTest(unittest.TestCase):
                 self.assertIn("#block(width: 100%, height: 100%)[\n",
                               cover.build(self.ms, {"preset": preset}).markup.split("#block(width: 100%, height: 100%, clip")[1])
 
+    def test_code_image_fills_rest(self):
+        # выява ў code — усё вольнае месца пад тэкстам, а не 42 % унізе
+        markup = cover.build(self.ms, {"preset": "code", "image": "images/art.png", "credit": "X"}).markup
+        self.assertIn("#block(width: 100%, height: 1fr)[#image(", markup)
+
     def test_swiss_author_close_to_title(self):
         # аўтар і назва — адна група: невялікі інтэрвал, а не 8 мм + інтэрвал абзаца
         markup = cover.build(self.ms, {"preset": "swiss"}).markup
