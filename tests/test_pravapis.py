@@ -14,18 +14,20 @@ from belloc import glossary, pravapis  # noqa: E402
 
 # Прыклады — з тэксту саміх Правілаў: тое, што шаблон мусіць назваць, і тое, што не.
 EXAMPLES = {
-    "д/т": (["Дадэ", "Дэфо", "Тэкерэй", "Тэрэза", "Аль-Ды"],
-            ["Дзяніс", "Гаіці", "Цюмень", "Святы Пасад", "Індыя", "Залатыя Вароты"]),
+    "д/т": (["Дадэ", "Дэфо", "Тэкерэй", "Тэрэза", "Аль-Ды", "Дыяна", "Родыён", "Атыла", "Матыльда"],
+            ["Дзяніс", "Гаіці", "Цюмень", "Святы Пасад", "Індыя", "Залатыя Вароты", "Малады"]),
     "падвоеныя": (["Ганна", "Жанна", "Мекка", "Наталля"], ["Ала", "Ніца", "Адэса"]),
     "-е на канцы": (["Мерыме", "Душанбе"], ["Мерымэ", "Душанбэ", "Філе", "Піке"]),
     "іа/іо": (["Адрыана", "Біолаг"], ["Марыя", "Іосіф", "Іаан"]),
     "й": (["Майер"], ["Драйзер", "Кландайк", "Маер"]),
-    "ь раздзяляльны": (["Тэнардзье", "Карбюзье", "Нью-Ёрк"], ["Гарыбальдзі", "Мюлер"]),
+    "ь раздзяляльны": (["Тэнардзье", "Карбюзье", "Нью-Ёрк", "Бьорн", "Мурьета"],
+                       ["Гарыбальдзі", "Мюлер", "Б’ёрн"]),
     "-дт": (["Гумбальдт"], ["Гумбальт", "Шміт"]),
     "Ў на пачатку": (["Ўрал", "Джо Ўайлд"], ["Урал", "Узда"]),
     "часціцы": (["Людвіг ван Бетховен", "Лопэ дэ Вега", "Ла-Манш"], ["Ванда", "Дарэмна"]),
     "аль-, эд-": (["Амад эд-Дзін", "Махамед эль-Куні"], ["Альбіна", "Эдуард"]),
-    "Мак-, Ібн": (["Мак-Кінлі", "Ібн Сіна", "Д’Артаньян"], ["Макбет", "Санта"]),
+    "Мак-, Ібн": (["Мак-Кінлі", "Ібн Сіна", "Д’Артаньян", "Д'Артаньян", "О’Генры"],
+                  ["Макбет", "Санта", "Пад’ёмны Мост"]),
 }
 
 
@@ -58,8 +60,10 @@ class ExcerptTest(unittest.TestCase):
     def test_refs(self):
         for ref in ("12", "12.7", "§12.7", "§ 12.7", "pravapis:§12.7"):
             self.assertTrue(pravapis.exists(ref), ref)
-        for ref in ("12.9", "99", "pravapis:12a", "", "§"):
+        for ref in ("12.9", "99", "pravapis:12a", "", "§", "12.0", "0"):
             self.assertFalse(pravapis.exists(ref), ref)
+        self.assertEqual(pravapis.label("12"), "§ 12")
+        self.assertEqual(pravapis.label("pravapis:§12.7"), "§ 12 п. 7")
         with self.assertRaises(ValueError):
             pravapis.excerpt("12.9")
         with self.assertRaises(ValueError):
@@ -107,6 +111,17 @@ class GlossaryTest(unittest.TestCase):
 
     def test_wiki_dictionary_counts(self):
         self.assertEqual(glossary.pravapis_todo(self.data(), wiki_names={"аль-ды"}), [])
+
+    def test_wiki_title_without_disambiguation(self):
+        from unittest import mock
+        fake = {"entries": {"en:Peter": {"be": "Аль-Ды (горад)"}}, "aliases": {}}
+        with mock.patch("belloc.wiki.load", return_value=fake):
+            self.assertIn("аль-ды", glossary._wiki_names())
+
+    def test_validate_without_docs(self):
+        from unittest import mock
+        with mock.patch.object(pravapis, "available", return_value=False):
+            self.assertEqual(glossary.validate(self.data(sources=["pravapis:§12.9"])), [])
 
     def test_only_names(self):
         data = {"terms": {"x": {"bel": "тэлефон"}, "y": {"bel": "гл. x"}, "z": {"bel": ""}}}

@@ -113,7 +113,7 @@ def validate(data: dict) -> list[str]:
                 if not isinstance(url, str):
                     continue
                 if url.startswith("pravapis:"):
-                    if not pravapis.exists(url):
+                    if pravapis.available() and not pravapis.exists(url):
                         errors.append(f"{sec}/{en}: такога пункта ў Правілах няма — {url} "
                                       f"(фармат pravapis:§12.7)")
                 elif not url.startswith("https://"):
@@ -158,7 +158,8 @@ def _wiki_names() -> set[str]:
         entries = wiki.load()["entries"]
     except (OSError, ValueError):
         return set()
-    return {wiki.norm(e["be"]) for e in entries.values() if e.get("be")}
+    # «Пётр (апостал)» — назва ў тэксце «Пётр»
+    return {wiki.norm(re.sub(r"\s*\([^)]*\)$", "", e["be"])) for e in entries.values() if e.get("be")}
 
 
 def pravapis_todo(data: dict, wiki_names: set[str] | None = None
