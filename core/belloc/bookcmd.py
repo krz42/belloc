@@ -529,14 +529,19 @@ def batch(args, extra: list[str]) -> int:
         raise SystemExit(f"book batch: дзеянне — {'|'.join(BATCH_ACTIONS)}, а не «{action}»")
     if not args.rest:
         raise SystemExit(f"book batch {action}: пазначце кнігу")
+    book = books.load(args.rest[0])
+    # імёны пачак пасля опцыі (`--wave 2 ch02-c`) argparse аддае ў extra: вяртаем іх у спіс
+    # пачак; у lint астатняе ў extra — опцыі лінтэра
+    known = set(bookbatch.spec(book)) if action not in ("plan", "status") else set()
+    moved = [w for w in extra if w in known]
+    extra = [w for w in extra if w not in known]
     if extra and action != "lint":
         raise SystemExit(f"невядомыя аргументы: {' '.join(extra)}")
-    book = books.load(args.rest[0])
     if action == "plan":
         return bookbatch.plan(book, args.words, args.force)
     if action == "status":
         return bookbatch.status(book)
-    names = bookbatch.names_of(book, args.rest[1:], args.wave)
+    names = bookbatch.names_of(book, args.rest[1:] + moved, args.wave)
     if not names:
         raise SystemExit(f"book batch {action}: пазначце пачкі або --wave N")
     if action == "export":

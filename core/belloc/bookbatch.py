@@ -24,11 +24,13 @@
     python -X utf8 -m belloc book batch lint   <кніга> ch02-a          # праверка пары і лінтэр → build/lint-ch02-a.md
     python -X utf8 -m belloc book batch apply  <кніга> --wave 1        # пераклад → translation/<частка>.md
 
-apply мяняе ў translation/ толькі блокі пачкі, якія ў work/ перакладзены і адрозніваюцца;
-астатні тэкст файла застаецца байт у байт. Блок, чый арыгінал змяніўся пасля export
-(хэш у пазнацы), прапускаецца. Калі пасля пераносу файл не разбіраецца (напр. дзве
-пачкі далі зносцы адну метку), нічога не запісваецца. Усім камандам патрэбны
-арыгінал — спачатку extract.
+export ставіць у пазнакі work/ хэш цяперашняга арыгінала і запамінае, што запісаў
+(work/<пачка>.export.json). apply пераносіць у translation/ толькі блокі пачкі, якія агент
+змяніў; астатні тэкст файла застаецца байт у байт. Прапускаюцца (з паведамленнем) блокі,
+чый арыгінал змяніўся пасля export, і блокі, якія пасля export змянілі ў translation/
+(праўка каардынатара не перазапісваецца). Калі пасля пераносу хоць адна частка не
+разбіраецца (напр. дзве пачкі далі зносцы адну метку), не запісваецца нічога. Усім
+камандам патрэбны арыгінал — спачатку extract.
 """
 from __future__ import annotations
 
@@ -70,6 +72,11 @@ def work_path(book: books.Book, name: str, src: bool = False) -> str:
     return book.local_path("work", f"{name}.src.md" if src else f"{name}.md")
 
 
+def _snapshot_path(book: books.Book, name: str) -> str:
+    """Што export запісаў (і што было ў translation/): apply пераносіць толькі змененае агентам."""
+    return book.local_path("work", f"{name}.export.json")
+
+
 # ---------------------------------------------------------------- batches.json
 
 def raw_spec(book: books.Book) -> dict:
@@ -101,7 +108,23 @@ def _translation(book: books.Book, uid: str) -> list:
     path = book.translation(uid)
     if not os.path.isfile(path):
         raise SystemExit(f"няма {path} — `belloc book split {book.id}`")
-    return documents.load(path)
+    try:
+        return documents.load(path)
+    except documents.DocumentError as e:
+        raise SystemExit(str(e)) from None
+
+
+def _translation_or_none(book: books.Book, uid: str) -> list | None:
+    """Пераклад часткі або None (няма файла ці не разбіраецца — з папярэджаннем):
+    чужая зламаная частка не павінна спыняць працу з гэтай пачкай."""
+    path = book.translation(uid)
+    if not os.path.isfile(path):
+        return None
+    try:
+        return documents.load(path)
+    except documents.DocumentError as e:
+        _say(f"  {uid}: пераклад не разбіраецца, частка прапушчана — {e} [папярэджанне]")
+        return None
 
 
 def assign(book: books.Book, sp: dict | None = None) -> dict[str, tuple[str, list[str]]]:
@@ -134,6 +157,9 @@ def assign(book: books.Book, sp: dict | None = None) -> dict[str, tuple[str, lis
             errors.append(f"{name}: «from» {b['from']} пасля «to» {b['to']}")
             continue
         mine = [i for i in ids[lo:hi + 1] if (uid, i) not in claimed]
+        if not mine:
+            errors.append(f"{name}: усе блокі ўжо ўзялі папярэднія пачкі — праверце from/to")
+            continue
         claimed |= {(uid, i) for i in mine}
         out[name] = (uid, mine)
     if errors:
@@ -201,10 +227,7 @@ def status(book: books.Book) -> int:
     sp = spec(book)
     batches = assign(book, sp)
     src = {u["id"]: {b.id: b for b in _source(book, u["id"])} for u in book.units}
-    tr = {}
-    for u in book.units:
-        path = book.translation(u["id"])
-        tr[u["id"]] = {b.id: b for b in documents.load(path)} if os.path.isfile(path) else {}
+    tr = {u["id"]: {b.id: b for b in _translation_or_none(book, u["id"]) or []} for u in book.units}
     _say(f"  {'пачка':12} {'хваля':>5} {'частка':8} {'блокаў':>6} {'слоў':>6} {'зроблена':>9}  work/")
     for name, (uid, ids) in batches.items():
         need = [i for i in ids if _filled(src[uid][i])]
@@ -222,7 +245,8 @@ def status(book: books.Book) -> int:
     claimed = {(uid, i) for uid, ids in batches.values() for i in ids}
     free = [f"{uid}/{i}" for uid, blocks in src.items() for i, b in blocks.items()
             if _filled(b) and (uid, i) not in claimed and not (i in tr[uid] and _filled(tr[uid][i]))]
-    _say(f"  блокаў без пачкі (неперакладзеных): {len(free)}" + (f" — {', '.join(free[:5])}…" if free else ""))
+    shown = f" — {', '.join(free[:5])}" + ("…" if len(free) > 5 else "") if free else ""
+    _say(f"  блокаў без пачкі (неперакладзеных): {len(free)}{shown}")
     if not any(b.get("wave", 1) == 1 for b in sp.values()):
         _say("  пробнай пачкі няма: пастаўце адной прадстаўнічай пачцы \"wave\": 1 (docs/new-book.md, крок 4)")
     return 0
@@ -251,18 +275,23 @@ def export(book: books.Book, names: list[str], force: bool = False) -> int:
                              f"`belloc book check {book.id}`")
         src_text, src_at = _chunks(_read(book.source(uid)))
         tr_text, tr_at = _chunks(_read(book.translation(uid)))
-        src_out, tr_out = [], []
+        src_out, tr_out, snap = [], [], {}
         for i in ids:
             s, e = src_at[i]
             src_out.append(src_text[s:e].strip("\n"))
             s, e = tr_at[i]
-            chunk = tr_text[s:e].strip("\n")
-            if not tr_blocks[i].orig_hash:
-                # без хэша apply не адрозніць свежы арыгінал ад змененага: пазнака з хэшам
-                chunk = f"<!-- {i} #{translation.short_hash(src_blocks[i])} -->" + chunk.partition("-->")[2]
+            old = tr_text[s:e].strip("\n")
+            # у пазнацы — хэш арыгінала, які агент бачыць у .src.md (не стары з translation/):
+            # так apply адрозніць пераклад з гэтага арыгінала ад перакладу з папярэдняга
+            anchor = tr_blocks[i].anchor
+            head = f"{i} #{translation.short_hash(src_blocks[i])}" + (f": {anchor}" if anchor else "")
+            chunk = f"<!-- {head} -->" + old.partition("-->")[2]
             tr_out.append(chunk)
+            snap[i] = {"translation": old, "work": chunk}
         _write(out_src, "\n\n".join(src_out) + "\n")
         _write(out_tr, "\n\n".join(tr_out) + "\n")
+        _write(_snapshot_path(book, name),
+               json.dumps({"unit": uid, "blocks": snap}, ensure_ascii=False, indent=1) + "\n")
         todo = [i for i in ids if _filled(src_blocks[i]) and not _filled(tr_blocks[i])]
         _say(f"{name}: {len(ids)} блокаў ({len(todo)} перакладаць, "
              f"{sum(_words(src_blocks[i]) for i in todo)} слоў) → {out_tr}")
@@ -274,7 +303,7 @@ def apply(book: books.Book, names: list[str], dry_run: bool = False) -> int:
     by_unit: dict[str, list[str]] = {}
     for name in names:
         by_unit.setdefault(batches[name][0], []).append(name)
-    code = 0
+    results, broken = {}, []
     for uid, unit_names in by_unit.items():
         src = {b.id: b for b in _source(book, uid)}
         _translation(book, uid)
@@ -282,9 +311,13 @@ def apply(book: books.Book, names: list[str], dry_run: bool = False) -> int:
         new = {i: text[s:e] for i, (s, e) in at.items()}
         changed_unit = 0
         for name in unit_names:
-            path = work_path(book, name)
+            path, snap_path = work_path(book, name), _snapshot_path(book, name)
             if not os.path.isfile(path):
                 raise SystemExit(f"няма {path} — спачатку `belloc book batch export {book.id} {name}`")
+            if not os.path.isfile(snap_path):
+                raise SystemExit(f"няма {snap_path} (што запісаў export) — без яго apply не адрозніць "
+                                 f"праўкі агента: `belloc book batch export {book.id} {name} --force`")
+            snap = json.loads(_read(snap_path))["blocks"]
             try:
                 wtext, wat = _chunks(_read(path))
                 wblocks = documents.parse(wtext)
@@ -295,19 +328,23 @@ def apply(book: books.Book, names: list[str], dry_run: bool = False) -> int:
             for b in wblocks:
                 if not _filled(b):
                     continue
-                why = ("не з гэтай пачкі" if b.id not in mine else
-                       "няма ў translation" if b.id not in new else
-                       "арыгінал змяніўся пасля export (або няма хэша ў пазнацы)"
-                       if b.orig_hash != translation.short_hash(src[b.id]) else "")
+                s, e = wat[b.id]
+                core = wtext[s:e].strip("\n")
+                current = new[b.id].strip("\n") if b.id in new else None
+                exported = snap.get(b.id, {})
+                if core == exported.get("work") or core == current:
+                    continue                    # агент блок не мяняў або ён ужо перанесены
+                why = ("не з гэтай пачкі" if b.id not in mine or b.id not in snap else
+                       "няма ў translation" if current is None else
+                       "арыгінал змяніўся пасля export"
+                       if b.orig_hash != translation.short_hash(src[b.id]) else
+                       "у translation/ блок змянілі пасля export — правер і перанясі рукамі"
+                       if current != exported["translation"] else "")
                 if why:
                     _say(f"  {name}: {b.id} — {why}, прапушчана")
                     skipped += 1
                     continue
-                s, e = wat[b.id]
-                core = wtext[s:e].strip("\n")
                 old = new[b.id]
-                if old.rstrip("\n") == core:
-                    continue
                 new[b.id] = core + (old[len(old.rstrip("\n")):] or "\n")
                 changed += 1
             changed_unit += changed
@@ -319,21 +356,28 @@ def apply(book: books.Book, names: list[str], dry_run: bool = False) -> int:
         try:
             documents.parse(result)
         except documents.DocumentError as e:
-            _say(f"{uid}: пасля пераносу файл не разбіраецца — нічога не запісана: {e}")
-            code = 1
-            continue
-        if not dry_run:
-            _write(book.translation(uid), result)
+            broken.append(f"{uid}: {e}")
+        results[uid] = result
+    if broken:
+        # усё або нічога: інакш адна частка ўжо перанесена, а другая — не
+        _say("пасля пераносу пераклад не разбіраецца — нічога не запісана ні ў адну частку:\n  "
+             + "\n  ".join(broken))
+        return 1
     if dry_run:
         _say("(--dry-run: нічога не запісана)")
-    return code
+        return 0
+    for uid, result in results.items():
+        _write(book.translation(uid), result)
+    return 0
 
 
 def _book_note_kinds(book: books.Book) -> set[str]:
+    """Віды зносак ва ўсёй кнізе; часткі без перакладу або са зламаным — без іх."""
     kinds: set[str] = set()
     for u in book.units:
-        kinds |= translation.note_kinds(_source(book, u["id"]), _translation(book, u["id"]),
-                                        book.note_kinds(u["id"]), book.note_marks)
+        tr = _translation_or_none(book, u["id"])
+        if tr is not None:
+            kinds |= translation.note_kinds(_source(book, u["id"]), tr, book.note_kinds(u["id"]), book.note_marks)
     return kinds
 
 

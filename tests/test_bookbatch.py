@@ -127,14 +127,90 @@ class BookBatchTest(unittest.TestCase):
         self.translate()
         path = self.book.translation("ch2")
         h = documents.load(path)[1].orig_hash
-        write(path, read(path).replace(f"<!-- p2 #{h} -->", "<!-- p2 -->"))
+        write(path, read(path).replace(f"<!-- p2 #{h} -->", "<!-- p2: sec-2 -->"))
         self.spec({"c": {"unit": "ch2"}})
         quiet(bookbatch.export, self.book, ["c"])
-        self.assertEqual(documents.load(bookbatch.work_path(self.book, "c"))[1].orig_hash, h)
+        work = documents.load(bookbatch.work_path(self.book, "c"))[1]
+        self.assertEqual((work.orig_hash, work.anchor), (h, "sec-2"))      # хэш дададзены, якар не згублены
         write(bookbatch.work_path(self.book, "c"), "мой пераклад")
         _, out = quiet(bookbatch.export, self.book, ["c"])
         self.assertIn("не перазапісваю", out)
         self.assertEqual(read(bookbatch.work_path(self.book, "c")), "мой пераклад")
+
+    def fill(self, name, bid, text):
+        """Агент перакладае блок bid у work/<name>.md (пазнака з хэшам — як аддаў export)."""
+        work = bookbatch.work_path(self.book, name)
+        h = next(b.orig_hash for b in documents.load(work) if b.id == bid)
+        old = next(b for b in documents.load(work) if b.id == bid)
+        mark = f"<!-- {bid} #{h} -->"
+        body = read(work)
+        start = body.index(mark)
+        end = body.find("<!--", start + len(mark))
+        end = len(body) if end < 0 else end
+        write(work, body[:start] + f"{mark}\n\n{text}\n\n" + body[end:].lstrip("\n"))
+        return old
+
+    def test_stale_translation_can_be_redone_through_a_batch(self):
+        self.extract()
+        self.translate()
+        path = self.book.translation("ch1")
+        h = documents.load(path)[2].orig_hash
+        write(path, read(path).replace(f"<!-- p3 #{h} -->", "<!-- p3 #00000000 -->"))   # арыгінал змяніўся
+        self.spec({"a": {"unit": "ch1"}})
+        quiet(bookbatch.export, self.book, ["a"])
+        self.fill("a", "p3", "Другі абзац, правераны.")
+        code, out = quiet(bookbatch.apply, self.book, ["a"])
+        self.assertEqual(code, 0, out)
+        self.assertIn("a: перанесена 1, прапушчана 0", out)
+        p3 = documents.load(path)[2]
+        self.assertEqual((p3.body, p3.orig_hash), ("Другі абзац, правераны.", h))
+
+    def test_coordinator_edit_after_export_is_not_overwritten(self):
+        self.extract()
+        self.translate()
+        self.spec({"a": {"unit": "ch1"}})
+        quiet(bookbatch.export, self.book, ["a"])
+        path = self.book.translation("ch1")
+        write(path, read(path).replace("Першы абзац.", "Першы абзац, папраўлены.").replace("Другі", "Другі, папраўлены,"))
+        self.fill("a", "p2", "Першы абзац агента.[^1]\n\n[^1]: Заўвага.")
+        code, out = quiet(bookbatch.apply, self.book, ["a"])
+        self.assertIn("p2 — у translation/ блок змянілі пасля export", out)
+        self.assertIn("a: перанесена 0, прапушчана 1", out)
+        text = read(path)
+        self.assertIn("Першы абзац, папраўлены.", text)
+        self.assertIn("Другі, папраўлены,", text)                  # агент p3 не чапаў — стары тэкст work не вяртаецца
+
+    def test_apply_all_or_nothing_across_units(self):
+        self.extract()
+        self.spec({"a": {"unit": "ch1"}, "c1": {"unit": "ch2", "to": "p1"}, "c2": {"unit": "ch2"}})
+        quiet(bookbatch.export, self.book, ["a", "c1", "c2"])
+        self.fill("a", "p1", "# Раздзел першы")
+        self.fill("c1", "p1", "# Раздзел другі[^t1]\n\n[^t1]: Зноска перакладчыка. Х.")
+        self.fill("c2", "p2", "Трэці абзац.[^t1]\n\n[^t1]: Зноска перакладчыка. Y.")
+        before = read(self.book.translation("ch1"))
+        code, out = quiet(bookbatch.apply, self.book, ["a", "c1", "c2"])
+        self.assertEqual(code, 1)
+        self.assertIn("нічога не запісана ні ў адну частку", out)
+        self.assertEqual(read(self.book.translation("ch1")), before)
+
+    def test_empty_batch_is_an_error(self):
+        self.extract()
+        self.spec({"a": {"unit": "ch1"}, "b": {"unit": "ch1", "from": "p2"}})
+        with self.assertRaises(SystemExit) as cm:
+            bookbatch.assign(self.book)
+        self.assertIn("b: усе блокі ўжо ўзялі", str(cm.exception))
+
+    def test_broken_other_unit_does_not_stop_batch_work(self):
+        self.extract()
+        self.spec({"a": {"unit": "ch1"}})
+        quiet(bookbatch.export, self.book, ["a"])
+        write(self.book.translation("ch2"), "<!-- p1 -->\n\nА.[^1]\n\n[^1]: X.\n\n<!-- p2 -->\n\nБ.[^1]\n\n[^1]: Y.\n")
+        code, out = quiet(bookbatch.lint, self.book, ["a"], [])
+        self.assertIn("ch2: пераклад не разбіраецца", out)
+        self.assertIn("a/p1: пусты пераклад [памылка]", out)
+        _, out = quiet(bookbatch.status, self.book)
+        self.assertIn("ch2: пераклад не разбіраецца", out)
+        self.assertRegex(out, r"неперакладзеных\): 2 — ch2/p1, ch2/p2\n")       # без «…»: паказаны ўсе
 
     def test_lint_checks_the_batch_pair(self):
         self.extract()
@@ -152,6 +228,10 @@ class BookBatchTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertTrue(os.path.isfile(bookbatch.work_path(self.book, "b")))
         self.assertFalse(os.path.exists(bookbatch.work_path(self.book, "a")))
+        # імя пачкі пасля опцыі — тое ж імя пачкі, а не аргумент лінтэра
+        code, out = quiet(cli.main, ["book", "batch", "export", self.dir, "--force", "a"])
+        self.assertEqual(code, 0)
+        self.assertTrue(os.path.isfile(bookbatch.work_path(self.book, "a")))
         for argv, msg in ((["book", "batch", "go", self.dir], "дзеянне"),
                           (["book", "batch", "export", self.dir], "пазначце пачкі"),
                           (["book", "batch", "export", self.dir, "zz"], "пачак няма"),
