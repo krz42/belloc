@@ -500,26 +500,55 @@
     "мотальскі",
     "мотальцы"
    ],
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Моталь"
+   ],
    "note": "мястэчка на Палессі (цяпер Іванаўскі раён Брэсцкай вобл.)"
   },
   "אודיסה": {
-   "bel": "Адэса"
+   "bel": "Адэса",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Адэса"
+   ]
   },
   "יקטרינוסלב": {
-   "bel": "Екацярынаслаў"
+   "bel": "Екацярынаслаў",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Дніпро_(горад)"
+   ],
+   "note": "тагачасная назва; цяпер Дніпро (Украіна), зноска перакладчыка ў ch01"
   },
   "פינסק": {
-   "bel": "Пінск"
+   "bel": "Пінск",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Пінск"
+   ]
   },
   "קוברין": {
-   "bel": "Кобрын"
+   "bel": "Кобрын",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Кобрын"
+   ]
   },
   "הורודנא": {
    "bel": "Гродна",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Гродна"
+   ],
    "note": "Гродзенская губерня"
   },
   "מינסק": {
-   "bel": "Мінск"
+   "bel": "Мінск",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Мінск"
+   ]
   },
   "קרלין": {
    "bel": "Карлін",
@@ -528,14 +557,23 @@
     "карлінцы",
     "Карлінер"
    ],
-   "note": "мястэчка, што зраслося з Пінскам"
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Каралін_(прадмесце)",
+    "https://be.wikipedia.org/wiki/Карлін-Столін_(хасідская_дынастыя)"
+   ],
+   "note": "мястэчка, што зраслося з Пінскам; у хасідскім кантэксце be.wikipedia піша «Карлін» (Карлін-Столін, Аарон з Карліна), прадмесце — «Каралін»; зноска ў ch03"
   },
   "מולודובה": {
    "bel": "Моладава",
    "alt": [
     "моладаўскі"
    ],
-   "note": "маёнтак Скірмунтаў"
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Моладава_(Іванаўскі_раён)"
+   ],
+   "note": "маёнтак Скірмунтаў, цяпер аграгарадок Іванаўскага раёна"
   },
   "פסישטשווא": {
    "bel": "Псышчава",
@@ -543,14 +581,24 @@
     "псышчаўскі",
     "псышчаўцы"
    ],
-   "note": "маёнтак і «ключ» на захад ад Моталя; пасля «с» — «ы»"
+   "status": "verified",
+   "sources": [
+    "https://www.wikidata.org/wiki/Q21651552",
+    "https://be.wikipedia.org/wiki/Псышчава"
+   ],
+   "note": "маёнтак і «ключ» на захад ад Моталя; цяпер аграгарадок Іванаўскага раёна (польск. Psyszczewo)"
   },
   "סמרדיאטשא": {
    "bel": "Смярдзяча",
    "alt": [
     "Смярдзячы"
    ],
-   "note": "вёска каля Моталя; ненаціскное «е» пасля мяккага перад націскам → «я» (не «Смердзяча»)"
+   "status": "verified",
+   "sources": [
+    "https://www.wikidata.org/wiki/Q13133539",
+    "https://be.wikipedia.org/wiki/Красіеўка"
+   ],
+   "note": "вёска каля Моталя; тагачасная назва, цяпер Красіеўка Іванаўскага раёна (Вікіданыя: старая назва Смярдзяча); зноска ў ch03"
   },
   "מרציץ": {
    "bel": "Мерчыцы",
@@ -558,147 +606,292 @@
     "Мерчыц",
     "Мерчыцах"
    ],
-   "note": "вёска на паўдарозе Пінск — Моталь, дзе сыходзяцца Агінскі канал і Ясельда"
+   "status": "verified",
+   "sources": [
+    "https://www.wikidata.org/wiki/Q4291223",
+    "https://be.wikipedia.org/wiki/Мерчыцы"
+   ],
+   "note": "вёска Пінскага раёна паміж Пінскам і Моталем, каля Агінскага канала і Ясельды"
   },
   "הצפוני-המערבי": {
    "bel": "Паўночна-Заходні край",
-   "note": "афіцыйная назва"
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Паўночна-Заходні_край"
+   ],
+   "note": "неафіцыйная назва заходніх губерняў Расійскай імперыі"
   },
   "ריגה": {
-   "bel": "Рыга"
+   "bel": "Рыга",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Рыга"
+   ]
   },
   "דאנציג": {
    "bel": "Данцыг",
-   "note": "гістарычныя нямецкія назвы, як у аўтара"
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Гданьск"
+   ],
+   "note": "тагачасная нямецкая назва; цяпер Гданьск, зноска ў ch02"
   },
   "שוליץ": {
    "bel": "Шуліц",
-   "note": "гістарычныя нямецкія назвы, як у аўтара"
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Солец_Куяўскі"
+   ],
+   "note": "тагачасная нямецкая назва (Schulitz); цяпер Солец Куяўскі, зноска ў ch02"
   },
   "ממל": {
    "bel": "Мемель",
-   "note": "гістарычныя нямецкія назвы, як у аўтара"
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Клайпеда"
+   ],
+   "note": "тагачасная нямецкая назва; цяпер Клайпеда, зноска ў ch02"
   },
   "רוס": {
    "bel": "Рус",
-   "note": "гістарычныя нямецкія назвы, як у аўтара"
+   "status": "verified",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Rusnė"
+   ],
+   "note": "тагачасная нямецкая назва (Ruß); цяпер Руснэ (Літва), be-артыкула няма — форма па правапісе; зноска ў ch02"
   },
   "דניפר": {
-   "bel": "Дняпро"
+   "bel": "Дняпро",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Дняпро"
+   ]
   },
   "נימאן": {
-   "bel": "Нёман"
+   "bel": "Нёман",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Нёман"
+   ]
   },
   "וויסלה": {
-   "bel": "Вісла"
+   "bel": "Вісла",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Вісла"
+   ]
   },
   "פרוזשאני": {
-   "bel": "Пружаны"
+   "bel": "Пружаны",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Пружаны"
+   ]
   },
   "טישקוויץ": {
-   "bel": "Тышкевіч",
-   "note": "вёска за ракой каля Моталя; на сучаснай карце не знойдзена"
+   "bel": "Тышкавічы",
+   "forms": [
+    "Тышкавічах",
+    "Тышкавічаў"
+   ],
+   "status": "verified",
+   "sources": [
+    "https://www.wikidata.org/wiki/Q6541975",
+    "https://be.wikipedia.org/wiki/Тышкавічы"
+   ],
+   "note": "вёска за ракой каля Моталя, цяпер аграгарадок Іванаўскага раёна (польск. Tyszkowicze)"
   },
   "פוריציה": {
    "bel": "«Парэчча»",
    "forms": [
     "Парэччы"
    ],
-   "note": "маёнтак Скірмунтаў, цяпер в. Парэчча Пінскага раёна; суконная фабрыка А. Скірмунта (каля 1830). Крыніца: «Skirmuntowie. Saga kresowa», przystanekhistoria.pl; radzima.org/en/mesto/parechcha.html"
+   "status": "verified",
+   "sources": [
+    "https://przystanekhistoria.pl/pa2/teksty/68238,Skirmuntowie-Saga-kresowa.pdf",
+    "https://radzima.org/en/mesto/parechcha.html"
+   ],
+   "note": "маёнтак Скірмунтаў, цяпер вёска Парэчча Пінскага раёна; суконная фабрыка А. Скірмунта (каля 1830)"
   },
   "היאסלדה": {
-   "bel": "Ясельда"
+   "bel": "Ясельда",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Ясельда"
+   ]
   },
   "ווינודה": {
    "bel": "«Выгода»",
-   "note": "польск. Wygoda"
+   "status": "draft",
+   "note": "карчма-маёнтак «Выгода» (польск. Wygoda); такіх назваў шмат, якая — не ўстаноўлена"
   },
   "סייניק": {
    "bel": "Сайнік",
-   "note": "мястэчка на Стыры, не ідэнтыфікаванае"
+   "status": "draft",
+   "note": "мястэчка на Стыры паводле аўтара; не ідэнтыфікавана (магчыма, OCR; Сернікі на Стыры не пацверджаныя)"
   },
   "לובאשוב": {
    "bel": "Любяшоў",
-   "note": "любяшоўскія хасіды"
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Любяшоў"
+   ],
+   "note": "цяпер Валынская вобласць Украіны"
   },
   "סרניק": {
    "bel": "Сернікі",
-   "note": "мястэчка бабулі"
+   "status": "draft",
+   "note": "мястэчка бабулі; верагодна, Сернікі Зарычнэнскага раёна (Q4417700, цяпер Украіна), але якія з Сернікаў — не пацверджана"
   },
   "מבוי מצרים": {
    "bel": "завулак «Егіпет»",
-   "note": "зноска перакладчыка"
+   "status": "draft",
+   "note": "завулак у Моталі; назва толькі ў аўтара"
   },
   "מבוי כוש": {
    "bel": "завулак «Куш»",
-   "note": "зноска перакладчыка"
+   "status": "draft",
+   "note": "завулак у Моталі; назва толькі ў аўтара"
   },
   "זאמוט": {
-   "bel": "Жамойць"
+   "bel": "Жамойць",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Жамойць"
+   ]
   },
   "ירמליא": {
    "bel": "Ярмалія",
-   "note": "маёнтак на Валыні"
+   "status": "draft",
+   "note": "маёнтак на Валыні паводле аўтара; не ідэнтыфікаваны"
   },
   "טלחן": {
    "bel": "Целяханы",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Целяханы"
+   ],
    "note": "целяханскі"
   },
   "בריסק": {
-   "bel": "Брэст"
+   "bel": "Брэст",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Брэст"
+   ]
   },
   "התעלה הדניסרו־בונית": {
-   "bel": "Дняпроўска-Бугскі канал"
+   "bel": "Дняпроўска-Бугскі канал",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Дняпроўска-Бугскі_канал"
+   ]
   },
   "המוכוויץ": {
-   "bel": "Мухавец"
+   "bel": "Мухавец",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Мухавец"
+   ]
   },
   "הבוג המערבי": {
-   "bel": "Заходні Буг"
+   "bel": "Заходні Буг",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Буг"
+   ]
   },
   "הוויסלה": {
-   "bel": "Вісла"
+   "bel": "Вісла",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Вісла"
+   ]
   },
   "הקרפטים": {
-   "bel": "Карпаты"
+   "bel": "Карпаты",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Карпаты"
+   ]
   },
   "צ״כנוביץ": {
    "bel": "Цехановец",
-   "note": "Ciechanowiec"
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Цехановец"
+   ],
+   "note": "Ciechanowiec (Польшча)"
   },
   "התעלה האוגינסקית": {
-   "bel": "Агінскі канал"
+   "bel": "Агінскі канал",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Агінскі_канал"
+   ]
   },
   "זאזיריא": {
    "bel": "Зазер’е",
-   "note": "транслітарацыя, не правераная"
+   "status": "draft",
+   "note": "вёска каля Моталя побач са Смярдзячай; па Вікіданых каля Моталя не знойдзена"
   },
   "סמבטיון": {
-   "bel": "Самбатыён"
+   "bel": "Самбатыён",
+   "status": "verified",
+   "sources": [
+    "https://en.wikipedia.org/wiki/Sambation"
+   ],
+   "note": "легендарная рака з рабінскай літаратуры; be-артыкула няма"
   },
   "לאהישין": {
-   "bel": "Лагішын"
+   "bel": "Лагішын",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Лагішын"
+   ]
   },
   "יאנובה": {
    "bel": "Янаў",
    "forms": [
     "Янаве"
    ],
-   "note": "Janów Poleski, цяпер Іванава"
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Іванава"
+   ],
+   "note": "Janów Poleski, цяпер Іванава; зноска ў ch04"
   },
   "נסוויז": {
-   "bel": "Нясвіж"
+   "bel": "Нясвіж",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Нясвіж"
+   ]
   },
   "ליבשטשיטש": {
    "bel": "Любішчыцы",
-   "note": "вёска каля станцыі Даманава (Q3919272)"
+   "status": "verified",
+   "sources": [
+    "https://www.wikidata.org/wiki/Q3919272",
+    "https://be.wikipedia.org/wiki/Любішчыцы"
+   ],
+   "note": "вёска каля станцыі Даманава, цяпер аграгарадок Івацэвіцкага раёна"
   },
   "דומנובה": {
    "bel": "Даманава",
-   "note": "чыгуначная станцыя"
+   "status": "verified",
+   "sources": [
+    "https://www.wikidata.org/wiki/Q13029609",
+    "https://www.wikidata.org/wiki/Q16645646"
+   ],
+   "note": "чыгуначная станцыя і аграгарадок Івацэвіцкага раёна"
   },
   "בית־לחם": {
-   "bel": "Віфлеем"
+   "bel": "Віфлеем",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Віфлеем"
+   ]
   }
  },
  "terms": {

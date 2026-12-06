@@ -40,6 +40,17 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Aharon of Karlin (I)": {
+   "be": "Аарон з Карліна (I)",
+   "ru": "Перлов, Аарон",
+   "desc": "Hasidic rebbe and rabbi (1736–1772)",
+   "qid": "Q2857943",
+   "type": "human",
+   "sex": "м",
+   "be_label": "Аарон Перлаў з Карліна",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:Ahnenerbe": {
    "be": "Анэнэрбэ",
    "ru": "Аненербе",
@@ -123,6 +134,15 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Bethlehem": {
+   "be": "Віфлеем",
+   "ru": "Вифлеем",
+   "desc": "City in the West Bank, Palestine",
+   "qid": "Q5776",
+   "type": "city, holy city of Christianity, municipality of the State of Palestine",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:Birmingham": {
    "be": "Бірмінгем",
    "ru": "Бирмингем",
@@ -150,6 +170,15 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Brest, Belarus": {
+   "be": "Брэст",
+   "ru": "Брест",
+   "desc": "City in Brest Region, Belarus",
+   "qid": "Q140147",
+   "type": "big city, border city, city of oblast subordinance",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:Bristol": {
    "be": "Брысталь",
    "ru": "Бристоль",
@@ -158,6 +187,15 @@
    "type": "big city, city, city of United Kingdom",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Bug (river)": {
+   "be": "Буг",
+   "ru": "Западный Буг",
+   "desc": "Major Central European river",
+   "qid": "Q156237",
+   "type": "river",
+   "note": "",
+   "checked": "2026-12-06"
   },
   "en:Cairn": {
    "be": null,
@@ -186,6 +224,15 @@
    "sex": "м",
    "note": "",
    "checked": "2026-11-22"
+  },
+  "en:Carpathian Mountains": {
+   "be": "Карпаты",
+   "ru": "Карпаты",
+   "desc": "Mountain range in Central and Eastern Europe",
+   "qid": "Q1288",
+   "type": "mountain range, non-geologically related mountain range",
+   "note": "",
+   "checked": "2026-12-06"
   },
   "en:Casina Pio IV": {
    "be": null,
@@ -272,6 +319,15 @@
    "type": "Christian holy day, federal holiday in the United States, public holiday",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Ciechanowiec": {
+   "be": "Цехановец",
+   "ru": "Цехановец",
+   "desc": "Place in Podlaskie Voivodeship, Poland",
+   "qid": "Q995159",
+   "type": "city",
+   "note": "",
+   "checked": "2026-12-06"
   },
   "en:Cloaca Maxima": {
    "be": "Вялікая Клаака",
@@ -360,6 +416,33 @@
    "type": "mechanical calculator",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Dnieper": {
+   "be": "Дняпро",
+   "ru": "Днепр",
+   "desc": "Major river in Eastern Europe",
+   "qid": "Q40855",
+   "type": "river, transboundary river",
+   "note": "",
+   "checked": "2026-12-06"
+  },
+  "en:Dnieper–Bug Canal": {
+   "be": "Дняпроўска-Бугскі канал",
+   "ru": "Днепровско-Бугский канал",
+   "desc": "Inland ship canal in Belarus",
+   "qid": "Q1232916",
+   "type": "canal",
+   "note": "",
+   "checked": "2026-12-06"
+  },
+  "en:Dnipro": {
+   "be": "Дніпро",
+   "ru": "Днепр (город)",
+   "desc": "City and administrative center of Dnipropetrovsk Oblast, Ukraine",
+   "qid": "Q48256",
+   "type": "big city, centre of oblast",
+   "note": "",
+   "checked": "2026-12-06"
   },
   "en:Drahichyn": {
    "be": "Драгічын",
@@ -556,6 +639,15 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Grodno": {
+   "be": "Гродна",
+   "ru": "Гродно",
+   "desc": "City in Grodno Region, Belarus",
+   "qid": "Q181376",
+   "type": "big city, city of oblast subordinance, city or town",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:Ha-Tsfira": {
    "be": null,
    "ru": "Гацефира",
@@ -706,6 +798,15 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Ivanava": {
+   "be": "Іванава",
+   "ru": "Иваново (Брестская область)",
+   "desc": "Town in Brest Region, Belarus",
+   "qid": "Q956207",
+   "type": "city of raion subordinance",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:Joseph Nasi": {
    "be": null,
    "ru": "Иосиф Наси",
@@ -725,6 +826,25 @@
    "tarask": "Падарожжа да цэнтру Зямлі",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Karlin (Pinsk)": {
+   "be": "Каралін (прадмесце)",
+   "ru": "Карлин (Пинск)",
+   "desc": "Place in Brest, Belarus",
+   "qid": "Q4215244",
+   "type": "former settlement",
+   "be_label": "Каралін",
+   "note": "",
+   "checked": "2026-12-06"
+  },
+  "en:Karlin-Stolin (Hasidic dynasty)": {
+   "be": "Карлін-Столін (хасідская дынастыя)",
+   "ru": null,
+   "desc": "Belarusian Hasidic dynasty",
+   "qid": "Q2909657",
+   "type": "charitable organization, Hasidic dynasty, religious denomination",
+   "note": "",
+   "checked": "2026-12-06"
   },
   "en:Kelmė": {
    "be": "Кельмы",
@@ -771,6 +891,15 @@
    "desc": "Coastal city in Lithuania",
    "qid": "Q776965",
    "type": "big city, city, port city",
+   "note": "",
+   "checked": "2026-12-06"
+  },
+  "en:Kobryn": {
+   "be": "Кобрын",
+   "ru": "Кобрин",
+   "desc": "Town in Brest Region, Belarus",
+   "qid": "Q955992",
+   "type": "city of raion subordinance",
    "note": "",
    "checked": "2026-12-06"
   },
@@ -826,6 +955,16 @@
    "type": "big city, city, county town",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Liubeshiv": {
+   "be": "Любяшоў",
+   "ru": "Любешов",
+   "desc": "Rural locality in Volyn Oblast, Ukraine",
+   "qid": "Q2639317",
+   "type": "human settlement, urban-type settlement in Ukraine",
+   "be_label": "Любэшыў",
+   "note": "",
+   "checked": "2026-12-06"
   },
   "en:Liverpool": {
    "be": "Ліверпул",
@@ -891,6 +1030,15 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Minsk": {
+   "be": "Мінск",
+   "ru": "Минск",
+   "desc": "Capital and largest city of Belarus",
+   "qid": "Q2280",
+   "type": "administrative territorial entity of Belarus, big city, city or town",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:Mithraeum": {
    "be": null,
    "ru": "Митреум",
@@ -909,6 +1057,15 @@
    "note": "",
    "checked": "2026-12-06"
   },
+  "en:Motal": {
+   "be": "Моталь",
+   "ru": "Мотоль",
+   "desc": "Agrotown in Brest Region, Belarus",
+   "qid": "Q773891",
+   "type": "agrotown",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:Mount Tambora": {
    "be": "Тамбора",
    "ru": "Тамбора",
@@ -917,6 +1074,24 @@
    "type": "caldera, mountain, stratovolcano",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Mukhavets": {
+   "be": "Мухавец",
+   "ru": "Мухавец",
+   "desc": "River in Belarus",
+   "qid": "Q430799",
+   "type": "river",
+   "note": "",
+   "checked": "2026-12-06"
+  },
+  "en:Neman": {
+   "be": "Нёман",
+   "ru": "Неман",
+   "desc": "River in Northeast Europe",
+   "qid": "Q5622",
+   "type": "river, transboundary river",
+   "note": "",
+   "checked": "2026-12-06"
   },
   "en:Nephilim": {
    "be": null,
@@ -945,6 +1120,15 @@
    "type": "ancient city, archaeological site, tell",
    "note": "",
    "checked": "2026-11-11"
+  },
+  "en:Northwestern Krai": {
+   "be": "Паўночна-Заходні край",
+   "ru": "Северо-Западный край",
+   "desc": "Unofficial region of the Russian Empire",
+   "qid": "Q1378225",
+   "type": "administrative territorial entity of the Russian Empire",
+   "note": "",
+   "checked": "2026-12-06"
   },
   "en:Norwich": {
    "be": "Норыдж",
@@ -990,6 +1174,15 @@
    "tarask": "акіянскі ляйнэр",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Odesa": {
+   "be": "Адэса",
+   "ru": "Одесса",
+   "desc": "City and administrative center of Odesa Oblast, Ukraine",
+   "qid": "Q1874",
+   "type": "city in Ukraine",
+   "note": "",
+   "checked": "2026-12-06"
   },
   "en:Oginski Canal": {
    "be": "Агінскі канал",
@@ -1055,6 +1248,15 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Pinsk": {
+   "be": "Пінск",
+   "ru": "Пинск",
+   "desc": "City in Brest Region, Belarus",
+   "qid": "Q204150",
+   "type": "big city, city of oblast subordinance",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:Plymouth": {
    "be": "Плімут",
    "ru": "Плимут (Англия)",
@@ -1119,6 +1321,15 @@
    "type": "film",
    "note": "",
    "checked": "2026-11-11"
+  },
+  "en:Riga": {
+   "be": "Рыга",
+   "ru": "Рига",
+   "desc": "Capital and largest city of Latvia",
+   "qid": "Q1773",
+   "type": "big city, Hanseatic city, state city of Latvia",
+   "note": "",
+   "checked": "2026-12-06"
   },
   "en:Roller shutter": {
    "be": null,
@@ -1234,6 +1445,24 @@
    "type": "city, civil parish, civil parish with city status",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Sambation": {
+   "be": null,
+   "ru": "Самбатион (река)",
+   "desc": "Legendary river from rabbinic literature",
+   "qid": "Q1898339",
+   "type": "mythical river",
+   "note": "",
+   "checked": "2026-12-06"
+  },
+  "en:Samogitia": {
+   "be": "Жамойць",
+   "ru": "Жемайтия",
+   "desc": "Lithuanian ethnographic region",
+   "qid": "Q111362",
+   "type": "region of Lithuania",
+   "note": "",
+   "checked": "2026-12-06"
   },
   "en:Samuel Taylor Coleridge": {
    "be": "Сэмюэл Тэйлар Колрыдж",
@@ -1362,6 +1591,15 @@
    "type": "rank of the Schutzstaffel of the NSDAP",
    "note": "-фюрар: ненаціскное э ў запазычаннях — а (лідар)",
    "checked": "2026-11-11"
+  },
+  "en:Styr": {
+   "be": "Стыр",
+   "ru": "Стыр",
+   "desc": "River in Eastern Europe; tributary of the Pripyat",
+   "qid": "Q1136609",
+   "type": "river",
+   "note": "",
+   "checked": "2026-12-06"
   },
   "en:Sukhothai Historical Park": {
    "be": "Гістарычны горад Сукатаі",
@@ -1530,6 +1768,15 @@
    "note": "у Indiana Jones — віа Джулія",
    "checked": "2026-11-11"
   },
+  "en:Vistula": {
+   "be": "Вісла",
+   "ru": "Висла",
+   "desc": "Major river in Central Europe",
+   "qid": "Q548",
+   "type": "main stem, river",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:Wehrmacht": {
    "be": "Вермахт",
    "ru": "Вермахт",
@@ -1565,6 +1812,15 @@
    "note": "",
    "checked": "2026-12-06"
   },
+  "en:Yaselda": {
+   "be": "Ясельда",
+   "ru": "Ясельда",
+   "desc": "River in Brest, Belarus",
+   "qid": "Q1509577",
+   "type": "river",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:Ziggurat of Ur": {
    "be": "Зікурат ва Уры",
    "ru": "Зиккурат в Уре",
@@ -1586,6 +1842,17 @@
    "note": "",
    "checked": "2026-12-06"
   },
+  "wd:Q13133539": {
+   "label": "Krasijeŭka",
+   "lang": "en",
+   "be": "Красіеўка",
+   "ru": "Красиевка",
+   "desc": "village in Belarus",
+   "qid": "Q13133539",
+   "type": "village in Belarus",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "wd:Q3919272": {
    "label": "Liubiščycy",
    "lang": "en",
@@ -1594,6 +1861,18 @@
    "desc": "agrotown in Belarus",
    "qid": "Q3919272",
    "type": "agrotown",
+   "note": "",
+   "checked": "2026-12-06"
+  },
+  "wd:Q4417700": {
+   "label": "Sernyky",
+   "lang": "en",
+   "be": "Сернікі (Зарычнэнскі раён)",
+   "ru": "Серники",
+   "desc": "village in Zarichne Raion, Rivne Oblast, Ukraine",
+   "qid": "Q4417700",
+   "type": "village",
+   "be_label": "Сэрныкы",
    "note": "",
    "checked": "2026-12-06"
   }
@@ -1641,6 +1920,7 @@
   "en:vatican": "en:Vatican City",
   "en:vatican apostolic library": "en:Vatican Library",
   "en:vatican gardens": "en:Gardens of Vatican City",
-  "en:voluntary militia for national security": "en:Blackshirts"
+  "en:voluntary militia for national security": "en:Blackshirts",
+  "en:western bug": "en:Bug (river)"
  }
 }
