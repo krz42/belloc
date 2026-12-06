@@ -952,6 +952,15 @@
    "note": "",
    "checked": "2026-12-04"
   },
+  "en:Nyasvizh": {
+   "be": "Нясвіж",
+   "ru": "Несвиж",
+   "desc": "Town in Minsk Region, Belarus",
+   "qid": "Q201230",
+   "type": "city of raion subordinance",
+   "note": "",
+   "checked": "2026-12-06"
+  },
   "en:Ocean liner": {
    "be": null,
    "ru": "Океанский лайнер",
@@ -1235,6 +1244,15 @@
    "tarask": "Другая англа-бурская вайна",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Serniki": {
+   "be": null,
+   "ru": null,
+   "desc": "Village in Lublin Voivodeship, Poland",
+   "qid": "Q21152399",
+   "type": "village of Poland",
+   "note": "",
+   "checked": "2026-12-06"
   },
   "en:Shanghai": {
    "be": "Шанхай",
@@ -1535,6 +1553,29 @@
    "type": "ziggurat",
    "note": "у тэксце — «зікурат Ура»",
    "checked": "2026-11-11"
+  },
+  "wd:Q13029609": {
+   "label": "Damanava",
+   "lang": "en",
+   "be": "Даманава (Івацэвіцкі раён)",
+   "ru": "Доманово",
+   "desc": "agrotown in Ivacevičy district, Belarus",
+   "qid": "Q13029609",
+   "type": "agrotown",
+   "be_label": "Даманава",
+   "note": "",
+   "checked": "2026-12-06"
+  },
+  "wd:Q3919272": {
+   "label": "Liubiščycy",
+   "lang": "en",
+   "be": "Любішчыцы",
+   "ru": "Любищицы",
+   "desc": "agrotown in Belarus",
+   "qid": "Q3919272",
+   "type": "agrotown",
+   "note": "",
+   "checked": "2026-12-06"
   }
  },
  "aliases": {
@@ -1564,6 +1605,7 @@
   "en:lire": "en:Italian lira",
   "en:mussolini": "en:Benito Mussolini",
   "en:mvsn": "en:Blackshirts",
+  "en:nesvizh": "en:Nyasvizh",
   "en:piastre": "en:Egyptian pound",
   "en:piastres": "en:Egyptian pound",
   "en:pius xi": "en:Pope Pius XI",
