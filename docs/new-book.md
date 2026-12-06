@@ -14,6 +14,7 @@ books/<кніга>/                      у рэпазіторыі — толь�
   translation/<частка>.md           пераклад па блоках: <!-- p12 #хэш --> і тэкст
   images/                           выявы, якія можна публікаваць (вокладка, ілюстрацыі)
   glossary.json, STYLE.md, lint_allow.txt, README.md, CHANGELOG.md
+  AGENT_BRIEF.md, RESEARCH.md, research/   заданне агентам, ацэнка і аднаразовыя скрыпты — як у гульняў
 local/books/<кніга>/                толькі ў вас
   original/                         файл арыгінала (PDF, EPUB, DOCX, HTML, MD, TXT)
   source/_all.md                    уся вынятая плынь блокаў з якарамі (старонкі PDF)
