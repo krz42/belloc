@@ -170,7 +170,7 @@ def _swiss(title, subtitle, author, art, ink, accent, tf, xf, size) -> str:
     inside = (f"#pad(x: 14mm, top: 14mm, bottom: 10mm)[#{art}]" if art else "")
     return (f"#block(width: 100%, height: 52%, fill: rgb({string(accent)}), inset: 0pt)[{inside}]\n"
             f"#pad(x: 14mm, top: 12mm)[\n"
-            f"#text(font: {xf}, size: 11pt, weight: \"bold\")[{author}]\n#v(8mm)\n"
+            f"#text(font: {xf}, size: 11pt, weight: \"bold\")[{author}]\n#v(4mm, weak: true)\n"   # аўтар і назва — адна група
             f"#text(font: {tf}, size: {size}, weight: \"bold\")[{title}]{sub}\n]")
 
 

@@ -108,6 +108,12 @@ class BuildTest(unittest.TestCase):
                 self.assertEqual(len(pages) if isinstance(pages, list) else 1, 1)
                 self.assertEqual(list(warnings or []), [])
 
+    def test_swiss_author_close_to_title(self):
+        # аўтар і назва — адна група: невялікі інтэрвал, а не 8 мм + інтэрвал абзаца
+        markup = cover.build(self.ms, {"preset": "swiss"}).markup
+        between = markup.split("Маё мястэчка")[0].rsplit("]", 1)[1]
+        self.assertIn("#v(4mm, weak: true)", between)
+
     @unittest.skipUnless(HAS_TYPST, "typst не ўсталяваны")
     def test_pdf_page_one(self):
         from pypdf import PdfReader
