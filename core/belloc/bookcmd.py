@@ -293,6 +293,10 @@ def _glossary(book: books.Book, quiet: bool = False) -> int:
             _say(f"glossary: месца без праверкі — {en} → {bel or '—'} [папярэджанне]")
     if todo:
         _say(f"месцаў без праверкі: {len(todo)} (крыніца і status verified у гласарыі, гл. docs/new-book.md)")
+    pv = glossary.pravapis_todo(data)
+    if pv:
+        _say(f"правапіс — назваў праверыць: {len(pv)} (спіс з пунктамі Правілаў — "
+             f"`belloc book glossary`, гл. docs/new-book.md)")
     return len(errors)
 
 

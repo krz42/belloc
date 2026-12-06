@@ -115,6 +115,13 @@ python -X utf8 -m belloc book split <кніга>
 `local/books/<кніга>/facts.json` (`book facts`, гл. ніжэй). Неправераныя месцы `book check`
 называе папярэджаннямі.
 
+**Правапіс назваў** — як у гульняў ([new-game.md](new-game.md), «Праверкі»): `book glossary`
+называе назвы, дзе спрацаваў шаблон тыповай памылкі (д/т і дз/ц, падвоеныя, -э на канцы,
+раздзяляльны ь, часціцы…), з пунктамі Правілаў (`build/pravapis.md`). Каардынатар паміж
+хвалямі праходзіць спіс: `belloc wiki`, потым `belloc pravapis 12.7` — тэкст аднаго пункта;
+рашэнне — `"pravapis:§12.7"` у `sources`. [docs/pravapis/](pravapis/README.md) цалкам не
+чытае ніхто.
+
 **Назвы — тагачасныя.** У тэксце — назва, якую ўжывае аўтар і якая была ў той час
 (Данцыг, Мемель, Екацярынаслаў, Янаў), у беларускай форме; сучасная — у зносцы
 перакладчыка пры першай згадцы (Данцыг — цяпер Гданьск, Польшча).
@@ -161,7 +168,8 @@ python -X utf8 -m belloc book batch apply  <кніга> --wave 1       # → tra
 ```
 python -X utf8 -m belloc book check <кніга>          # book.json і кожная пара арыгінал — пераклад
 python -X utf8 -m belloc book check <кніга> --stamp  # + хэш арыгінала перакладзеным блокам
-python -X utf8 -m belloc book glossary <кніга>       # гласарый → build/glossary.md (--check)
+python -X utf8 -m belloc book glossary <кніга>       # гласарый → build/glossary.md (--check), build/pravapis.md
+python -X utf8 -m belloc pravapis 12.7               # адзін пункт Правілаў правапісу
 python -X utf8 -m belloc book lint <кніга>           # лінтэр з гласарыем і слоўнікамі
 python -X utf8 -m belloc book facts <кніга> --pending  # рэестр фактаў: адкрытыя і састарэлыя
 ```
