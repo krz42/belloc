@@ -87,6 +87,14 @@ class CheckTest(unittest.TestCase):
         self.assertIn("p1: тэкст арыгінала без перакладу",
                       found(GOOD.replace("# Глава першая", "# Chapter one")))
 
+    def test_roman_numeral_heading_is_not_untranslated(self):
+        source = documents.parse("<!-- p1: 1 -->\n## IV\n\n<!-- p2: 1 -->\n## IV.\n")
+        same = documents.parse("<!-- p1 -->\n## IV\n\n<!-- p2 -->\n## IV.\n")
+        self.assertEqual([str(f) for f in translation.check(source, same)], [])
+        word = documents.parse("<!-- p1: 1 -->\n## IVY\n")
+        self.assertEqual([str(f) for f in translation.check(word, documents.parse("<!-- p1 -->\n## IVY\n"))],
+                         ["p1: тэкст арыгінала без перакладу"])
+
     def test_skeleton(self):
         sk = translation.skeleton(SOURCE)
         text = documents.dump(sk, anchors=False)

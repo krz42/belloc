@@ -10,7 +10,8 @@
                 пры некалькіх відах зносак у кнізе — зноска без сваёй меткі;
                 праблемы самога файла (documents.problems: зноскі, alt выяў)
   папярэджанні — арыгінал змяніўся пасля перакладу (хэш у пазнацы);
-                тэкст скапіяваны з арыгінала без перакладу
+                тэкст скапіяваны з арыгінала без перакладу (акрамя
+                рымскіх лічбаў раздзелаў: «II» застаецца «II»)
 
 pairs() дае пары тэксту для лінтэра belloc: блокі і зноскі — пары
 (арыгінал → пераклад, з праверкай гласарыя), зноскі перакладчыка — асобна.
@@ -70,8 +71,16 @@ def _kind_signature(b: Block) -> tuple:
     return (b.kind,)
 
 
+ROMAN = re.compile(r"[IVXLCDM]+\.?")
+
+
 def _has_letters(text: str) -> bool:
     return any(ch.isalpha() for ch in text)
+
+
+def _needs_translation(text: str) -> bool:
+    """Ці мусіць тэкст змяніцца ў перакладзе: рымская лічба раздзела (II, IV.) — не мусіць."""
+    return _has_letters(text) and not ROMAN.fullmatch(text.strip())
 
 
 def note_kinds(source: list[Block], translation: list[Block], kinds: dict[str, str],
@@ -142,7 +151,7 @@ def check(source: list[Block], translation: list[Block],
                                                   f"пачні яе з «{marks['translator']}»"))
         if t.orig_hash and t.orig_hash != short_hash(s):
             out.append(Finding("warning", t.id, "арыгінал змяніўся пасля перакладу — правер блок"))
-        if t.body and t.text == s.text and _has_letters(s.text) and s.kind != "image":
+        if t.body and t.text == s.text and _needs_translation(s.text) and s.kind != "image":
             out.append(Finding("warning", t.id, "тэкст арыгінала без перакладу"))
     for msg in problems(translation):
         block, _, text = msg.partition(": ")
