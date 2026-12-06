@@ -19,6 +19,7 @@
 """
 from __future__ import annotations
 
+import bisect
 import difflib
 import io
 import re
@@ -162,15 +163,39 @@ def page_paras(n: int, lines: list[Line], body: float) -> list[Para]:
     gaps = [a.y - b.y for a, b in zip(main, main[1:]) if a.y > b.y]
     step = statistics.median(gaps) if gaps else body * 1.5
 
+    # радкі тэксту на ўсю шырыню (і кеглем каля асноўнага) — мера мясцовага кегля
+    wide = [i for i, ln in enumerate(main)
+            if abs(ln.x1 - ln.x0) > (right - left) - body * 2 and abs(ln.size - body) < body * 0.3]
+    wide_sizes = [main[i].size for i in wide]
+    # кегль плыве (скан): радкі на ўсю шырыню розныя па кеглі
+    drift = bool(wide_sizes) and max(wide_sizes) - min(wide_sizes) > body * 0.05
+
     paras: list[Para] = []
     prev, prev_short = None, True
-    for ln in main:
+    for i, ln in enumerate(main):
         if ln.rtl:
             indent, short = right - ln.x1, ln.x0 - left
         else:
             indent, short = ln.x0 - left, right - ln.x1
-        # радок на ўсю шырыню — не загаловак, нават калі OCR даў яму большы кегль
-        heading = ln.size > body * 1.15 and indent + short > body * 4
+        # кегль параўноўваецца з суседнімі радкамі на ўсю шырыню (загалоўкі побач яго не
+        # падымаюць): на скане ён плыве прыступкамі, і кароткі радок унізе можа выйсці
+        # большым за кегль старонкі — бярэцца большы з кегляў вышэй і ніжэй
+        k = bisect.bisect_left(wide, i)
+        above = wide_sizes[max(0, k - 3):k]
+        below = wide_sizes[k + (k < len(wide) and wide[k] == i):][:3]
+        local = max([body] + [statistics.median(s) for s in (above, below) if s])
+        # радок на ўсю шырыню — не загаловак, нават калі OCR даў яму большы кегль;
+        # і перад загалоўкам ёсць прастора: радок верша ці канец абзаца стаяць шчыльна
+        if prev is None or prev.y <= ln.y:
+            # першы радок старонкі ці новай калонкі: на скане з дрэйфам — толькі выразна большы
+            spaced = not drift or ln.size > local * 1.3
+        elif paras[-1].kind == "heading" and abs(ln.size - prev.size) <= 1:
+            spaced = True   # другі радок загалоўка ідзе шчыльна за першым (доўгі шэраг — гл. ніжэй)
+        else:
+            # чым выразней большы кегль, тым меншай прасторы перад ім досыць — але не на
+            # скане з дрэйфам, дзе кегль OCR ненадзейны
+            spaced = prev.y - ln.y > step * 1.45 - (0 if drift else ln.size - local)
+        heading = ln.size > local * 1.15 and indent + short > body * 4 and spaced
         kind = "heading" if heading else "paragraph"
         centered = indent > body * 3 and abs((right - ln.x1) - (ln.x0 - left)) < body * 2
         new = (prev is None or kind != paras[-1].kind or kind == "heading" and abs(ln.size - prev.size) > 1
@@ -185,6 +210,7 @@ def page_paras(n: int, lines: list[Line], body: float) -> list[Para]:
         prev = ln
     if paras:
         paras[-1].ends_short = prev_short
+    demote_runs(paras, step)
     for i, ln in enumerate(foot):
         starts = NOTE_MARK_RE.match(ln.text) or (i > 0 and foot[i - 1].y - ln.y > step * 1.4)
         if i == 0 or starts:
@@ -193,6 +219,31 @@ def page_paras(n: int, lines: list[Line], body: float) -> list[Para]:
             paras[-1].lines.append(ln)
     return paras
 
+
+
+def demote_runs(paras: list[Para], step: float):
+    """Шэраг «загалоўкаў» аднаго кегля — верш ці тэкст з дрэйфам кегля, а не загаловак.
+
+    Шэраг — загалоўкі запар, шчыльна адзін за адным і таго ж кегля. Ён застаецца
+    загалоўкам, калі ў ім да 3 радкоў і за ім не ідзе шчыльна радок таго ж кегля.
+    """
+    def tight(a: Line, b: Line) -> bool:
+        return abs(a.size - b.size) <= 0.5 and 0 < a.y - b.y <= step * 1.2
+
+    i = 0
+    while i < len(paras):
+        if paras[i].kind != "heading":
+            i += 1
+            continue
+        j = i + 1
+        while j < len(paras) and paras[j].kind == "heading" and tight(paras[j - 1].lines[-1], paras[j].lines[0]):
+            j += 1
+        lines = sum(len(p.lines) for p in paras[i:j])
+        follows = j < len(paras) and paras[j].kind == "paragraph" and tight(paras[j - 1].lines[-1], paras[j].lines[0])
+        if lines > 3 or follows:
+            for p in paras[i:j]:
+                p.kind = "paragraph"
+        i = j
 
 
 def link_notes(n: int, touched: list[Block], notes: list[str], blocks: list[Block]):
