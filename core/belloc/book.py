@@ -172,6 +172,9 @@ def validate(raw: dict) -> list[str]:
         errors.append("няма «original» (файл арыгінала ў local/books/<id>/original/ або https://…)")
     elif re.match(r"[a-z][a-z0-9+.-]*://", raw["original"], re.I) and not raw["original"].startswith("https://"):
         errors.append("«original»: адрас — толькі https://")
+    ocr = raw.get("ocr")
+    if ocr is not None and not (isinstance(ocr, str) and re.fullmatch(r"[a-z_]{3,}(\+[a-z_]{3,})*", ocr)):
+        errors.append("«ocr» — код мовы Tesseract: «heb», «heb+eng»")
     url = raw.get("original_url")
     if url is not None and not (isinstance(url, str) and url.startswith("https://")):
         errors.append("«original_url» — толькі https://")

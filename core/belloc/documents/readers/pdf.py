@@ -279,6 +279,8 @@ def link_notes(n: int, touched: list[Block], notes: list[str], blocks: list[Bloc
 
 def _ocr_page(page, lang: str) -> str:
     """Распазнае найбольшую выяву старонкі праз tesseract."""
+    if not re.fullmatch(r"[a-z_]{3,}(\+[a-z_]{3,})*", lang):
+        raise ValueError(f"ocr — код мовы Tesseract («heb», «heb+eng»): {lang!r}")
     exe = shutil.which("tesseract")
     if not exe or not page.images:
         return ""

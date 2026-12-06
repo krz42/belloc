@@ -20,6 +20,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import io
 import os
 import uuid
 import zipfile
@@ -234,7 +235,7 @@ def render(ms: Manuscript, cover: bytes | None = None, cover_type: str = "image/
     """
     ms.check()
     numbers = ms.note_numbers()
-    images = ms.images()
+    images, convert = _core_images(ms.images())
     modified = (modified or dt.datetime.now(dt.timezone.utc)).astimezone(dt.timezone.utc)
     if not identifier:
         identifier = "urn:uuid:" + str(uuid.uuid5(uuid.NAMESPACE_URL,
@@ -312,7 +313,8 @@ def render(ms: Manuscript, cover: bytes | None = None, cover_type: str = "image/
         manifest.append((f"font{n}", "fonts/" + f.file, "font/ttf", ""))
     for n, (src, name) in enumerate(sorted(images.items(), key=lambda x: x[1]), 1):
         with open(ms.image_path(src), "rb") as f:
-            files["OEBPS/" + name] = f.read()
+            data = f.read()
+        files["OEBPS/" + name] = _to_png(data) if src in convert else data
         ext = os.path.splitext(name)[1].lower()
         manifest.append((f"img{n}", name, MEDIA.get(ext, "application/octet-stream"), ""))
     files["OEBPS/content.opf"] = _opf(ms, manifest, spine, identifier, modified).encode("utf-8")
@@ -322,6 +324,39 @@ def render(ms: Manuscript, cover: bytes | None = None, cover_type: str = "image/
         '  <rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>'
         '</rootfiles>\n</container>\n').encode("utf-8")
     return files
+
+
+def _core_images(images: dict[str, str]) -> tuple[dict[str, str], set[str]]:
+    """Выявы не з асноўных тыпаў EPUB (TIFF, BMP, AVIF…) → PNG: інакш EPUB несапраўдны.
+
+    Вяртае новыя імёны і src, якія трэба канвертаваць.
+    """
+    out, convert = dict(images), set()
+    used = {n.lower() for n in images.values()}
+    for src, name in images.items():
+        stem, ext = os.path.splitext(name)
+        if ext.lower() in MEDIA:
+            continue
+        new, i = f"{stem}.png", 1
+        while new.lower() in used:
+            i += 1
+            new = f"{stem}-{i}.png"
+        used.add(new.lower())
+        out[src] = new
+        convert.add(src)
+    return out, convert
+
+
+def _to_png(data: bytes) -> bytes:
+    from PIL import Image
+
+    with Image.open(io.BytesIO(data)) as im:
+        im.seek(0)                                   # TIFF з некалькімі старонкамі — першая
+        if im.mode not in ("RGB", "RGBA", "L", "LA", "P"):
+            im = im.convert("RGBA" if "A" in im.getbands() else "RGB")
+        buf = io.BytesIO()
+        im.save(buf, format="PNG")
+    return buf.getvalue()
 
 
 def write(ms: Manuscript, path: str, **opts) -> str:

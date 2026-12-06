@@ -205,6 +205,18 @@ class BookOriginalUrlTest(unittest.TestCase):
         raw = dict(META, original="https://example.com/a", original_url="https://example.com/a.pdf")
         self.assertTrue(any("«original_url»" in e for e in books.validate(raw)))
 
+    def test_validate_ocr(self):
+        # «ocr» ідзе ў каманду tesseract -l: толькі коды моў
+        for good in ("heb", "heb+eng", "chi_sim"):
+            with self.subTest(ocr=good):
+                self.assertFalse(any("«ocr»" in e for e in books.validate(dict(META, original="a.pdf", ocr=good))))
+        for bad in ("", "he", "heb --psm 6", "-l", ["heb"], "HEB"):
+            with self.subTest(ocr=bad):
+                self.assertTrue(any("«ocr»" in e for e in books.validate(dict(META, original="a.pdf", ocr=bad))))
+        from belloc.documents.readers import pdf
+        with self.assertRaises(ValueError):
+            pdf._ocr_page(None, "heb --psm 6")
+
 
 if __name__ == "__main__":
     unittest.main()

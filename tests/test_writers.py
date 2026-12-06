@@ -211,6 +211,28 @@ class EpubTest(WritersBase):
         epub.write(self.ms, path, modified=DATE, **opts)
         return path
 
+    def test_tiff_becomes_png(self):
+        # TIFF, BMP, AVIF — не асноўныя тыпы EPUB: без канверсіі EPUB несапраўдны
+        from PIL import Image
+        buf = io.BytesIO()
+        Image.new("RGB", (2, 2), "red").save(buf, format="TIFF")
+        with open(os.path.join(self.root, "images", "scan.tif"), "wb") as f:
+            f.write(buf.getvalue())
+        text = "<!-- p1 -->\n![Скан старонкі выдання](images/scan.tif)\n"
+        ms = writers.Manuscript(META, [("ch01", documents.parse(text))], self.root)
+        path = os.path.join(self.root, "scan.epub")
+        epub.write(ms, path, modified=DATE)
+        with zipfile.ZipFile(path) as z:
+            names = z.namelist()
+            self.assertIn("OEBPS/images/scan.png", names)
+            self.assertNotIn("OEBPS/images/scan.tif", names)
+            self.assertTrue(z.read("OEBPS/images/scan.png").startswith(b"\x89PNG"))
+            opf = z.read("OEBPS/content.opf").decode("utf-8")
+            self.assertIn('href="images/scan.png" media-type="image/png"', opf)
+            self.assertNotIn("octet-stream", opf)
+            self.assertIn('src="images/scan.png"', "".join(
+                z.read(n).decode("utf-8") for n in names if n.endswith(".xhtml")))
+
     def test_container(self):
         with zipfile.ZipFile(self.build()) as z:
             first = z.infolist()[0]
