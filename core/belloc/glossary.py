@@ -162,16 +162,37 @@ def _wiki_names() -> set[str]:
     return {wiki.norm(re.sub(r"\s*\([^)]*\)$", "", e["be"])) for e in entries.values() if e.get("be")}
 
 
-def pravapis_todo(data: dict, wiki_names: set[str] | None = None
-                  ) -> list[tuple[str, str, str, list[str]]]:
+def _common_words(words: set[str]) -> set[str]:
+    """Тыя з words (ніжні рэгістр), што ёсць у беларускім слоўніку local/dicts/be_BY.
+
+    Слоўніка няма (не спампаваны) або няма чым яго чытаць — пусты набор: спіс правапісу
+    тады проста шырэйшы.
+    """
+    from . import dicts
+    if not words or not os.path.exists(dicts.path("be_BY.dic")):
+        return set()
+    try:
+        from .lint import hunspell_unknown
+        return words - hunspell_unknown(words, dicts.path("be_BY"))
+    except (SystemExit, OSError):
+        return set()
+
+
+def pravapis_todo(data: dict, wiki_names: set[str] | None = None,
+                  common: set[str] | None = None) -> list[tuple[str, str, str, list[str]]]:
     """Назвы, дзе спрацаваў шаблон правапісу і рашэння яшчэ няма: [(секцыя, арыгінал, bel, пункты)].
 
     Назва — bel з вялікай літары. Рашэнне — "pravapis:§…" або be.wikipedia у sources,
-    або такая назва беларускага артыкула ў dicts/wikipedia.json.
+    або такая назва беларускага артыкула ў dicts/wikipedia.json. Агульныя словы ў назве
+    (Майстэрня, Тэатр — ёсць у слоўніку be_BY) шаблоны літар не глядзяць.
     """
     from .wiki import norm
     if wiki_names is None:
         wiki_names = _wiki_names()
+    if common is None:
+        common = _common_words({p.lower() for _, entries in sections(data) for info in entries.values()
+                                if isinstance(info, dict) and isinstance(info.get("bel"), str)
+                                for p in pravapis.parts(info["bel"])})
     out = []
     for sec, entries in sections(data):
         for en, info in entries.items():
@@ -187,7 +208,7 @@ def pravapis_todo(data: dict, wiki_names: set[str] | None = None
             if norm(bel) in wiki_names:
                 continue
             refs: list[str] = []
-            for _, rs, _ in pravapis.check(bel):
+            for _, rs, _ in pravapis.check(bel, common):
                 refs += [r for r in rs if r not in refs]
             if refs:
                 out.append((sec, en, bel, refs))

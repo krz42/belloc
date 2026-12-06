@@ -15,7 +15,8 @@ from belloc import glossary, pravapis  # noqa: E402
 # Прыклады — з тэксту саміх Правілаў: тое, што шаблон мусіць назваць, і тое, што не.
 EXAMPLES = {
     "д/т": (["Дадэ", "Дэфо", "Тэкерэй", "Тэрэза", "Аль-Ды", "Дыяна", "Родыён", "Атыла", "Матыльда"],
-            ["Дзяніс", "Гаіці", "Цюмень", "Святы Пасад", "Індыя", "Залатыя Вароты", "Малады"]),
+            ["Дзяніс", "Гаіці", "Цюмень", "Святы Пасад", "Індыя", "Залатыя Вароты", "Малады",
+             "Здзіўлены грандыс", "Кражысты жэстраль"]),
     "падвоеныя": (["Ганна", "Жанна", "Мекка", "Наталля"], ["Ала", "Ніца", "Адэса"]),
     "-е на канцы": (["Мерыме", "Душанбе"], ["Мерымэ", "Душанбэ", "Філе", "Піке"]),
     "іа/іо": (["Адрыана", "Біолаг"], ["Марыя", "Іосіф", "Іаан"]),
@@ -24,10 +25,11 @@ EXAMPLES = {
                        ["Гарыбальдзі", "Мюлер", "Б’ёрн"]),
     "-дт": (["Гумбальдт"], ["Гумбальт", "Шміт"]),
     "Ў на пачатку": (["Ўрал", "Джо Ўайлд"], ["Урал", "Узда"]),
-    "часціцы": (["Людвіг ван Бетховен", "Лопэ дэ Вега", "Ла-Манш"], ["Ванда", "Дарэмна"]),
+    "часціцы": (["Людвіг ван Бетховен", "Лопэ дэ Вега", "Ла-Манш"],
+                ["Ванда", "Дарэмна", "Імунітэт да X", "Схільнасць да …"]),
     "аль-, эд-": (["Амад эд-Дзін", "Махамед эль-Куні"], ["Альбіна", "Эдуард"]),
     "Мак-, Ібн": (["Мак-Кінлі", "Ібн Сіна", "Д’Артаньян", "Д'Артаньян", "О’Генры"],
-                  ["Макбет", "Санта", "Пад’ёмны Мост"]),
+                  ["Макбет", "Санта", "Пад’ёмны Мост", "Д'ябал", "Д’ябальская Вежа"]),
 }
 
 
@@ -102,15 +104,15 @@ class GlossaryTest(unittest.TestCase):
         return {"characters": {"Al-Di": {"bel": "Аль-Ды", **entry}}}
 
     def test_listed_without_decision(self):
-        todo = glossary.pravapis_todo(self.data(), wiki_names=set())
+        todo = glossary.pravapis_todo(self.data(), wiki_names=set(), common=set())
         self.assertEqual(todo, [("characters", "Al-Di", "Аль-Ды", ["12.7", "25.2"])])
 
     def test_decision_in_sources(self):
         for src in ("pravapis:§12.7", "https://be.wikipedia.org/wiki/X"):
-            self.assertEqual(glossary.pravapis_todo(self.data(sources=[src]), wiki_names=set()), [])
+            self.assertEqual(glossary.pravapis_todo(self.data(sources=[src]), wiki_names=set(), common=set()), [])
 
     def test_wiki_dictionary_counts(self):
-        self.assertEqual(glossary.pravapis_todo(self.data(), wiki_names={"аль-ды"}), [])
+        self.assertEqual(glossary.pravapis_todo(self.data(), wiki_names={"аль-ды"}, common=set()), [])
 
     def test_wiki_title_without_disambiguation(self):
         from unittest import mock
@@ -123,9 +125,14 @@ class GlossaryTest(unittest.TestCase):
         with mock.patch.object(pravapis, "available", return_value=False):
             self.assertEqual(glossary.validate(self.data(sources=["pravapis:§12.9"])), [])
 
+    def test_common_words_skipped(self):
+        data = {"places": {"a": {"bel": "Оперны Тэатр"}, "b": {"bel": "Тэатр Дэсандра"}}}
+        todo = glossary.pravapis_todo(data, wiki_names=set(), common={"тэатр", "оперны"})
+        self.assertEqual([en for _, en, _, _ in todo], ["b"])
+
     def test_only_names(self):
         data = {"terms": {"x": {"bel": "тэлефон"}, "y": {"bel": "гл. x"}, "z": {"bel": ""}}}
-        self.assertEqual(glossary.pravapis_todo(data, wiki_names=set()), [])
+        self.assertEqual(glossary.pravapis_todo(data, wiki_names=set(), common=set()), [])
 
     def test_validate_sources(self):
         self.assertEqual(glossary.validate(self.data(sources=["pravapis:§12.7"])), [])
