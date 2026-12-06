@@ -271,6 +271,48 @@ class ScanHeadingsTest(unittest.TestCase):
         heads = [p.text for p in page_paras(1, lines, 10) if p.kind == "heading"]
         self.assertEqual(heads, ["II"])
 
+    @staticmethod
+    def heads(lines):
+        from belloc.documents.readers.pdf import page_paras
+        return [p.text for p in page_paras(1, lines, 10) if p.kind == "heading"]
+
+    @staticmethod
+    def make(spec):
+        """[(тэкст, x0, x1, кегль, прастора)] → радкі зверху ўніз."""
+        from belloc.documents.readers.pdf import Line
+        y, out = 800, []
+        for text, x0, x1, size, gap in spec:
+            y -= gap
+            out.append(Line(text, x0, x1, y, size, False))
+        return out
+
+    def test_top_of_page_heading_clean_pdf(self):
+        body = [("Body " * 12, 0, 300, 10, 15)] * 5
+        self.assertEqual(self.heads(self.make([("Section", 120, 180, 12, 0)] + body)), ["Section"])
+
+    def test_two_line_heading(self):
+        body = [("Body " * 12, 0, 300, 10, 15)] * 4
+        spec = body + [("Long section", 100, 200, 14, 35), ("title here", 110, 190, 14, 17)] + body
+        # кожны радок загалоўка — асобны блок (так было і да гэтай праўкі); абодва — загалоўкі
+        self.assertEqual(self.heads(self.make(spec)), ["Long section", "title here"])
+
+    def test_drifted_stanza_break_is_not_heading(self):
+        body = [("Body " * 12, 0, 300, 10, 15)] * 3
+        stanza = [("verse line", 80, 220, 11.8, 15)] * 4
+        spec = body + stanza + [("verse line", 80, 220, 11.8, 30)] + stanza
+        self.assertEqual(self.heads(self.make(spec)), [])
+
+    def test_new_column_heading(self):
+        col = [("Body " * 12, 0, 300, 10, 15)] * 5
+        spec = col + [("Right", 120, 180, 12, -100)] + col
+        self.assertEqual(self.heads(self.make(spec)), ["Right"])
+
+    def test_large_full_width_title_does_not_raise_reference(self):
+        body = [("Body " * 12, 0, 300, 10, 15)] * 5
+        # радок на ўсю шырыню загалоўкам не бывае; але і мясцовы кегль ён не падымае
+        spec = [("A big title across", 0, 300, 16, 0), ("Subtitle", 110, 190, 13, 25)] + body
+        self.assertEqual(self.heads(self.make(spec)), ["Subtitle"])
+
 
 @unittest.skipUnless(HAS_PDF, "патрэбны extra books: pdfminer.six, pypdf, typst")
 class PdfTest(TempDir):
