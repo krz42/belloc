@@ -120,7 +120,7 @@ def source(ms: Manuscript, cover: str = "", fonts: list[str] | None = None,
         f"date: datetime(year: {date.year}, month: {date.month}, day: {date.day}))",
         f'#set text(lang: "be", size: 10.5pt{font})',
         f"#set page(width: {PAGE['width']}, height: {PAGE['height']}, margin: {PAGE['margin']})",
-        "#set par(justify: true, first-line-indent: 1.2em, spacing: 0.65em)",
+        "#set par(justify: true, first-line-indent: (amount: 1.2em, all: true), spacing: 0.65em)",   # водступ і пасля загалоўка
         "#show heading: set align(center)",
         "#show heading: set text(weight: \"regular\")",
         *([f"#show heading: set text(font: {title_font})"] if title_font else []),
@@ -147,7 +147,7 @@ def source(ms: Manuscript, cover: str = "", fonts: list[str] | None = None,
         d = ", dir: rtl" if is_rtl(lang) else ""
         title.append(f"#v(1fr)\n#text(lang: {string(lang)}{d})[{esc(meta['original_title'])}]"
                      f"#linebreak()#text(lang: {string(lang)}{d})[{esc(author.get('name', ''))}]\n#v(2em)")
-    body.append("#page(numbering: none)[#set align(center)\n" + "\n".join(title) + "]")
+    body.append("#page(numbering: none)[#set align(center)\n#set par(first-line-indent: 0pt)\n" + "\n".join(title) + "]")
     body.append('#set page(numbering: "1", number-align: center)')
     for i, (part, blocks) in enumerate(ms.parts):
         if i:
