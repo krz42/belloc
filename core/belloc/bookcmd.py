@@ -8,7 +8,11 @@
     split    _all.md → source/<частка>.md па units з book.json (без новага чытання
              арыгінала) + нарыхтоўкі translation/<частка>.md, калі іх яшчэ няма
     check    book.json і кожная пара «арыгінал — пераклад» (documents.translation);
-             --stamp — паставіць хэш арыгінала перакладзеным блокам
+             --stamp — паставіць хэш арыгінала перакладзеным блокам; папярэджвае пра
+             месцы гласарыя без праверкі (glossary.unverified)
+    facts    рэестр фактаў local/books/<id>/facts.json (facts.py): адзінка — «<частка>/<блок>»
+             (ch02/p69), кантэкст — блок арыгінала і перакладу; --pending — толькі
+             непацверджаныя і састарэлыя
     lint     пары для лінтэра → build/pairs.json, build/mono.json → build/lint_report.md
     build    MD, EPUB, PDF у local/books/<id>/build/: шрыфты з «fonts» (Google Fonts,
              з праверкай пакрыцця; у EPUB — падмноства шрыфтоў для іўрыту і іншых
@@ -266,7 +270,48 @@ def check(book: books.Book, stamp: bool = False, quiet: bool = False) -> int:
             for f in found:
                 _say(f"{uid}/{f} [{'памылка' if f.level == 'error' else 'папярэджанне'}]")
     _say(f"перакладзена блокаў: {done} з {total}; памылак: {n_err}")
+    _unverified_places(book, quiet)
     return 1 if n_err else 0
+
+
+def _unverified_places(book: books.Book, quiet: bool = False) -> int:
+    """Папярэджанні: месцы гласарыя без "status": "verified" і "sources"."""
+    from belloc import glossary
+    todo = glossary.unverified(glossary.load_layers(book.glossaries))
+    if todo and not quiet:
+        for en, bel in todo:
+            _say(f"glossary: месца без праверкі — {en} → {bel or '—'} [папярэджанне]")
+    if todo:
+        _say(f"месцаў без праверкі: {len(todo)} (крыніца і status verified у гласарыі, гл. docs/new-book.md)")
+    return len(todo)
+
+
+def _block_text(block) -> str:
+    return "\n".join([block.body, *(n.text for n in block.notes)]).strip()
+
+
+def facts_units(book: books.Book) -> dict[str, tuple[str | None, str]]:
+    """Блокі кнігі як адзінкі рэестра фактаў: «<частка>/<блок>» → (арыгінал, пераклад).
+
+    Арыгінал — з local/books/<id>/source/; без extract яго няма — None, і
+    source_quote не правяраецца (як у гульняў).
+    """
+    import sys
+    out = {}
+    missing = False
+    for u in book.units:
+        uid = u["id"]
+        tr = book.translation(uid)
+        if not os.path.isfile(tr):
+            continue
+        src_path = book.source(uid)
+        src = {b.id: _block_text(b) for b in documents.load(src_path)} if os.path.isfile(src_path) else None
+        missing |= src is None
+        for b in documents.load(tr):
+            out[f"{uid}/{b.id}"] = (src.get(b.id) if src is not None else None, _block_text(b))
+    if missing:
+        print("арыгінала няма (спачатку extract) — source_quote не правяраецца", file=sys.stderr)
+    return out
 
 
 def lint(book: books.Book, extra: list[str]) -> int:
@@ -442,12 +487,13 @@ def run_epubcheck(path: str) -> int:
 
 def add_parser(sub):
     import argparse
-    p = sub.add_parser("book", help="кнігі: new, extract, split, check, lint, build", description=__doc__,
+    p = sub.add_parser("book", help="кнігі: new, extract, split, check, lint, build, facts", description=__doc__,
                        formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("action", choices=["new", "extract", "split", "check", "lint", "build"])
+    p.add_argument("action", choices=["new", "extract", "split", "check", "lint", "build", "facts"])
     p.add_argument("book", help="імя ў books/ або шлях (new — id кнігі «прозвішча-кніга»)")
     p.add_argument("--original", help="new: файл арыгінала або https://…")
     p.add_argument("--stamp", action="store_true", help="check: хэш арыгінала перакладзеным блокам")
+    p.add_argument("--pending", action="store_true", help="facts: без пацверджаных і свежых")
     p.add_argument("--only", help="build: фарматы праз коску (md,epub,pdf)")
     p.add_argument("--draft", action="store_true", help="build: і з памылкамі праверкі")
     p.add_argument("--epubcheck", action="store_true", help="build: праверыць EPUB праз epubcheck")
@@ -469,6 +515,9 @@ def run(args, extra: list[str]) -> int:
         return check(book, args.stamp)
     if args.action == "lint":
         return lint(book, extra)
+    if args.action == "facts":
+        from belloc import facts
+        return facts.run(book.local_path("facts.json"), lambda: facts_units(book), args.pending)
     only = [x.strip() for x in args.only.split(",")] if args.only else None
     return build(book, only, args.draft, args.epubcheck)
 

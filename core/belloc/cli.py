@@ -27,7 +27,7 @@
   catalog    пакет перакладу для лаўнчара + запіс у catalog/catalog.json і подпіс (catalog.py)
 
 Кнігі (books/<кніга>/book.json; падрабязна — docs/new-book.md):
-  book new|extract|split|check|lint|build <кніга>  гл. `python -m belloc book -h`, bookcmd.py
+  book new|extract|split|check|lint|build|facts <кніга>  гл. `python -m belloc book -h`, bookcmd.py
 
 Без гульні:
   list                  спіс гульняў

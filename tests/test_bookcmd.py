@@ -117,6 +117,39 @@ class BookCmdTest(unittest.TestCase):
         quiet(bookcmd.split, self.book)
         self.assertIn("Першы абзац", read(self.book.translation("ch1")))
 
+    def test_check_warns_unverified_places(self):
+        quiet(bookcmd.extract, self.book)
+        self.translate()
+        with open(os.path.join(self.dir, "glossary.json"), "w", encoding="utf-8") as f:
+            json.dump({"places": {
+                "Motele": {"bel": "Моталь"},
+                "Pinsk": {"bel": "Пінск", "status": "verified", "sources": ["https://be.wikipedia.org/wiki/Пінск"]},
+            }}, f, ensure_ascii=False)
+        code, out = quiet(bookcmd.check, self.book)
+        self.assertEqual(code, 0, out)                  # папярэджанне, не памылка
+        self.assertIn("месца без праверкі — Motele → Моталь", out)
+        self.assertNotIn("Pinsk", out)
+        self.assertIn("месцаў без праверкі: 1", out)
+
+    def test_facts_units_and_run(self):
+        from belloc import facts
+        quiet(bookcmd.extract, self.book)
+        self.translate()
+        units = bookcmd.facts_units(self.book)
+        self.assertEqual(units["ch1/p2"], ("First paragraph.[^1]\nA note.", "Першы абзац.[^1]\nЗаўвага."))
+        record = {"unit": "ch1/p2", "kind": "place", "claim": "якое месца", "status": "confirmed",
+                  "sources": ["https://example.org"], "source_quote": "First paragraph",
+                  "translation_quote": "Першы абзац"}
+        with open(self.book.local_path("facts.json"), "w", encoding="utf-8") as f:
+            json.dump([record], f, ensure_ascii=False)
+        code, _ = quiet(facts.run, self.book.local_path("facts.json"), lambda: bookcmd.facts_units(self.book), False)
+        self.assertEqual(code, 0)
+        record["translation_quote"] = "Іншы абзац"     # пераклад змяніўся — запіс састарэлы
+        with open(self.book.local_path("facts.json"), "w", encoding="utf-8") as f:
+            json.dump([record], f, ensure_ascii=False)
+        code, _ = quiet(facts.run, self.book.local_path("facts.json"), lambda: bookcmd.facts_units(self.book), False)
+        self.assertEqual(code, 1)
+
     def test_check_without_source(self):
         with self.assertRaises(SystemExit) as cm:
             quiet(bookcmd.check, self.book)
