@@ -64,6 +64,11 @@
     "https://be.wikipedia.org/wiki/Аляксандр_Поўп"
    ],
    "status": "verified"
+  },
+  "Fannie": {
+   "bel": "Фані",
+   "gender": "ж",
+   "note": "сястра апавядальніцы; нескланяльнае; «Fannie and I» — «мы з Фані»"
   }
  },
  "places": {
@@ -91,15 +96,16 @@
    "sources": [
     "https://be.wikipedia.org/wiki/Даўгаўпілс"
    ],
-   "note": "тагачасная назва; цяпер Даўгаўпілс (Латвія), зноска"
+   "note": "тагачасная назва; цяпер Даўгаўпілс (Латвія), зноска ў ch03-a"
   },
   "Verzbolovo": {
    "bel": "Вярбілава",
    "status": "verified",
    "sources": [
-    "https://be.wikipedia.org/wiki/Вярбілава_(горад)"
+    "https://be.wikipedia.org/wiki/Вярбілава_(горад)",
+    "https://en.wikipedia.org/wiki/Kybartai"
    ],
-   "note": "памежная станцыя; цяпер Вірбаліс (Літва), зноска"
+   "note": "расійская памежная станцыя каля Кібартаў, названая ад мястэчка Вярбілава (цяпер Вірбаліс, Літва); зноска ў ch03-a"
   },
   "Keebart": {
    "bel": "Кібарты",
@@ -107,7 +113,7 @@
    "sources": [
     "https://be.wikipedia.org/wiki/Кібарты"
    ],
-   "note": "цяпер Кібартай (Літва), зноска"
+   "note": "тады вёска побач са станцыяй Вярбілава; цяпер горад Кібартай (Літва), зноска ў ch03-b"
   },
   "Eidtkunen": {
    "bel": "Эйдкунен",
@@ -115,7 +121,7 @@
    "sources": [
     "https://www.wikidata.org/wiki/Q655358"
    ],
-   "note": "нямецкая памежная станцыя (Eydtkuhnen); цяпер Чарнышэўскае, Калінінградская вобл. (Расія), зноска"
+   "note": "нямецкая памежная станцыя (Eydtkuhnen); цяпер Чарнышэўскае, Калінінградская вобл. (Расія), зноска ў ch03-a"
   },
   "Berlin": {
    "bel": "Берлін",
@@ -144,6 +150,21 @@
    "sources": [
     "https://be.wikipedia.org/wiki/Дзвіна"
    ]
+  },
+  "Nemetzkaya ulitza": {
+   "bel": "Нямецкая вуліца",
+   "alt": [
+    "Nemetzka yah Ulitza"
+   ],
+   "status": "verified",
+   "sources": [
+    "https://www.wikidata.org/wiki/Q4471700"
+   ],
+   "note": "у Вільні"
+  },
+  "Hospitalnayah Ulitza": {
+   "bel": "Шпітальная вуліца",
+   "note": "у Вільні, дзе жыў дзядзька; па сэнсе (польск. Szpitalna); магчыма, цяпер Ligoninės g. (Q115057987) — не пацверджана"
   }
  },
  "terms": {
@@ -202,6 +223,25 @@
     "https://be.wikipedia.org/wiki/Тысяча_і_адна_ноч"
    ],
    "status": "verified"
+  },
+  "horsecar": {
+   "bel": "конка",
+   "alt": [
+    "конкі"
+   ]
+  },
+  "droskies": {
+   "bel": "дрожкі"
+  },
+  "copeiky": {
+   "bel": "капейкі"
+  },
+  "mujik": {
+   "bel": "мужык"
+  },
+  "first signal": {
+   "bel": "першы званок",
+   "note": "адпраўленне цягніка на расійскіх вакзалах абвяшчалі званкамі"
   }
  }
 }
