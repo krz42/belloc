@@ -40,6 +40,15 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Agriculture in the Russian Empire": {
+   "be": null,
+   "ru": null,
+   "desc": "",
+   "qid": "Q4694099",
+   "type": "agriculture by country or territory",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Aharon of Karlin (I)": {
    "be": "Аарон з Карліна (I)",
    "ru": "Перлов, Аарон",
@@ -499,6 +508,15 @@
    "type": "city of raion subordinance",
    "note": "",
    "checked": "2026-12-06"
+  },
+  "en:Droshky": {
+   "be": null,
+   "ru": null,
+   "desc": "Russian carriage",
+   "qid": "Q535863",
+   "type": "type of vehicle",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Dubno": {
    "be": "Дубна (Украіна)",
@@ -1952,6 +1970,15 @@
    "note": "",
    "checked": "2026-12-07"
   },
+  "en:Vilnius railway station": {
+   "be": null,
+   "ru": "Вильнюс (станция)",
+   "desc": "Railway station in Vilnius, Lithuania",
+   "qid": "Q453936",
+   "type": "railway station",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Virbalis": {
    "be": "Вярбілава (горад)",
    "ru": "Вирбалис",
@@ -2093,6 +2120,7 @@
   "en:chachapoya": "en:Chachapoya culture",
   "en:chachapoyan": "en:Chachapoya culture",
   "en:chachapoyas": "en:Chachapoyas, Peru",
+  "en:drozhky": "en:Droshky",
   "en:fallen angels": "en:Fallen angel",
   "en:gizeh": "en:Giza",
   "en:great pyramid": "en:Great Pyramid of Giza",
@@ -2107,6 +2135,7 @@
   "en:lira": "en:Italian lira",
   "en:lire": "en:Italian lira",
   "en:mussolini": "en:Benito Mussolini",
+  "en:muzhik": "en:Agriculture in the Russian Empire",
   "en:mvsn": "en:Blackshirts",
   "en:nesvizh": "en:Nyasvizh",
   "en:piastre": "en:Egyptian pound",
