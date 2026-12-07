@@ -423,6 +423,15 @@
    "note": "",
    "checked": "2026-12-07"
   },
+  "en:Chistopol": {
+   "be": "Чыстапаль",
+   "ru": "Чистополь",
+   "desc": "Town in the Republic of Tatarstan, Russia",
+   "qid": "Q198102",
+   "type": "city or town",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Christmas": {
    "be": "Нараджэнне Хрыстова",
    "ru": "Рождество Христово",
@@ -1174,6 +1183,15 @@
    "sex": "ж",
    "note": "у Indiana Jones — Хенткаўэс",
    "checked": "2026-11-11"
+  },
+  "en:Kherson": {
+   "be": "Херсон",
+   "ru": "Херсон",
+   "desc": "City in Kherson Oblast, Ukraine",
+   "qid": "Q156732",
+   "type": "city in Ukraine",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Khufu": {
    "be": "Хеопс",
@@ -2530,6 +2548,15 @@
    "qid": "Q4471700",
    "type": "street",
    "be_label": "Вуліца Вокіечу",
+   "note": "",
+   "checked": "2026-12-07"
+  },
+  "en:Volga": {
+   "be": "Волга",
+   "ru": "Волга",
+   "desc": "River in Russia; longest river in Europe",
+   "qid": "Q626",
+   "type": "river",
    "note": "",
    "checked": "2026-12-07"
   },

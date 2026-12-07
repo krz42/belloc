@@ -251,6 +251,24 @@
     "Rebecca": {
       "bel": "Рэвека",
       "gender": "ж"
+    },
+    "Hannah Hayye": {
+      "bel": "Хана Хае",
+      "gender": "ж",
+      "note": "Хае нескланяльнае"
+    },
+    "Solomon": {
+      "bel": "Саламон",
+      "gender": "м"
+    },
+    "Katrina Petrovna": {
+      "bel": "Катрына Пятроўна",
+      "gender": "ж"
+    },
+    "Rebbe of Kopistch": {
+      "bel": "Копыскі рэбэ",
+      "gender": "м",
+      "note": "зноска — ch03-b"
     }
   },
   "places": {
@@ -432,6 +450,13 @@
     "Kimanye": {
       "bel": "Кіманне",
       "note": "вёска прадзеда; не знойдзена ў Вікіданых (ch02-b)"
+    },
+    "Kopistch": {
+      "bel": "Копысь",
+      "status": "verified",
+      "sources": [
+        "https://www.wikidata.org/wiki/Q981755"
+      ]
     }
   },
   "terms": {
@@ -833,6 +858,12 @@
     },
     "wedding jester": {
       "bel": "вясельны жартаўнік"
+    },
+    "undertaker": {
+      "bel": "трунар"
+    },
+    "groschen": {
+      "bel": "грош"
     }
   }
 }
