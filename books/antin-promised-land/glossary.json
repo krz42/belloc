@@ -123,6 +123,19 @@
         "https://be.wikipedia.org/wiki/Мікалай_I_(імператар_расійскі)"
       ],
       "status": "verified"
+    },
+    "Josephine Lazarus": {
+      "bel": "Джазэфіна Лазарус",
+      "gender": "ж",
+      "note": "прысвячэнне; зноска — intro"
+    },
+    "Coleridge": {
+      "bel": "Сэмюэл Тэйлар Колрыдж",
+      "gender": "м",
+      "alt": [
+        "Колрыдж"
+      ],
+      "note": "па be.wikipedia"
     }
   },
   "places": {
@@ -576,6 +589,18 @@
     "Czar": {
       "bel": "цар",
       "note": "з малой"
+    },
+    "Wandering Jew": {
+      "bel": "Вечны жыд",
+      "note": "устойлівая назва (be.wikipedia)"
+    },
+    "Ancient Mariner": {
+      "bel": "Стары Мараход",
+      "note": "паэма — «Песня пра старога марахода»; зноска — intro"
+    },
+    "Old World": {
+      "bel": "Стары Свет",
+      "note": "New World — Новы Свет; з вялікай, як у аўтаркі"
     }
   }
 }
