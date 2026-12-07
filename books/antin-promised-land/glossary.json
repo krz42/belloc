@@ -306,6 +306,14 @@
       "sources": [
         "https://www.wikidata.org/wiki/Q76679"
       ]
+    },
+    "Esau": {
+      "bel": "Ісаў",
+      "gender": "м"
+    },
+    "Rothschild": {
+      "bel": "Ротшыльд",
+      "gender": "м"
     }
   },
   "places": {
@@ -969,6 +977,14 @@
     },
     "cheese cake": {
       "bel": "сырнік"
+    },
+    "poll": {
+      "bel": "палок",
+      "note": "лазня; курсівам; так і ў слоўніку аўтаркі"
+    },
+    "Black Beauty": {
+      "bel": "Чорны Прыгажун",
+      "note": "раман Ганны Сьюэл; зноска — ch05-d"
     }
   }
 }
