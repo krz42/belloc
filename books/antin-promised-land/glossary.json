@@ -136,6 +136,24 @@
         "Колрыдж"
       ],
       "note": "па be.wikipedia"
+    },
+    "Alexander III": {
+      "bel": "Аляксандр III",
+      "gender": "м",
+      "status": "verified",
+      "sources": [
+        "https://be.wikipedia.org/wiki/Аляксандр_III"
+      ]
+    },
+    "Titus": {
+      "bel": "Ціт",
+      "gender": "м",
+      "note": "зноска — ch01-d"
+    },
+    "Haman": {
+      "bel": "Аман",
+      "gender": "м",
+      "note": "біблейская форма; без зноскі (Purim у слоўніку аўтаркі)"
     }
   },
   "places": {
@@ -611,6 +629,15 @@
     },
     "Sacred Law": {
       "bel": "Святы Закон"
+    },
+    "chief of police": {
+      "bel": "паліцмайстар"
+    },
+    "Grand Duke": {
+      "bel": "вялікі князь"
+    },
+    "merchant of the first guild": {
+      "bel": "купец першай гільдыі"
     }
   }
 }
