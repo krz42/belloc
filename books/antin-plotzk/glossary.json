@@ -1,0 +1,207 @@
+{
+ "_about": "Гласарый «З Полацка ў Бостан» (Мэры Энцін, 1899). Ключ — напісанне ў арыгінале (англійская). Месцы — тагачасныя, у беларускай форме, сучасная назва — у зносцы перакладчыка (STYLE.md).",
+ "characters": {
+  "Mary Antin": {
+   "bel": "Мэры Энцін",
+   "gender": "ж",
+   "alt": [
+    "Энцін"
+   ],
+   "note": "аўтарка; па be.wikipedia",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Мэры_Энцін"
+   ],
+   "status": "verified"
+  },
+  "Israel Zangwill": {
+   "bel": "Ізраэль Зангвіл",
+   "gender": "м",
+   "alt": [
+    "Зангвіл"
+   ],
+   "note": "аўтар прадмовы; be-артыкула няма, форма паводле § 12 п. 7 (падвоеныя ў запазычаных імёнах не пішуцца)",
+   "sources": [
+    "https://www.wikidata.org/wiki/Q113681",
+    "pravapis:§12.7"
+   ],
+   "status": "verified"
+  },
+  "Hattie L. Hecht": {
+   "bel": "Хэці Л. Хехт",
+   "gender": "ж",
+   "note": "прысвячэнне"
+  },
+  "Schidorsky": {
+   "bel": "Шыдорскі",
+   "gender": "м",
+   "note": "«Herr Schidorsky» — «гер Шыдорскі»"
+  },
+  "Gittleman": {
+   "bel": "Гітлман",
+   "alt": [
+    "Гітлманы"
+   ],
+   "note": "сям'я, спадарожнікі ў Германіі; «the Gittlemans» — Гітлманы"
+  },
+  "Uncle Borris": {
+   "bel": "дзядзька Борыс",
+   "gender": "м"
+  },
+  "Morris Rosenfeld": {
+   "bel": "Морыс Розенфельд",
+   "gender": "м",
+   "note": "паэт на ідышы; be-артыкула няма",
+   "sources": [
+    "https://www.wikidata.org/wiki/Q126519"
+   ],
+   "status": "verified"
+  },
+  "Pope": {
+   "bel": "Поўп",
+   "gender": "м",
+   "note": "Аляксандр Поўп",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Аляксандр_Поўп"
+   ],
+   "status": "verified"
+  }
+ },
+ "places": {
+  "Plotzk": {
+   "bel": "Полацк",
+   "alt": [
+    "полацкі"
+   ],
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Полацк"
+   ],
+   "note": "«Plotzk» — памылка друку ў назве кнігі; у тэксце заўсёды Полацк"
+  },
+  "Vilna": {
+   "bel": "Вільня",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Вільня"
+   ]
+  },
+  "Devinsk": {
+   "bel": "Дзвінск",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Даўгаўпілс"
+   ],
+   "note": "тагачасная назва; цяпер Даўгаўпілс (Латвія), зноска"
+  },
+  "Verzbolovo": {
+   "bel": "Вярбілава",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Вярбілава_(горад)"
+   ],
+   "note": "памежная станцыя; цяпер Вірбаліс (Літва), зноска"
+  },
+  "Keebart": {
+   "bel": "Кібарты",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Кібарты"
+   ],
+   "note": "цяпер Кібартай (Літва), зноска"
+  },
+  "Eidtkunen": {
+   "bel": "Эйдкунен",
+   "status": "verified",
+   "sources": [
+    "https://www.wikidata.org/wiki/Q655358"
+   ],
+   "note": "нямецкая памежная станцыя (Eydtkuhnen); цяпер Чарнышэўскае, Калінінградская вобл. (Расія), зноска"
+  },
+  "Berlin": {
+   "bel": "Берлін",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Берлін"
+   ]
+  },
+  "Hamburg": {
+   "bel": "Гамбург",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Гамбург"
+   ]
+  },
+  "Boston": {
+   "bel": "Бостан",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Бостан"
+   ]
+  },
+  "Dvina River": {
+   "bel": "Дзвіна",
+   "status": "verified",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Дзвіна"
+   ]
+  }
+ },
+ "terms": {
+  "Polynesia": {
+   "bel": "Палінезія",
+   "note": "параход; у двукоссях: «Палінезія»"
+  },
+  "Number Five": {
+   "bel": "Нумар пяты",
+   "note": "барак у гамбургскім каранціне, як назва"
+  },
+  "Passover": {
+   "bel": "Пэсах",
+   "alt": [
+    "пэсахавы"
+   ]
+  },
+  "matzo": {
+   "bel": "маца",
+   "alt": [
+    "мацы"
+   ]
+  },
+  "isvostchik": {
+   "bel": "рамізнік",
+   "alt": [
+    "рамізнікі"
+   ],
+   "note": "віленскі рамізнік (isvostchiky)"
+  },
+  "verst": {
+   "bel": "вярста",
+   "alt": [
+    "вярсты",
+    "вёрст"
+   ]
+  },
+  "marc": {
+   "bel": "марка",
+   "alt": [
+    "маркі",
+    "марак"
+   ],
+   "note": "аўтарка піша «marcs»"
+  },
+  "Robinson Crusoe": {
+   "bel": "Рабінзон Круза",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Рабінзон_Круза"
+   ],
+   "status": "verified"
+  },
+  "Arabian Nights": {
+   "bel": "«Тысяча і адна ноч»",
+   "sources": [
+    "https://be.wikipedia.org/wiki/Тысяча_і_адна_ноч"
+   ],
+   "status": "verified"
+  }
+ }
+}

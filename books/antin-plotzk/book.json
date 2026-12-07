@@ -1,0 +1,54 @@
+{
+  "title": "З Полацка ў Бостан",
+  "original_title": "From Plotzk to Boston",
+  "english_title": "From Plotzk to Boston",
+  "original_language": "en",
+  "author": {
+    "name": "Mary Antin",
+    "be": "Мэры Энцін",
+    "file_as": "Antin, Mary"
+  },
+  "contributors": [
+    {
+      "name": "Claude Opus 5.5",
+      "role": "translator"
+    }
+  ],
+  "source": {
+    "edition": "W. B. Clarke & Co., Boston, 1899; прадмова Ізраэля Зангвіла",
+    "url": "https://archive.org/details/fromplotzktobos00antigoog"
+  },
+  "original": "fromplotzktobos00antigoog.pdf",
+  "units": [
+    {
+      "id": "ch01",
+      "start": "p1"
+    },
+    {
+      "id": "ch02",
+      "start": "p7"
+    },
+    {
+      "id": "ch03",
+      "start": "p18"
+    },
+    {
+      "id": "ch04",
+      "start": "p58"
+    },
+    {
+      "id": "ch05",
+      "start": "p89"
+    },
+    {
+      "id": "ch06",
+      "start": "p129"
+    }
+  ],
+  "cover": {
+    "preset": "classic"
+  },
+  "original_url": "https://archive.org/download/fromplotzktobos00antigoog/fromplotzktobos00antigoog.pdf",
+  "original_sha256": "9da672de9e4abcc57e0e2b675a68e3206cc163e06121d6352bb44ce739f81b6a",
+  "ocr": "eng"
+}

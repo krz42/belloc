@@ -60,6 +60,17 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Alexander Pope": {
+   "be": "Аляксандр Поўп",
+   "ru": "Поуп, Александр",
+   "desc": "English poet (1688–1744)",
+   "qid": "Q164047",
+   "type": "human",
+   "sex": "м",
+   "be_label": "Аляксандр Поп",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Antarctica": {
    "be": "Антарктыда",
    "ru": "Антарктида",
@@ -134,6 +145,15 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Berlin": {
+   "be": "Берлін",
+   "ru": "Берлин",
+   "desc": "Capital and largest city of Germany",
+   "qid": "Q64",
+   "type": "city-state, federal capital, federated state of Germany",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Bethlehem": {
    "be": "Віфлеем",
    "ru": "Вифлеем",
@@ -169,6 +189,15 @@
    "type": "art museum, room",
    "note": "",
    "checked": "2026-11-11"
+  },
+  "en:Boston": {
+   "be": "Бостан",
+   "ru": "Бостон",
+   "desc": "Capital and largest city in Massachusetts, United States",
+   "qid": "Q100",
+   "type": "big city, city in the United States",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Brest, Belarus": {
    "be": "Брэст",
@@ -400,6 +429,24 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Daugava": {
+   "be": "Дзвіна",
+   "ru": "Западная Двина",
+   "desc": "River in Europe",
+   "qid": "Q8197",
+   "type": "border river, river, transboundary river",
+   "note": "",
+   "checked": "2026-12-07"
+  },
+  "en:Daugavpils": {
+   "be": "Даўгаўпілс",
+   "ru": "Даугавпилс",
+   "desc": "State city of Latvia in Latgale and Selonia, capital of Augšdaugava Municipality",
+   "qid": "Q80021",
+   "type": "state city of Latvia",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Dhawan": {
    "be": null,
    "ru": null,
@@ -489,6 +536,16 @@
    "type": "currency",
    "note": "у Indiana Jones — піястры",
    "checked": "2026-11-11"
+  },
+  "en:Ellis Island": {
+   "be": "Эліс (востраў)",
+   "ru": "Эллис (остров)",
+   "desc": "Island in New York Harbor in the US",
+   "qid": "Q202175",
+   "type": "island",
+   "be_label": "Востраў Эліс",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Fallen angel": {
    "be": null,
@@ -667,6 +724,15 @@
    "note": "",
    "checked": "2026-12-06"
   },
+  "en:Hamburg": {
+   "be": "Гамбург",
+   "ru": "Гамбург",
+   "desc": "City and state in Germany",
+   "qid": "Q1055",
+   "type": "big city, city-state, federated state of Germany",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Hel (location)": {
    "be": "Хэльхэйм",
    "ru": "Хельхейм",
@@ -787,6 +853,16 @@
    "be_label": "Ізраіль Маркавіч БродскіІ",
    "note": "",
    "checked": "2026-12-06"
+  },
+  "en:Israel Zangwill": {
+   "be": null,
+   "ru": "Зангвилл, Израэл",
+   "desc": "British author (1864–1926)",
+   "qid": "Q113681",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Italian lira": {
    "be": null,
@@ -921,6 +997,15 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Kybartai": {
+   "be": "Кібарты",
+   "ru": "Кибартай",
+   "desc": "Town in Suvaljika Region, Lithuania",
+   "qid": "Q1004295",
+   "type": "city",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Lahishyn": {
    "be": "Лагішын",
    "ru": "Логишин",
@@ -993,6 +1078,14 @@
    "note": "у Indiana Jones — «старэйшы аркан», таро — з малой",
    "checked": "2026-11-11"
   },
+  "en:Mary Antin": {
+   "be": "Мэры Энцін",
+   "ru": "Антин, Мэри",
+   "desc": "Jewish-American author and immigration rights activist",
+   "qid": "Q433755",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Master of the Jewel Office": {
    "be": null,
    "ru": null,
@@ -1001,6 +1094,14 @@
    "type": "position",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Matzah": {
+   "be": "Маца",
+   "ru": "Маца",
+   "desc": "Jewish unleavened bread used in Passover",
+   "qid": "Q211361",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Mendele Mocher Sforim": {
    "be": "Мендэле Мойхер-Сфорым",
@@ -1066,6 +1167,16 @@
    "be_label": "Моладава",
    "note": "",
    "checked": "2026-12-06"
+  },
+  "en:Morris Rosenfeld": {
+   "be": null,
+   "ru": "Розенфельд, Моррис",
+   "desc": "American poet",
+   "qid": "Q126519",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Motal": {
    "be": "Моталь",
@@ -1221,6 +1332,15 @@
    "note": "",
    "checked": "2026-12-04"
   },
+  "en:One Thousand and One Nights": {
+   "be": "Тысяча і адна ноч",
+   "ru": "Тысяча и одна ночь",
+   "desc": "Collection of Middle Eastern folk tales",
+   "qid": "Q8258",
+   "type": "literary work",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Otto von Bismarck": {
    "be": "Ота фон Бісмарк",
    "ru": "Бисмарк, Отто фон",
@@ -1249,6 +1369,15 @@
    "note": "у нас — Пасэта-дзі-Борга: пасля с у запазычаннях — э",
    "checked": "2026-11-11"
   },
+  "en:Passover": {
+   "be": "Песах",
+   "ru": "Песах",
+   "desc": "Jewish holiday",
+   "qid": "Q121393",
+   "type": "holiday, public holiday",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Peru": {
    "be": "Перу",
    "ru": "Перу",
@@ -1275,6 +1404,15 @@
    "type": "big city, city, civil parish",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Polotsk": {
+   "be": "Полацк",
+   "ru": "Полоцк",
+   "desc": "Town in Vitebsk Region, Belarus",
+   "qid": "Q200797",
+   "type": "city of raion subordinance",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Poor Law Amendment Act 1834": {
    "be": null,
@@ -1340,6 +1478,15 @@
    "type": "big city, Hanseatic city, state city of Latvia",
    "note": "",
    "checked": "2026-12-06"
+  },
+  "en:Robinson Crusoe": {
+   "be": "Рабінзон Круза",
+   "ru": "Робинзон Крузо",
+   "desc": "1719 novel by Daniel Defoe",
+   "qid": "Q483034",
+   "type": "literary work",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Roller shutter": {
    "be": null,
@@ -1769,6 +1916,15 @@
    "note": "у тэксце і «Ватыканскія музеі»",
    "checked": "2026-11-11"
   },
+  "en:Verst": {
+   "be": "Вярста",
+   "ru": "Верста",
+   "desc": "Obsolete Russian unit of length",
+   "qid": "Q207733",
+   "type": "unit of length, unit without standard conversion to SI",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Via Giulia": {
    "be": null,
    "ru": "Виа Джулия",
@@ -1777,6 +1933,25 @@
    "type": "street, thoroughfare",
    "note": "у Indiana Jones — віа Джулія",
    "checked": "2026-11-11"
+  },
+  "en:Vilnius": {
+   "be": "Вільня",
+   "ru": "Вильнюс",
+   "desc": "Capital and largest city of Lithuania",
+   "qid": "Q216",
+   "type": "big city, city, national capital",
+   "note": "",
+   "checked": "2026-12-07"
+  },
+  "en:Virbalis": {
+   "be": "Вярбілава (горад)",
+   "ru": "Вирбалис",
+   "desc": "Town in Suvalkija, Lithuania",
+   "qid": "Q1024673",
+   "type": "city",
+   "be_label": "Вярбілава",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Vistula": {
    "be": "Вісла",
@@ -1931,6 +2106,7 @@
   "en:vatican apostolic library": "en:Vatican Library",
   "en:vatican gardens": "en:Gardens of Vatican City",
   "en:voluntary militia for national security": "en:Blackshirts",
-  "en:western bug": "en:Bug (river)"
+  "en:western bug": "en:Bug (river)",
+  "en:western dvina": "en:Daugava"
  }
 }

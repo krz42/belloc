@@ -1,0 +1,71 @@
+{
+  "_about": "пачкі кнігі: docs/new-book.md, фармат — core/belloc/bookbatch.py; пробнай пачцы (прадстаўнічай: дыялог, імёны, месцы) пастаўце wave 1",
+  "ch01": {
+    "wave": 2,
+    "unit": "ch01"
+  },
+  "ch02": {
+    "wave": 2,
+    "unit": "ch02"
+  },
+  "ch03-a": {
+    "wave": 1,
+    "unit": "ch03",
+    "from": "p1",
+    "to": "p17"
+  },
+  "ch03-b": {
+    "wave": 2,
+    "unit": "ch03",
+    "from": "p18",
+    "to": "p28"
+  },
+  "ch03-c": {
+    "wave": 2,
+    "unit": "ch03",
+    "from": "p29",
+    "to": "p40"
+  },
+  "ch04-a": {
+    "wave": 3,
+    "unit": "ch04",
+    "from": "p1",
+    "to": "p15"
+  },
+  "ch04-b": {
+    "wave": 3,
+    "unit": "ch04",
+    "from": "p16",
+    "to": "p31"
+  },
+  "ch05-a": {
+    "wave": 4,
+    "unit": "ch05",
+    "from": "p1",
+    "to": "p17"
+  },
+  "ch05-b": {
+    "wave": 4,
+    "unit": "ch05",
+    "from": "p18",
+    "to": "p40"
+  },
+  "ch06-a": {
+    "wave": 5,
+    "unit": "ch06",
+    "from": "p1",
+    "to": "p19"
+  },
+  "ch06-b": {
+    "wave": 5,
+    "unit": "ch06",
+    "from": "p20",
+    "to": "p34"
+  },
+  "ch06-c": {
+    "wave": 5,
+    "unit": "ch06",
+    "from": "p35",
+    "to": "p55"
+  }
+}
