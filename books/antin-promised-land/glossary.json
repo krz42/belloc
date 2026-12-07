@@ -159,6 +159,19 @@
       "bel": "Давід Заменнік",
       "gender": "м",
       "note": "мянушка з вялікай; скланяецца"
+    },
+    "Moses": {
+      "bel": "Майсей",
+      "gender": "м",
+      "note": "закон Майсея"
+    },
+    "Jacob": {
+      "bel": "Якаў",
+      "gender": "м"
+    },
+    "Nochem Rabinowitch": {
+      "bel": "Нохем Рабіновіч",
+      "gender": "м"
     }
   },
   "places": {
@@ -328,6 +341,13 @@
       "status": "verified",
       "sources": [
         "https://be.wikipedia.org/wiki/Кіеў"
+      ]
+    },
+    "Palestine": {
+      "bel": "Палесціна",
+      "status": "verified",
+      "sources": [
+        "https://be.wikipedia.org/wiki/Палесціна"
       ]
     }
   },
@@ -655,6 +675,43 @@
     "conscription": {
       "bel": "прызыў",
       "note": "conscription officers — прызыўныя чыноўнікі; examining officers — прызыўная камісія"
+    },
+    "Rav": {
+      "bel": "рав",
+      "note": "полацкі Рав"
+    },
+    "dayyan": {
+      "bel": "даян"
+    },
+    "shohet": {
+      "bel": "шохат"
+    },
+    "hazzan": {
+      "bel": "хазан"
+    },
+    "lomdan": {
+      "bel": "ламдэн"
+    },
+    "rebbitzin": {
+      "bel": "рэбэцын"
+    },
+    "rabonim": {
+      "bel": "рабонім",
+      "note": "нескланяльнае"
+    },
+    "shadchan": {
+      "bel": "шадхан"
+    },
+    "praying-shawl": {
+      "bel": "малітоўнае пакрывала"
+    },
+    "confirmation": {
+      "bel": "канфірмацыя",
+      "note": "як у аўтаркі, не «бар-міцва»"
+    },
+    "marriage portion": {
+      "bel": "пасаг",
+      "note": "trousseau — прыданае"
     }
   }
 }

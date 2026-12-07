@@ -11,6 +11,16 @@
    "note": "",
    "checked": "2026-12-04"
   },
+  "en:Abraham": {
+   "be": "Аўрам",
+   "ru": "Авраам",
+   "desc": "Namesake of the Abrahamic religions",
+   "qid": "Q9181",
+   "type": "human biblical figure",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Abraham Mapu": {
    "be": null,
    "ru": "Мапу, Абрам Куселевич",
@@ -137,6 +147,16 @@
    "note": "",
    "checked": "2026-12-04"
   },
+  "en:Bar and bat mitzvah": {
+   "be": null,
+   "ru": "Бар-мицва",
+   "desc": "Jewish coming of age rituals",
+   "qid": "Q75673",
+   "type": "Jewish holiday",
+   "tarask": "бар-міцва",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Basra": {
    "be": "Басра",
    "ru": "Басра",
@@ -170,6 +190,14 @@
    "desc": "Capital and largest city of Germany",
    "qid": "Q64",
    "type": "city-state, federal capital, federated state of Germany",
+   "note": "",
+   "checked": "2026-12-07"
+  },
+  "en:Beth din": {
+   "be": "Бэйт-дзін",
+   "ru": "Бейт-дин",
+   "desc": "Rabbinical court of Judaism",
+   "qid": "Q831124",
    "note": "",
    "checked": "2026-12-07"
   },
@@ -1022,6 +1050,14 @@
    "note": "",
    "checked": "2026-12-06"
   },
+  "en:Jacob": {
+   "be": "Якаў (патрыярх)",
+   "ru": "Иаков",
+   "desc": "Biblical patriarch, son of Isaac",
+   "qid": "Q289957",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Joseph Nasi": {
    "be": null,
    "ru": "Иосиф Наси",
@@ -1218,6 +1254,16 @@
    "note": "у Indiana Jones — возера Хамар",
    "checked": "2026-11-11"
   },
+  "en:Leah": {
+   "be": null,
+   "ru": "Лия",
+   "desc": "Biblical matriarch",
+   "qid": "Q128847",
+   "type": "human biblical figure",
+   "sex": "ж",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Leeds": {
    "be": "Лідс",
    "ru": "Лидс",
@@ -1353,6 +1399,15 @@
    "type": "ecoregion, wetland, WWF ecoregion",
    "note": "",
    "checked": "2026-11-11"
+  },
+  "en:Messiah": {
+   "be": "Месія",
+   "ru": "Мессия",
+   "desc": "Saviour or liberator of a group of people",
+   "qid": "Q51626",
+   "type": "biblical concept, religious belief",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Metatron": {
    "be": null,
@@ -1776,6 +1831,26 @@
    "note": "",
    "checked": "2026-12-07"
   },
+  "en:Rav": {
+   "be": null,
+   "ru": null,
+   "desc": "Jewish teacher or personal spiritual guide",
+   "qid": "Q1303905",
+   "type": "honorific",
+   "note": "",
+   "checked": "2026-12-07"
+  },
+  "en:Rebecca (biblical figure)": {
+   "be": null,
+   "ru": "Ревекка",
+   "desc": "Biblical character",
+   "qid": "Q40520",
+   "type": "human biblical figure",
+   "sex": "ж",
+   "tarask": "Рэбэка",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Riga": {
    "be": "Рыга",
    "ru": "Рига",
@@ -2007,6 +2082,14 @@
    "desc": "Jewish prayer",
    "qid": "Q207607",
    "type": "Jewish prayer, verse of the Bible",
+   "note": "",
+   "checked": "2026-12-07"
+  },
+  "en:Shidduch": {
+   "be": null,
+   "ru": null,
+   "desc": "System of matchmaking in for Jewish singles",
+   "qid": "Q2526827",
    "note": "",
    "checked": "2026-12-07"
   },
@@ -2253,6 +2336,15 @@
    "qid": "Q1421",
    "type": "human",
    "sex": "м",
+   "note": "",
+   "checked": "2026-12-07"
+  },
+  "en:Tribe of Judah": {
+   "be": "Іудзіна пакаленне",
+   "ru": "Колено Иудино",
+   "desc": "One of the 12 Tribes of Israel",
+   "qid": "Q913564",
+   "type": "tribe",
    "note": "",
    "checked": "2026-12-07"
   },
@@ -2553,6 +2645,7 @@
   "en:chachapoya": "en:Chachapoya culture",
   "en:chachapoyan": "en:Chachapoya culture",
   "en:chachapoyas": "en:Chachapoyas, Peru",
+  "en:dayan (rabbinic judge)": "en:Beth din",
   "en:drozhky": "en:Droshky",
   "en:fallen angels": "en:Fallen angel",
   "en:gizeh": "en:Giza",
@@ -2576,6 +2669,7 @@
   "en:pius xi": "en:Pope Pius XI",
   "en:polota": "en:Palata (river)",
   "en:pontifical swiss guard": "en:Swiss Guard",
+  "en:shadchan": "en:Shidduch",
   "en:sheitel": "en:Head covering for Jewish women",
   "en:shema yisrael": "en:Shema",
   "en:shochet": "en:Shechita",
