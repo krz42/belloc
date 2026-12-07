@@ -26,6 +26,82 @@
       "bel": "Фані",
       "gender": "ж",
       "note": "сястра апавядальніцы; нескланяльнае; «Fannie and I» — «мы з Фані»"
+    },
+    "Fetchke": {
+      "bel": "Фечке",
+      "gender": "ж",
+      "note": "старэйшая сястра; нескланяльнае; мабыць, «Фані» з «З Полацка ў Бостан» — не праверана",
+      "sources": [
+        "pravapis:§3.2"
+      ]
+    },
+    "Maryashe": {
+      "bel": "Мар’яшэ",
+      "gender": "ж",
+      "note": "поўнае імя апавядальніцы; нескланяльнае",
+      "sources": [
+        "pravapis:§3.2"
+      ]
+    },
+    "Mashke": {
+      "bel": "Машке",
+      "gender": "ж",
+      "note": "апавядальніца; нескланяльнае",
+      "sources": [
+        "pravapis:§3.2"
+      ]
+    },
+    "Mashinke": {
+      "bel": "Машынке",
+      "gender": "ж",
+      "note": "памяншальнае ад Машке; нескланяльнае",
+      "sources": [
+        "pravapis:§3.2"
+      ]
+    },
+    "Joseph": {
+      "bel": "Іосіф",
+      "gender": "м",
+      "note": "брат апавядальніцы",
+      "sources": [
+        "https://be.wikipedia.org/wiki/Іосіф_(сын_Якава)"
+      ]
+    },
+    "Deborah": {
+      "bel": "Дэвора",
+      "gender": "ж",
+      "note": "малодшая сястра; і бабуля па маці",
+      "sources": [
+        "https://be.wikipedia.org/wiki/Дэвора"
+      ]
+    },
+    "Rachel": {
+      "bel": "Рахіль",
+      "gender": "ж",
+      "note": "бабуля Рахіль, маці бацькі"
+    },
+    "Raphael the Russian": {
+      "bel": "Рафаіл Рускі",
+      "gender": "м",
+      "note": "дзед па маці; «Рускі» — мянушка, з вялікай",
+      "forms": [
+        "Рафаіла Рускага"
+      ]
+    },
+    "Berl": {
+      "bel": "Берл",
+      "gender": "м",
+      "note": "дзядзька Берл; скланяецца"
+    },
+    "Yakub": {
+      "bel": "Якуб",
+      "gender": "м",
+      "note": "дворнік, хрысціянін"
+    },
+    "Hode": {
+      "bel": "Хода",
+      "gender": "ж",
+      "note": "па вымаўленні ho´-de; «Хода Руская»"
     }
   },
   "places": {
@@ -135,6 +211,32 @@
         "Plotzk",
         "Polotsk"
       ]
+    },
+    "Yuchovitch": {
+      "bel": "Юхавічы",
+      "note": "вёска бабулі Рахілі; мн., «у Юхавічах»; зноска пры першай згадцы",
+      "sources": [
+        "https://www.wikidata.org/wiki/Q6549791"
+      ],
+      "status": "verified"
+    },
+    "Polota": {
+      "bel": "Палата",
+      "note": "рака ў Полацку",
+      "sources": [
+        "https://be.wikipedia.org/wiki/Палата_(рака)"
+      ],
+      "status": "verified"
+    },
+    "Pale": {
+      "bel": "мяжа аселасці",
+      "aliases": [
+        "Pale of Settlement"
+      ],
+      "sources": [
+        "https://be.wikipedia.org/wiki/Мяжа_аселасці"
+      ],
+      "status": "verified"
     }
   },
   "terms": {
@@ -151,10 +253,7 @@
       "alt": [
         "пэсахавы"
       ],
-      "note": "сэдэр, Агада — у зносцы, калі няма ў слоўніку аўтаркі",
-      "aliases": [
-        "pesech"
-      ]
+      "note": "сэдэр, Агада — у зносцы, калі няма ў слоўніку аўтаркі"
     },
     "matzo": {
       "bel": "маца",
@@ -209,10 +308,7 @@
     },
     "copeiky": {
       "bel": "капейкі",
-      "aliases": [
-        "kopeck",
-        "kopecks"
-      ]
+      "aliases": []
     },
     "mujik": {
       "bel": "мужык"
@@ -268,6 +364,115 @@
         "койках"
       ],
       "note": "на караблі; не «ложак»"
+    },
+    "heder": {
+      "bel": "хедар",
+      "aliases": [
+        "Heder"
+      ]
+    },
+    "Sabbath": {
+      "bel": "шабат",
+      "alt": [
+        "шабатовы"
+      ],
+      "note": "з малой; Sabbath loaf — шабатовы хлеб (як у слоўніку аўтаркі)"
+    },
+    "Hasid": {
+      "bel": "хасід",
+      "alt": [
+        "хасіды",
+        "хасідызм"
+      ],
+      "aliases": [
+        "Hasidim"
+      ]
+    },
+    "yeshibah": {
+      "bel": "ешыбот",
+      "note": "be.wikipedia «Ешыбот»"
+    },
+    "hallah": {
+      "bel": "хала"
+    },
+    "shofar": {
+      "bel": "шафар"
+    },
+    "Purim": {
+      "bel": "Пурым"
+    },
+    "Succoth": {
+      "bel": "Свята кушчаў",
+      "note": "be.wikipedia"
+    },
+    "Day of Atonement": {
+      "bel": "Ём-Кіпур",
+      "aliases": [
+        "Yom Kippur"
+      ]
+    },
+    "Torah": {
+      "bel": "Тора"
+    },
+    "Talmud": {
+      "bel": "Талмуд"
+    },
+    "Cabala": {
+      "bel": "Кабала"
+    },
+    "Yiddish": {
+      "bel": "ідыш"
+    },
+    "Hebrew": {
+      "bel": "іўрыт",
+      "note": "пра мову; пра народ — яўрэі"
+    },
+    "rebbe": {
+      "bel": "рэбэ",
+      "note": "метка Вікіданых"
+    },
+    "rabbi": {
+      "bel": "рабін"
+    },
+    "mikweh": {
+      "bel": "міква"
+    },
+    "pogrom": {
+      "bel": "пагром"
+    },
+    "kiddush": {
+      "bel": "кідуш",
+      "note": "курсіў, як у аўтаркі"
+    },
+    "dvornik": {
+      "bel": "дворнік"
+    },
+    "talakno": {
+      "bel": "талакно",
+      "note": "курсіў, як у аўтаркі"
+    },
+    "skull-cap": {
+      "bel": "ярмолка"
+    },
+    "candle prayer": {
+      "bel": "малітва над свечкамі"
+    },
+    "sealing of the oven": {
+      "bel": "запячатванне печы"
+    },
+    "cousin": {
+      "bel": "дваюрадны брат",
+      "alt": [
+        "дваюрадная сястра",
+        "сваякі"
+      ],
+      "note": "не «кузен»"
+    },
+    "kopeck": {
+      "bel": "капейка"
+    },
+    "ruble": {
+      "bel": "рубель"
     }
   }
 }
