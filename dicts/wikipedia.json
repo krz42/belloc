@@ -2673,6 +2673,17 @@
    "note": "",
    "checked": "2026-12-06"
   },
+  "wd:Q2997766": {
+   "label": "Polotsk Cadet Corps",
+   "lang": "en",
+   "be": "Полацкі кадэцкі корпус",
+   "ru": "Полоцкий кадетский корпус",
+   "desc": "military institution in the Russian Empire",
+   "qid": "Q2997766",
+   "type": "cadet corps",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "wd:Q3919272": {
    "label": "Liubiščycy",
    "lang": "en",

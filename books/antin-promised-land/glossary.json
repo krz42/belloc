@@ -269,6 +269,11 @@
       "bel": "Копыскі рэбэ",
       "gender": "м",
       "note": "зноска — ch03-b"
+    },
+    "Yohem": {
+      "bel": "Ёхем",
+      "gender": "м",
+      "note": "Ёхем-ліхвяр; скланяецца"
     }
   },
   "places": {
@@ -470,6 +475,13 @@
       "status": "verified",
       "sources": [
         "https://www.wikidata.org/wiki/Q156732"
+      ]
+    },
+    "Tchistopol": {
+      "bel": "Чыстапаль",
+      "status": "verified",
+      "sources": [
+        "https://www.wikidata.org/wiki/Q198102"
       ]
     }
   },
@@ -882,6 +894,13 @@
     "far Russia": {
       "bel": "далёкая Расія",
       "note": "у двукоссях"
+    },
+    "zimblers": {
+      "bel": "цымбалісты",
+      "note": "курсівам"
+    },
+    "wedding canopy": {
+      "bel": "вясельны балдахін"
     }
   }
 }
