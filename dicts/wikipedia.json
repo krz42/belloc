@@ -1201,6 +1201,15 @@
    "note": "",
    "checked": "2026-12-06"
   },
+  "en:Kopys": {
+   "be": "Копысь",
+   "ru": "Копысь",
+   "desc": "Urban-type settlement in Vitebsk Region, Belarus",
+   "qid": "Q981755",
+   "type": "urban settlement in Belarus",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Kosher foods": {
    "be": null,
    "ru": null,
@@ -1501,6 +1510,16 @@
    "type": "caldera, mountain, stratovolcano",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Mount Zion": {
+   "be": null,
+   "ru": "Сион",
+   "desc": "Hill in Jerusalem",
+   "qid": "Q332444",
+   "type": "hill",
+   "be_label": "гара Сіён",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Mukhavets": {
    "be": "Мухавец",

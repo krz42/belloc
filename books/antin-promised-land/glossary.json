@@ -172,6 +172,56 @@
     "Nochem Rabinowitch": {
       "bel": "Нохем Рабіновіч",
       "gender": "м"
+    },
+    "Lebe the Innkeeper": {
+      "bel": "Лебэ Карчмар",
+      "gender": "м",
+      "note": "ch03-a"
+    },
+    "Hayyim the Glazier": {
+      "bel": "Хаім Шкляр",
+      "gender": "м",
+      "note": "ch03-a"
+    },
+    "Pinchus": {
+      "bel": "Пінхус",
+      "gender": "м",
+      "note": "ch03-a"
+    },
+    "Yankel the Wig-maker": {
+      "bel": "Янкель Парычнік",
+      "gender": "м",
+      "note": "ch03-a"
+    },
+    "Mulye the Blind": {
+      "bel": "Муле Сляпы",
+      "gender": "м",
+      "note": "ch03-a"
+    },
+    "Moshe the Six-fingered": {
+      "bel": "Мошэ Шасціпалы",
+      "gender": "м",
+      "note": "ch03-a"
+    },
+    "Mirele": {
+      "bel": "Мірэле",
+      "gender": "ж",
+      "note": "ch03-a"
+    },
+    "Rachel Leah": {
+      "bel": "Рахіль Лія",
+      "gender": "ж",
+      "note": "ch03-a"
+    },
+    "Isaac": {
+      "bel": "Ісаак",
+      "gender": "м",
+      "note": "ch03-a"
+    },
+    "Israel Kimanyer": {
+      "bel": "Ізраіль Кіманер",
+      "gender": "м",
+      "note": "ch03-a"
     }
   },
   "places": {
@@ -677,8 +727,13 @@
       "note": "conscription officers — прызыўныя чыноўнікі; examining officers — прызыўная камісія"
     },
     "Rav": {
-      "bel": "рав",
-      "note": "полацкі Рав"
+      "bel": "раў",
+      "forms": [
+        "рава",
+        "раву",
+        "равам"
+      ],
+      "note": "ў пасля галоснай; полацкі Раў — з вялікай"
     },
     "dayyan": {
       "bel": "даян"
@@ -712,6 +767,17 @@
     "marriage portion": {
       "bel": "пасаг",
       "note": "trousseau — прыданае"
+    },
+    "yeshibah bahur": {
+      "bel": "ешыбот-бахур",
+      "note": "курсіў, як у аўтаркі"
+    },
+    "earlocks": {
+      "bel": "пэйсы"
+    },
+    "knupf": {
+      "bel": "кнупф",
+      "note": "ёсць у слоўніку аўтаркі"
     }
   }
 }
