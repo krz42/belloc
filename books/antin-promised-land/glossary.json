@@ -398,7 +398,13 @@
       "sources": [
         "https://be.wikipedia.org/wiki/Палата_(рака)"
       ],
-      "status": "verified"
+      "status": "verified",
+      "forms": [
+        "Палаце",
+        "Палаты",
+        "Палату",
+        "Палатой"
+      ]
     },
     "Pale": {
       "bel": "мяжа аселасці",
@@ -499,6 +505,10 @@
     "the Platz": {
       "bel": "Плац",
       "note": "з вялікай; на Плацы"
+    },
+    "Bonderoff's gristmill": {
+      "bel": "Бондараў млын",
+      "note": "не знойдзены"
     }
   },
   "terms": {
@@ -917,6 +927,13 @@
     },
     "wedding canopy": {
       "bel": "вясельны балдахін"
+    },
+    "ice house": {
+      "bel": "ляднік"
+    },
+    "new moon": {
+      "bel": "маладзік",
+      "note": "bless the new moon — благаславіць маладзік"
     }
   }
 }
