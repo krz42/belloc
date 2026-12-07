@@ -36,7 +36,8 @@ pip install -e ".[documents]"     # pypdf, pdfminer.six, trafilatura, typst
 pip install fonttools             # праверка пакрыцця шрыфтоў
 ```
 
-Для сканаў без тэкставага пласта — Tesseract з патрэбнай мовай. Для праверкі
+Для сканаў без тэкставага пласта — Tesseract з патрэбнай мовай; сканы Google Books (archive.org)
+сціснутыя JBIG2 — для іх яшчэ `jbig2dec` (без яго pypdf не дастае выявы старонак). Для праверкі
 EPUB — Java і [epubcheck](https://github.com/w3c/epubcheck/releases): `epubcheck.jar`
 разам з `lib/` у `local/tools/epubcheck/` (або шлях у зменнай `BELLOC_EPUBCHECK`).
 
