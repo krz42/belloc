@@ -457,6 +457,20 @@
       "sources": [
         "https://www.wikidata.org/wiki/Q981755"
       ]
+    },
+    "Odessa": {
+      "bel": "Адэса",
+      "status": "verified",
+      "sources": [
+        "https://www.wikidata.org/wiki/Q1874"
+      ]
+    },
+    "Kherson": {
+      "bel": "Херсон",
+      "status": "verified",
+      "sources": [
+        "https://www.wikidata.org/wiki/Q156732"
+      ]
     }
   },
   "terms": {
@@ -864,6 +878,10 @@
     },
     "groschen": {
       "bel": "грош"
+    },
+    "far Russia": {
+      "bel": "далёкая Расія",
+      "note": "у двукоссях"
     }
   }
 }

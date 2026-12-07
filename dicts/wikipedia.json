@@ -219,6 +219,15 @@
    "note": "",
    "checked": "2026-12-04"
   },
+  "en:Black Sea": {
+   "be": "Чорнае мора",
+   "ru": "Чёрное море",
+   "desc": "Eurasian sea northeast of the Mediterranean",
+   "qid": "Q166",
+   "type": "adjacent sea",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Blackshirts": {
    "be": "Чорнакашульнікі",
    "ru": "Чернорубашечники",
@@ -1183,15 +1192,6 @@
    "sex": "ж",
    "note": "у Indiana Jones — Хенткаўэс",
    "checked": "2026-11-11"
-  },
-  "en:Kherson": {
-   "be": "Херсон",
-   "ru": "Херсон",
-   "desc": "City in Kherson Oblast, Ukraine",
-   "qid": "Q156732",
-   "type": "city in Ukraine",
-   "note": "",
-   "checked": "2026-12-07"
   },
   "en:Khufu": {
    "be": "Хеопс",
