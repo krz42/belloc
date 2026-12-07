@@ -102,6 +102,27 @@
       "bel": "Хода",
       "gender": "ж",
       "note": "па вымаўленні ho´-de; «Хода Руская»"
+    },
+    "Vanka": {
+      "bel": "Ванька",
+      "gender": "м",
+      "note": "скланяецца"
+    },
+    "the Parphens": {
+      "bel": "Парфёны",
+      "note": "у Парфёнаў"
+    },
+    "Fedora Pavlovna": {
+      "bel": "Фёдара Паўлаўна",
+      "gender": "ж"
+    },
+    "Nicholas I": {
+      "bel": "Мікалай I",
+      "gender": "м",
+      "sources": [
+        "https://be.wikipedia.org/wiki/Мікалай_I_(імператар_расійскі)"
+      ],
+      "status": "verified"
     }
   },
   "places": {
@@ -237,6 +258,41 @@
         "https://be.wikipedia.org/wiki/Мяжа_аселасці"
       ],
       "status": "verified"
+    },
+    "Vitebsk": {
+      "bel": "Віцебск",
+      "status": "verified",
+      "sources": [
+        "https://be.wikipedia.org/wiki/Віцебск"
+      ]
+    },
+    "Riga": {
+      "bel": "Рыга",
+      "status": "verified",
+      "sources": [
+        "https://be.wikipedia.org/wiki/Рыга"
+      ]
+    },
+    "St. Petersburg": {
+      "bel": "Санкт-Пецярбург",
+      "status": "verified",
+      "sources": [
+        "https://be.wikipedia.org/wiki/Санкт-Пецярбург"
+      ]
+    },
+    "Moscow": {
+      "bel": "Масква",
+      "status": "verified",
+      "sources": [
+        "https://be.wikipedia.org/wiki/Масква"
+      ]
+    },
+    "Kiev": {
+      "bel": "Кіеў",
+      "status": "verified",
+      "sources": [
+        "https://be.wikipedia.org/wiki/Кіеў"
+      ]
     }
   },
   "terms": {
@@ -425,7 +481,11 @@
     },
     "Hebrew": {
       "bel": "іўрыт",
-      "note": "пра мову; пра народ — яўрэі"
+      "note": "пра мову; пра народ — яўрэі",
+      "forms": [
+        "іўрыце",
+        "іўрыта"
+      ]
     },
     "rebbe": {
       "bel": "рэбэ",
@@ -482,6 +542,40 @@
         "Зямлі абяцанай",
         "зямлі абяцанай"
       ]
+    },
+    "Gentile": {
+      "bel": "іншаверац",
+      "forms": [
+        "іншаверцы",
+        "іншаверцаў",
+        "іншаверцам",
+        "іншаверцамі",
+        "іншаверка"
+      ],
+      "note": "не «гоі» (аўтарка піша Gentile, не ідыш goy), не «хрысціяне» (аўтарка іх розніць); Gentile neighbors — суседзі-іншаверцы"
+    },
+    "priest": {
+      "bel": "святар",
+      "note": "праваслаўны; не «поп»"
+    },
+    "icon": {
+      "bel": "ікона",
+      "note": "у двукоссях, як у аўтаркі; image — абраз; crucifix — распяцце"
+    },
+    "soldiers of Nicholas": {
+      "bel": "мікалаеўскія салдаты",
+      "note": "зноска пра кантаністаў — ch01-b"
+    },
+    "Four Questions": {
+      "bel": "Чатыры пытанні"
+    },
+    "Shema": {
+      "bel": "Шма",
+      "note": "у двукоссях"
+    },
+    "Czar": {
+      "bel": "цар",
+      "note": "з малой"
     }
   }
 }

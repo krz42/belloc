@@ -135,6 +135,14 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Bast shoe": {
+   "be": "Лапці",
+   "ru": "Лапти",
+   "desc": "Traditional bast fiber footwear of Europe",
+   "qid": "Q280497",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Benito Mussolini": {
    "be": "Беніта Мусаліні",
    "ru": "Муссолини, Бенито",
@@ -365,6 +373,16 @@
    "note": "",
    "checked": "2026-12-04"
   },
+  "en:Christopher Columbus": {
+   "be": "Хрыстафор Калумб",
+   "ru": "Колумб, Христофор",
+   "desc": "Italian navigator and explorer (1451–1506)",
+   "qid": "Q7322",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Ciechanowiec": {
    "be": "Цехановец",
    "ru": "Цехановец",
@@ -572,6 +590,16 @@
    "note": "",
    "checked": "2026-12-07"
   },
+  "en:Emma Lazarus": {
+   "be": "Эма Лазарус",
+   "ru": "Лазарус, Эмма",
+   "desc": "American poet (1849–1887)",
+   "qid": "Q240959",
+   "type": "human",
+   "sex": "ж",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Fallen angel": {
    "be": null,
    "ru": "Падшие ангелы",
@@ -664,6 +692,16 @@
    "type": "big city, city with powiat rights in Poland, Hanseatic city",
    "note": "",
    "checked": "2026-12-06"
+  },
+  "en:Gentile": {
+   "be": null,
+   "ru": "Иноверцы в иудаизме",
+   "desc": "Term referring to a non-Jew",
+   "qid": "Q252837",
+   "type": "Jewish ethnonym",
+   "tarask": "паганец",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:George S. Patton": {
    "be": "Джордж Сміт Патан",
@@ -954,11 +992,32 @@
    "note": "",
    "checked": "2026-12-06"
   },
+  "en:Josephine Baker": {
+   "be": "Жазэфіна Бэйкер",
+   "ru": "Бейкер, Жозефина",
+   "desc": "American-born French entertainer (1906–1975)",
+   "qid": "Q151972",
+   "type": "human",
+   "sex": "ж",
+   "be_label": "Жазэфіна Бейкер",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Josephine Lazarus": {
    "be": null,
    "ru": null,
    "desc": "American essayist, book critic, transcendentalist and Zionist",
    "qid": "Q24259939",
+   "type": "human",
+   "sex": "ж",
+   "note": "",
+   "checked": "2026-12-07"
+  },
+  "en:Joséphine de Beauharnais": {
+   "be": "Жазэфіна Багарнэ",
+   "ru": "Богарне, Жозефина де",
+   "desc": "Empress of the French from 1804 to 1810",
+   "qid": "Q171480",
    "type": "human",
    "sex": "ж",
    "note": "",
@@ -2092,6 +2151,16 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:The Rime of the Ancient Mariner": {
+   "be": null,
+   "ru": "Сказание о старом мореходе",
+   "desc": "1798 poem by Samuel Taylor Coleridge",
+   "qid": "Q708177",
+   "type": "literary work",
+   "tarask": "Песьня пра старога марахода",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Tiber": {
    "be": "Тыбр",
    "ru": "Тибр",
@@ -2263,6 +2332,16 @@
    "qid": "Q4471700",
    "type": "street",
    "be_label": "Вуліца Вокіечу",
+   "note": "",
+   "checked": "2026-12-07"
+  },
+  "en:Wandering Jew": {
+   "be": "Вечны жыд",
+   "ru": "Агасфер",
+   "desc": "Christian mythical character",
+   "qid": "Q464017",
+   "type": "legendary figure",
+   "sex": "м",
    "note": "",
    "checked": "2026-12-07"
   },
