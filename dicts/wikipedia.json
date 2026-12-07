@@ -348,6 +348,16 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Chabad": {
+   "be": null,
+   "ru": "Хабад",
+   "desc": "Hasidic Jewish dynasty",
+   "qid": "Q737685",
+   "type": "charitable organization, Hasidic dynasty, religious denomination",
+   "be_label": "Хабад",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Chachapoya culture": {
    "be": null,
    "ru": "Чачапойя",
@@ -1200,6 +1210,15 @@
    "type": "city of raion subordinance",
    "note": "",
    "checked": "2026-12-06"
+  },
+  "en:Kopust": {
+   "be": null,
+   "ru": "Копуст",
+   "desc": "Branch of the Chabad movement",
+   "qid": "Q372658",
+   "type": "Hasidic dynasty",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Kopys": {
    "be": "Копысь",
@@ -2676,6 +2695,7 @@
   "en:inca": "en:Inca Empire",
   "en:indiana jones": "en:Indiana Jones (character)",
   "en:journey to the center of the earth": "en:Journey to the Centre of the Earth",
+  "en:kapust (hasidic dynasty)": "en:Kopust",
   "en:khentkawes": "en:Khentkaus I",
   "en:lira": "en:Italian lira",
   "en:lire": "en:Italian lira",
