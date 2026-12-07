@@ -758,6 +758,24 @@
    "note": "",
    "checked": "2026-12-07"
   },
+  "en:Hazzan": {
+   "be": null,
+   "ru": "Хаззан",
+   "desc": "Jewish cantor",
+   "qid": "Q1067977",
+   "type": "Jewish religious occupation, musical profession",
+   "note": "",
+   "checked": "2026-12-07"
+  },
+  "en:Head covering for Jewish women": {
+   "be": null,
+   "ru": "Покрытие головы в иудаизме",
+   "desc": "Wig or half-wig worn by some married Orthodox Jewish women",
+   "qid": "Q137735266",
+   "type": "Jewish religious clothing, women's clothing",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Hel (location)": {
    "be": "Хэльхэйм",
    "ru": "Хельхейм",
@@ -927,6 +945,16 @@
    "note": "",
    "checked": "2026-12-06"
   },
+  "en:Josephine Lazarus": {
+   "be": null,
+   "ru": null,
+   "desc": "American essayist, book critic, transcendentalist and Zionist",
+   "qid": "Q24259939",
+   "type": "human",
+   "sex": "ж",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Journey to the Centre of the Earth": {
    "be": null,
    "ru": "Путешествие к центру Земли",
@@ -936,6 +964,14 @@
    "tarask": "Падарожжа да цэнтру Зямлі",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Kabbalah": {
+   "be": "Кабала",
+   "ru": "Каббала",
+   "desc": "Type of Jewish mysticism",
+   "qid": "Q123006",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Karlin (Pinsk)": {
    "be": "Каралін (прадмесце)",
@@ -1103,6 +1139,16 @@
    "note": "",
    "checked": "2026-12-04"
   },
+  "en:Lyubavichi": {
+   "be": null,
+   "ru": "Любавичи",
+   "desc": "Index of articles associated with the same name",
+   "qid": "Q4271340",
+   "type": "Wikimedia disambiguation page",
+   "tarask": "Любавічы (неадназначнасьць)",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Machu Picchu": {
    "be": "Мачу-Пікчу",
    "ru": "Мачу-Пикчу",
@@ -1137,6 +1183,15 @@
    "type": "position",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Matchmaking": {
+   "be": null,
+   "ru": "Сватовство",
+   "desc": "Process of matching two or more people together, usually for the purpose of marriage",
+   "qid": "Q620113",
+   "type": "ritual",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Matzah": {
    "be": "Маца",
@@ -1191,6 +1246,15 @@
    "qid": "Q247034",
    "type": "Jewish religious object",
    "tarask": "мэзуза",
+   "note": "",
+   "checked": "2026-12-07"
+  },
+  "en:Mikveh": {
+   "be": null,
+   "ru": "Миква",
+   "desc": "Jewish ritual bath",
+   "qid": "Q211351",
+   "be_label": "міква",
    "note": "",
    "checked": "2026-12-07"
   },
@@ -1404,6 +1468,25 @@
    "note": "",
    "checked": "2026-12-06"
   },
+  "en:Palata (river)": {
+   "be": "Палата",
+   "ru": "Полота (река)",
+   "desc": "River in Belarus, Russia",
+   "qid": "Q2596996",
+   "type": "river",
+   "note": "",
+   "checked": "2026-12-07"
+  },
+  "en:Pale of Settlement": {
+   "be": "Мяжа аселасці",
+   "ru": "Черта оседлости",
+   "desc": "Jewish residents of the Russian Empire",
+   "qid": "Q569868",
+   "type": "border, territory",
+   "be_label": "Мяжа аседласці",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Panopticon": {
    "be": "Паноптыкон",
    "ru": "Паноптикум",
@@ -1457,6 +1540,14 @@
    "type": "big city, city, civil parish",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Pogrom": {
+   "be": "Пагром",
+   "ru": "Погром",
+   "desc": "Violent attack on an ethnic or religious group",
+   "qid": "Q177716",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Polotsk": {
    "be": "Полацк",
@@ -1514,6 +1605,15 @@
    "note": "",
    "checked": "2026-12-06"
   },
+  "en:Rabbi": {
+   "be": "Рабін",
+   "ru": "Раввин",
+   "desc": "Teacher of Torah and spiritual leader in Judaism",
+   "qid": "Q133485",
+   "type": "Jewish religious occupation, profession, religious role",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Ragnarök": {
    "be": "Рагнарок",
    "ru": "Рагнарёк",
@@ -1531,6 +1631,16 @@
    "type": "film",
    "note": "",
    "checked": "2026-11-11"
+  },
+  "en:Raphael (archangel)": {
+   "be": null,
+   "ru": "Архангел Рафаил",
+   "desc": "Archangel found in Abrahamic religions",
+   "qid": "Q56951",
+   "type": "angel in Judaism, angels in Christianity, archangel",
+   "be_label": "Рафаіл",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Riga": {
    "be": "Рыга",
@@ -1740,6 +1850,14 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Shechita": {
+   "be": null,
+   "ru": "Шхита",
+   "desc": "Ritual slaughter of an animal in Jewish law",
+   "qid": "Q861258",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Sheffield": {
    "be": "Шэфілд",
    "ru": "Шеффилд",
@@ -1749,12 +1867,30 @@
    "note": "",
    "checked": "2026-12-04"
   },
+  "en:Shema": {
+   "be": null,
+   "ru": "Шма",
+   "desc": "Jewish prayer",
+   "qid": "Q207607",
+   "type": "Jewish prayer, verse of the Bible",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Shofar": {
    "be": "Шафар",
    "ru": "Шофар",
    "desc": "Wind instrument made from an animal horn used in Judaism",
    "qid": "Q48298",
    "type": "type of musical instrument",
+   "note": "",
+   "checked": "2026-12-07"
+  },
+  "en:Shtetl": {
+   "be": "Штэтл",
+   "ru": "Штетл",
+   "desc": "Eastern-European town with a predominantly Jewish population",
+   "qid": "Q609042",
+   "type": "administrative territorial entity type",
    "note": "",
    "checked": "2026-12-07"
   },
@@ -1858,6 +1994,15 @@
    "note": "у Indiana Jones — Сукхатай",
    "checked": "2026-11-11"
   },
+  "en:Sukkot": {
+   "be": "Свята кушчаў",
+   "ru": "Суккот",
+   "desc": "Jewish harvest-related festival and holiday",
+   "qid": "Q182242",
+   "type": "holiday, public holiday",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Sumerian language": {
    "be": "Шумерская мова",
    "ru": "Шумерский язык",
@@ -1890,6 +2035,15 @@
    "ru": "Талит",
    "desc": "Jewish prayer shawl",
    "qid": "Q212950",
+   "note": "",
+   "checked": "2026-12-07"
+  },
+  "en:Talmud": {
+   "be": "Талмуд",
+   "ru": "Талмуд",
+   "desc": "Central text of Rabbinic Judaism",
+   "qid": "Q43290",
+   "type": "literary work",
    "note": "",
    "checked": "2026-12-07"
   },
@@ -1938,6 +2092,15 @@
    "type": "organisms known by a particular common name",
    "note": "",
    "checked": "2026-11-11"
+  },
+  "en:Tisha B'Av": {
+   "be": null,
+   "ru": "Девятое ава",
+   "desc": "Annual fast day in Rabbinic Judaism",
+   "qid": "Q211349",
+   "type": "ta'anit",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Tsyelyakhany": {
    "be": "Целяханы",
@@ -2139,6 +2302,24 @@
    "note": "",
    "checked": "2026-12-07"
   },
+  "en:Yiddish": {
+   "be": "Ідыш",
+   "ru": "Идиш",
+   "desc": "West Germanic language spoken by Ashkenazi Jews",
+   "qid": "Q8641",
+   "type": "macrolanguage, modern language, natural language",
+   "note": "",
+   "checked": "2026-12-07"
+  },
+  "en:Yom Kippur": {
+   "be": "Ём-Кіпур",
+   "ru": "Йом-кипур",
+   "desc": "Holiest day in Judaism",
+   "qid": "Q132994",
+   "type": "public holiday, religious holiday, ta'anit",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Ziggurat of Ur": {
    "be": "Зікурат ва Уры",
    "ru": "Зиккурат в Уре",
@@ -2203,6 +2384,7 @@
   "en:belvedere courtyard": "en:Cortile del Belvedere",
   "en:blackshirt": "en:Blackshirts",
   "en:camicie nere": "en:Blackshirts",
+  "en:cantor (judaism)": "en:Hazzan",
   "en:casina di pio iv": "en:Casina Pio IV",
   "en:chachapoya": "en:Chachapoya culture",
   "en:chachapoyan": "en:Chachapoya culture",
@@ -2221,13 +2403,18 @@
   "en:khentkawes": "en:Khentkaus I",
   "en:lira": "en:Italian lira",
   "en:lire": "en:Italian lira",
+  "en:lubavichi": "en:Lyubavichi",
   "en:mussolini": "en:Benito Mussolini",
   "en:mvsn": "en:Blackshirts",
   "en:nesvizh": "en:Nyasvizh",
   "en:piastre": "en:Egyptian pound",
   "en:piastres": "en:Egyptian pound",
   "en:pius xi": "en:Pope Pius XI",
+  "en:polota": "en:Palata (river)",
   "en:pontifical swiss guard": "en:Swiss Guard",
+  "en:sheitel": "en:Head covering for Jewish women",
+  "en:shema yisrael": "en:Shema",
+  "en:shochet": "en:Shechita",
   "en:ss": "en:Schutzstaffel",
   "en:sumerian": "en:Sumerian language",
   "en:telekhany": "en:Tsyelyakhany",
