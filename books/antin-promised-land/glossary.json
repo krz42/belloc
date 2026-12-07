@@ -154,6 +154,11 @@
       "bel": "Аман",
       "gender": "м",
       "note": "біблейская форма; без зноскі (Purim у слоўніку аўтаркі)"
+    },
+    "David the Substitute": {
+      "bel": "Давід Заменнік",
+      "gender": "м",
+      "note": "мянушка з вялікай; скланяецца"
     }
   },
   "places": {
@@ -638,6 +643,18 @@
     },
     "merchant of the first guild": {
       "bel": "купец першай гільдыі"
+    },
+    "New Régime": {
+      "bel": "Новы рэжым",
+      "note": "у двукоссях, з вялікай; old régime — стары рэжым"
+    },
+    "trefah": {
+      "bel": "трэфнае",
+      "note": "ёсць у слоўніку аўтаркі; без курсіву"
+    },
+    "conscription": {
+      "bel": "прызыў",
+      "note": "conscription officers — прызыўныя чыноўнікі; examining officers — прызыўная камісія"
     }
   }
 }
