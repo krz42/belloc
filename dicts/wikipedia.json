@@ -780,6 +780,15 @@
    "note": "у нас — Святы Пасад: так у беларускіх каталікоў (catholicnews.by/svyaty-prastol-tsi-svyaty-pasad)",
    "checked": "2026-11-11"
   },
+  "en:Horsecar": {
+   "be": "Конка",
+   "ru": "Конка",
+   "desc": "Horse-powered tram or streetcar",
+   "qid": "Q832003",
+   "type": "type of vehicle",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Ichnia": {
    "be": "Ічня",
    "ru": "Ичня",
@@ -1961,6 +1970,16 @@
    "type": "main stem, river",
    "note": "",
    "checked": "2026-12-06"
+  },
+  "en:Vokiečių Street": {
+   "be": "Нямецкая вуліца (Вільня)",
+   "ru": "Улица Вокечю",
+   "desc": "Street in Vilnius, Lithuania",
+   "qid": "Q4471700",
+   "type": "street",
+   "be_label": "Вуліца Вокіечу",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Wehrmacht": {
    "be": "Вермахт",
