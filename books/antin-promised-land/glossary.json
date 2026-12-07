@@ -167,7 +167,12 @@
     },
     "Jacob": {
       "bel": "Якаў",
-      "gender": "м"
+      "gender": "м",
+      "forms": [
+        "Якава",
+        "Якаву",
+        "Якавам"
+      ]
     },
     "Nochem Rabinowitch": {
       "bel": "Нохем Рабіновіч",
@@ -232,6 +237,20 @@
       "bel": "Хене Рэзл",
       "gender": "ж",
       "note": "мянушка Red-Flower — Чырвоная Кветка"
+    },
+    "Dvoshe": {
+      "bel": "Двошэ",
+      "gender": "ж",
+      "note": "нескланяльнае"
+    },
+    "Abraham": {
+      "bel": "Аўрам",
+      "gender": "м",
+      "note": "be.wikipedia"
+    },
+    "Rebecca": {
+      "bel": "Рэвека",
+      "gender": "ж"
     }
   },
   "places": {
@@ -409,6 +428,10 @@
       "sources": [
         "https://be.wikipedia.org/wiki/Палесціна"
       ]
+    },
+    "Kimanye": {
+      "bel": "Кіманне",
+      "note": "вёска прадзеда; не знойдзена ў Вікіданых (ch02-b)"
     }
   },
   "terms": {
@@ -800,6 +823,16 @@
     },
     "poorhouse": {
       "bel": "багадзельня"
+    },
+    "tzaddik": {
+      "bel": "цадзік"
+    },
+    "burning bush": {
+      "bel": "неапальная купіна",
+      "note": "назва гл. — «Купіна неапальная»"
+    },
+    "wedding jester": {
+      "bel": "вясельны жартаўнік"
     }
   }
 }
