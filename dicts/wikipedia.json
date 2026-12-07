@@ -40,15 +40,6 @@
    "note": "",
    "checked": "2026-11-11"
   },
-  "en:Agriculture in the Russian Empire": {
-   "be": null,
-   "ru": null,
-   "desc": "",
-   "qid": "Q4694099",
-   "type": "agriculture by country or territory",
-   "note": "",
-   "checked": "2026-12-07"
-  },
   "en:Aharon of Karlin (I)": {
    "be": "Аарон з Карліна (I)",
    "ru": "Перлов, Аарон",
@@ -2135,7 +2126,6 @@
   "en:lira": "en:Italian lira",
   "en:lire": "en:Italian lira",
   "en:mussolini": "en:Benito Mussolini",
-  "en:muzhik": "en:Agriculture in the Russian Empire",
   "en:mvsn": "en:Blackshirts",
   "en:nesvizh": "en:Nyasvizh",
   "en:piastre": "en:Egyptian pound",
