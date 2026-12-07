@@ -279,6 +279,33 @@
       "bel": "Шымке",
       "gender": "ж",
       "note": "дваюрадная сястра; нескланяльнае"
+    },
+    "Leah the Short": {
+      "bel": "Лія Нізкая",
+      "gender": "ж"
+    },
+    "Mashke the Short": {
+      "bel": "Машке Нізкая",
+      "gender": "ж"
+    },
+    "Itke": {
+      "bel": "Ітке",
+      "gender": "ж",
+      "note": "служанка; нескланяльнае"
+    },
+    "Zalmen": {
+      "bel": "Залмен",
+      "gender": "м",
+      "note": "скланяецца"
+    },
+    "Froebel": {
+      "bel": "Фробель",
+      "gender": "м",
+      "note": "фробелеўскі дзіцячы садок; зноска — ch05-e",
+      "status": "verified",
+      "sources": [
+        "https://www.wikidata.org/wiki/Q76679"
+      ]
     }
   },
   "places": {

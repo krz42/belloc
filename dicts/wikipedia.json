@@ -292,6 +292,15 @@
    "note": "",
    "checked": "2026-12-07"
   },
+  "en:Brothers Grimm": {
+   "be": "Браты Грым",
+   "ru": "Братья Гримм",
+   "desc": "Brother duo of German academics and folklorists",
+   "qid": "Q2793",
+   "type": "brother duo",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Bug (river)": {
    "be": "Буг",
    "ru": "Западный Буг",
@@ -901,6 +910,16 @@
    "note": "",
    "checked": "2026-12-07"
   },
+  "en:Hans Christian Andersen": {
+   "be": "Ханс Крысціян Андэрсен",
+   "ru": "Андерсен, Ханс Кристиан",
+   "desc": "Danish writer (1805–1875)",
+   "qid": "Q5673",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Hazzan": {
    "be": null,
    "ru": "Хаззан",
@@ -1228,6 +1247,15 @@
    "type": "big city, city, port city",
    "note": "",
    "checked": "2026-12-06"
+  },
+  "en:Knucklebones": {
+   "be": null,
+   "ru": "Бабки (игра)",
+   "desc": "Dexterity game of ancient origins",
+   "qid": "Q20452",
+   "type": "traditional game",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Kobryn": {
    "be": "Кобрын",
