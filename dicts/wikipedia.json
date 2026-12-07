@@ -776,6 +776,15 @@
    "note": "",
    "checked": "2026-12-07"
   },
+  "en:Hebrew language": {
+   "be": "Іўрыт",
+   "ru": "Иврит",
+   "desc": "Northwest Semitic language",
+   "qid": "Q9288",
+   "type": "modern language, natural language",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Hel (location)": {
    "be": "Хэльхэйм",
    "ru": "Хельхейм",
@@ -1030,6 +1039,14 @@
    "sex": "м",
    "note": "у Indiana Jones — Хуфу (егіпецкае імя; Хеопс — грэчаскае)",
    "checked": "2026-11-11"
+  },
+  "en:Kippah": {
+   "be": "Ярмолка",
+   "ru": "Ермолка",
+   "desc": "Skullcap traditionally worn by Jewish men",
+   "qid": "Q215459",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Klaipėda": {
    "be": "Клайпеда",
