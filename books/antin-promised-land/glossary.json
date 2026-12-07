@@ -483,6 +483,22 @@
       "sources": [
         "https://www.wikidata.org/wiki/Q198102"
       ]
+    },
+    "Korpus": {
+      "bel": "Корпус",
+      "note": "Полацкі кадэцкі корпус; зноска — ch05-a",
+      "status": "verified",
+      "sources": [
+        "https://www.wikidata.org/wiki/Q2997766"
+      ]
+    },
+    "the Vall": {
+      "bel": "Вал",
+      "note": "з вялікай; не знойдзены"
+    },
+    "the Platz": {
+      "bel": "Плац",
+      "note": "з вялікай; на Плацы"
     }
   },
   "terms": {
