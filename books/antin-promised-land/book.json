@@ -1,0 +1,117 @@
+{
+  "title": "Абяцаная зямля",
+  "original_title": "The Promised Land",
+  "english_title": "The Promised Land",
+  "original_language": "en",
+  "author": {
+    "name": "Mary Antin",
+    "be": "Мэры Энцін",
+    "file_as": "Antin, Mary"
+  },
+  "contributors": [
+    {
+      "name": "Claude Opus 5.5",
+      "role": "translator"
+    }
+  ],
+  "source": {
+    "edition": "Houghton Mifflin Company, Boston and New York, 1912; Project Gutenberg #20885",
+    "url": "https://www.gutenberg.org/ebooks/20885"
+  },
+  "original": "pg20885-images-3.epub",
+  "units": [
+    {
+      "id": "intro",
+      "start": "p1"
+    },
+    {
+      "id": "ch01",
+      "start": "p12"
+    },
+    {
+      "id": "ch02",
+      "start": "p77"
+    },
+    {
+      "id": "ch03",
+      "start": "p113"
+    },
+    {
+      "id": "ch04",
+      "start": "p165"
+    },
+    {
+      "id": "ch05",
+      "start": "p212"
+    },
+    {
+      "id": "ch06",
+      "start": "p289"
+    },
+    {
+      "id": "ch07",
+      "start": "p355"
+    },
+    {
+      "id": "ch08",
+      "start": "p436"
+    },
+    {
+      "id": "ch09",
+      "start": "p490"
+    },
+    {
+      "id": "ch10",
+      "start": "p549"
+    },
+    {
+      "id": "ch11",
+      "start": "p596"
+    },
+    {
+      "id": "ch12",
+      "start": "p652"
+    },
+    {
+      "id": "ch13",
+      "start": "p678"
+    },
+    {
+      "id": "ch14",
+      "start": "p699"
+    },
+    {
+      "id": "ch15",
+      "start": "p726"
+    },
+    {
+      "id": "ch16",
+      "start": "p758"
+    },
+    {
+      "id": "ch17",
+      "start": "p802"
+    },
+    {
+      "id": "ch18",
+      "start": "p899"
+    },
+    {
+      "id": "ch19",
+      "start": "p939"
+    },
+    {
+      "id": "ch20",
+      "start": "p997"
+    },
+    {
+      "id": "glossary",
+      "start": "p1011"
+    }
+  ],
+  "cover": {
+    "preset": "classic"
+  },
+  "original_url": "https://www.gutenberg.org/cache/epub/20885/pg20885-images-3.epub",
+  "original_sha256": "0396789e7dba6d1f848bc2e17e41f08dddd7b445b5c829a09d0f33f5424ab311"
+}

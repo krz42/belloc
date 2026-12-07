@@ -320,6 +320,14 @@
    "note": "",
    "checked": "2026-12-06"
   },
+  "en:Challah": {
+   "be": "Хала",
+   "ru": "Хала",
+   "desc": "Special bread in Jewish cuisine and religion",
+   "qid": "Q790433",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Charles Darwin": {
    "be": "Чарлз Дарвін",
    "ru": "Дарвин, Чарлз",
@@ -339,6 +347,14 @@
    "sex": "м",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Cheder": {
+   "be": "Хедар",
+   "ru": "Хедер",
+   "desc": "Traditional school of Judaism and Hebrew",
+   "qid": "Q743097",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Christmas": {
    "be": "Нараджэнне Хрыстова",
@@ -997,6 +1013,15 @@
    "note": "",
    "checked": "2026-12-06"
   },
+  "en:Kosher foods": {
+   "be": null,
+   "ru": null,
+   "desc": "Foods conforming to Jewish dietary law",
+   "qid": "Q1076110",
+   "tarask": "кашэрная ежа",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Krakatoa": {
    "be": "Кракатаў",
    "ru": "Кракатау",
@@ -1158,6 +1183,16 @@
    "type": "Angel of the Presence, angels in Christianity, archangel",
    "note": "",
    "checked": "2026-11-11"
+  },
+  "en:Mezuzah": {
+   "be": null,
+   "ru": "Мезуза",
+   "desc": "Sacred parchment set in a decorative case used in Judaism",
+   "qid": "Q247034",
+   "type": "Jewish religious object",
+   "tarask": "мэзуза",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Minsk": {
    "be": "Мінск",
@@ -1460,6 +1495,15 @@
    "note": "",
    "checked": "2026-12-06"
   },
+  "en:Purim": {
+   "be": "Пурым",
+   "ru": "Пурим",
+   "desc": "Jewish holiday",
+   "qid": "Q180115",
+   "type": "holiday, public holiday",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Rabbah bar bar Hana": {
    "be": null,
    "ru": null,
@@ -1678,6 +1722,15 @@
    "note": "",
    "checked": "2026-12-06"
   },
+  "en:Shabbat": {
+   "be": "Шабат",
+   "ru": "Шаббат",
+   "desc": "Judaism's weekly day of rest",
+   "qid": "Q102477",
+   "type": "rest day",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Shanghai": {
    "be": "Шанхай",
    "ru": "Шанхай",
@@ -1695,6 +1748,15 @@
    "type": "big city, city, unparished area",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Shofar": {
+   "be": "Шафар",
+   "ru": "Шофар",
+   "desc": "Wind instrument made from an animal horn used in Judaism",
+   "qid": "Q48298",
+   "type": "type of musical instrument",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Sistine Chapel": {
    "be": "Сіксцінская капэла",
@@ -1823,6 +1885,14 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Tallit": {
+   "be": null,
+   "ru": "Талит",
+   "desc": "Jewish prayer shawl",
+   "qid": "Q212950",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Tausret": {
    "be": null,
    "ru": "Таусерт",
@@ -1832,6 +1902,14 @@
    "sex": "ж",
    "note": "у Indiana Jones — Таўсерт",
    "checked": "2026-11-11"
+  },
+  "en:Tefillin": {
+   "be": null,
+   "ru": "Тфилин",
+   "desc": "Leather boxes containing Torah verses",
+   "qid": "Q48296",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Thai baht": {
    "be": null,
@@ -1869,6 +1947,15 @@
    "type": "urban settlement in Belarus",
    "note": "",
    "checked": "2026-12-06"
+  },
+  "en:Tzitzit": {
+   "be": null,
+   "ru": "Цицит",
+   "desc": "Knotted threads on the corners of a tallit gadol or qatan in Judaism",
+   "qid": "Q48300",
+   "type": "mitzvah, time-bound positive commandment",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Union Jack": {
    "be": "Сцяг Вялікабрытаніі",
@@ -2042,6 +2129,15 @@
    "type": "river",
    "note": "",
    "checked": "2026-12-06"
+  },
+  "en:Yeshiva": {
+   "be": "Ешыбот",
+   "ru": "Иешива",
+   "desc": "Jewish educational institution for Torah study",
+   "qid": "Q154773",
+   "be_label": "ешыва",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Ziggurat of Ur": {
    "be": "Зікурат ва Уры",

@@ -1,0 +1,273 @@
+{
+  "_about": "Гласарый «Абяцаная зямля» (Мэры Энцін, 1912). Ключ — напісанне ў арыгінале (англійская). Рашэнні, што ёсць у «З Полацка ў Бостан» (books/antin-plotzk), бяруцца адтуль. Месцы — тагачасныя, у беларускай форме, сучасная назва — у зносцы перакладчыка (STYLE.md).",
+  "characters": {
+    "Mary Antin": {
+      "bel": "Мэры Энцін",
+      "gender": "ж",
+      "alt": [
+        "Энцін"
+      ],
+      "note": "аўтарка; па be.wikipedia",
+      "sources": [
+        "https://be.wikipedia.org/wiki/Мэры_Энцін"
+      ],
+      "status": "verified"
+    },
+    "Schidorsky": {
+      "bel": "Шыдорскі",
+      "gender": "м",
+      "note": "«Herr Schidorsky» — «гер Шыдорскі»"
+    },
+    "Uncle Borris": {
+      "bel": "дзядзька Борыс",
+      "gender": "м"
+    },
+    "Fannie": {
+      "bel": "Фані",
+      "gender": "ж",
+      "note": "сястра апавядальніцы; нескланяльнае; «Fannie and I» — «мы з Фані»"
+    }
+  },
+  "places": {
+    "Vilna": {
+      "bel": "Вільня",
+      "status": "verified",
+      "sources": [
+        "https://be.wikipedia.org/wiki/Вільня"
+      ]
+    },
+    "Devinsk": {
+      "bel": "Дзвінск",
+      "status": "verified",
+      "sources": [
+        "https://be.wikipedia.org/wiki/Даўгаўпілс"
+      ],
+      "note": "тагачасная назва; цяпер Даўгаўпілс (Латвія); зноска пры першай згадцы"
+    },
+    "Verzbolovo": {
+      "bel": "Вярбілава",
+      "status": "verified",
+      "sources": [
+        "https://be.wikipedia.org/wiki/Вярбілава_(горад)",
+        "https://en.wikipedia.org/wiki/Kybartai"
+      ],
+      "note": "расійская памежная станцыя каля Кібартаў; названая ад мястэчка Вярбілава (цяпер Вірбаліс; Літва); зноска пры першай згадцы",
+      "aliases": [
+        "Versbolovo"
+      ]
+    },
+    "Keebart": {
+      "bel": "Кібарты",
+      "status": "verified",
+      "sources": [
+        "https://be.wikipedia.org/wiki/Кібарты"
+      ],
+      "note": "тады вёска побач са станцыяй Вярбілава; цяпер горад Кібартай (Літва); зноска пры першай згадцы",
+      "aliases": [
+        "Kibart"
+      ]
+    },
+    "Eidtkunen": {
+      "bel": "Эйдкунен",
+      "status": "verified",
+      "sources": [
+        "https://www.wikidata.org/wiki/Q655358"
+      ],
+      "note": "нямецкая памежная станцыя (Eydtkuhnen); цяпер Чарнышэўскае; Калінінградская вобл. (Расія); зноска пры першай згадцы",
+      "aliases": [
+        "Eidtkuhnen"
+      ]
+    },
+    "Berlin": {
+      "bel": "Берлін",
+      "status": "verified",
+      "sources": [
+        "https://be.wikipedia.org/wiki/Берлін"
+      ]
+    },
+    "Hamburg": {
+      "bel": "Гамбург",
+      "status": "verified",
+      "sources": [
+        "https://be.wikipedia.org/wiki/Гамбург"
+      ]
+    },
+    "Boston": {
+      "bel": "Бостан",
+      "status": "verified",
+      "sources": [
+        "https://be.wikipedia.org/wiki/Бостан"
+      ]
+    },
+    "Dvina River": {
+      "bel": "Дзвіна",
+      "status": "verified",
+      "sources": [
+        "https://be.wikipedia.org/wiki/Дзвіна"
+      ]
+    },
+    "Nemetzkaya ulitza": {
+      "bel": "Нямецкая вуліца",
+      "alt": [
+        "Nemetzka yah Ulitza"
+      ],
+      "status": "verified",
+      "sources": [
+        "https://www.wikidata.org/wiki/Q4471700"
+      ],
+      "note": "у Вільні"
+    },
+    "Hospitalnayah Ulitza": {
+      "bel": "Шпітальная вуліца",
+      "note": "у Вільні, дзе жыў дзядзька; па сэнсе (польск. Szpitalna); магчыма, цяпер Ligoninės g. (Q115057987) — не пацверджана"
+    },
+    "Polotzk": {
+      "bel": "Полацк",
+      "alt": [
+        "полацкі"
+      ],
+      "status": "verified",
+      "sources": [
+        "https://be.wikipedia.org/wiki/Полацк"
+      ],
+      "note": "так у аўтаркі; заўсёды Полацк",
+      "aliases": [
+        "Plotzk",
+        "Polotsk"
+      ]
+    }
+  },
+  "terms": {
+    "Polynesia": {
+      "bel": "Палінезія",
+      "note": "параход; у двукоссях: «Палінезія»"
+    },
+    "Number Five": {
+      "bel": "Нумар пяты",
+      "note": "барак у гамбургскім каранціне, як назва"
+    },
+    "Passover": {
+      "bel": "Пэсах",
+      "alt": [
+        "пэсахавы"
+      ],
+      "note": "сэдэр, Агада — у зносцы, калі няма ў слоўніку аўтаркі",
+      "aliases": [
+        "pesech"
+      ]
+    },
+    "matzo": {
+      "bel": "маца",
+      "alt": [
+        "мацы"
+      ]
+    },
+    "isvostchik": {
+      "bel": "рамізнік",
+      "alt": [
+        "рамізнікі"
+      ],
+      "note": "віленскі рамізнік (isvostchiky)"
+    },
+    "verst": {
+      "bel": "вярста",
+      "alt": [
+        "вярсты",
+        "вёрст"
+      ]
+    },
+    "marc": {
+      "bel": "марка",
+      "alt": [
+        "маркі",
+        "марак"
+      ],
+      "note": "аўтарка піша «marcs»"
+    },
+    "Robinson Crusoe": {
+      "bel": "Рабінзон Круза",
+      "sources": [
+        "https://be.wikipedia.org/wiki/Рабінзон_Круза"
+      ],
+      "status": "verified"
+    },
+    "Arabian Nights": {
+      "bel": "«Тысяча і адна ноч»",
+      "sources": [
+        "https://be.wikipedia.org/wiki/Тысяча_і_адна_ноч"
+      ],
+      "status": "verified"
+    },
+    "horsecar": {
+      "bel": "конка",
+      "alt": [
+        "конкі"
+      ]
+    },
+    "droskies": {
+      "bel": "дрожкі"
+    },
+    "copeiky": {
+      "bel": "капейкі",
+      "aliases": [
+        "kopeck",
+        "kopecks"
+      ]
+    },
+    "mujik": {
+      "bel": "мужык"
+    },
+    "first signal": {
+      "bel": "першы званок",
+      "note": "адпраўленне цягніка на расійскіх вакзалах абвяшчалі званкамі"
+    },
+    "Son of Mercy": {
+      "bel": "сын міласэрных",
+      "note": "у двукоссях, з малой; пра яўрэя (ідыш/іўрыт «рахмоним бней рахмоним»)"
+    },
+    "Postmeister": {
+      "bel": "паштмайстар",
+      "note": "з малой, без зноскі",
+      "forms": [
+        "паштмайстра",
+        "паштмайстру",
+        "паштмайстрам",
+        "паштмайстры"
+      ]
+    },
+    "Jew": {
+      "bel": "яўрэй",
+      "alt": [
+        "яўрэйка",
+        "яўрэі",
+        "яўрэйскі"
+      ],
+      "note": "не «габрэй»"
+    },
+    "overseer": {
+      "bel": "наглядчык"
+    },
+    "Jewish Kitchen": {
+      "bel": "Яўрэйская кухня",
+      "note": "шыльда ў гамбургскім каранціне"
+    },
+    "Master Overseer": {
+      "bel": "пан Наглядчык",
+      "note": "іронія аўтаркі, з вялікай"
+    },
+    "steward": {
+      "bel": "сцюард"
+    },
+    "fog horn": {
+      "bel": "туманны горн"
+    },
+    "berth": {
+      "bel": "койка",
+      "alt": [
+        "койкі",
+        "койках"
+      ],
+      "note": "на караблі; не «ложак»"
+    }
+  }
+}
