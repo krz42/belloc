@@ -236,6 +236,16 @@
    "note": "",
    "checked": "2026-12-04"
   },
+  "en:Brit milah": {
+   "be": null,
+   "ru": "Обрезание в иудаизме",
+   "desc": "Jewish religious male circumcision ceremony",
+   "qid": "Q848599",
+   "type": "occurrence",
+   "tarask": "брыт міла",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Bug (river)": {
    "be": "Буг",
    "ru": "Западный Буг",
@@ -611,6 +621,15 @@
    "note": "",
    "checked": "2026-12-07"
   },
+  "en:Excise": {
+   "be": "Акцыз",
+   "ru": "Акциз",
+   "desc": "Goods tax levied at the moment of manufacture rather than sale",
+   "qid": "Q159579",
+   "type": "indirect tax, type of tax",
+   "note": "",
+   "checked": "2026-12-07"
+  },
   "en:Fallen angel": {
    "be": null,
    "ru": "Падшие ангелы",
@@ -797,6 +816,16 @@
    "type": "periodical",
    "note": "",
    "checked": "2026-12-06"
+  },
+  "en:Haman": {
+   "be": null,
+   "ru": "Аман (Библия)",
+   "desc": "Villain in the Book of Esther",
+   "qid": "Q650680",
+   "type": "human biblical figure",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Hamburg": {
    "be": "Гамбург",
@@ -1307,6 +1336,14 @@
    "sex": "м",
    "note": "у Indiana Jones — Менкаўра (егіпецкае імя; Мікерын — грэчаскае)",
    "checked": "2026-11-11"
+  },
+  "en:Merchant guild": {
+   "be": null,
+   "ru": null,
+   "desc": "Type of guild",
+   "qid": "Q137398857",
+   "note": "",
+   "checked": "2026-12-07"
   },
   "en:Mesopotamian Marshes": {
    "be": null,
@@ -2196,6 +2233,16 @@
    "desc": "Annual fast day in Rabbinic Judaism",
    "qid": "Q211349",
    "type": "ta'anit",
+   "note": "",
+   "checked": "2026-12-07"
+  },
+  "en:Titus": {
+   "be": "Ціт",
+   "ru": "Тит (император)",
+   "desc": "Roman emperor from AD 79 to 81",
+   "qid": "Q1421",
+   "type": "human",
+   "sex": "м",
    "note": "",
    "checked": "2026-12-07"
   },
