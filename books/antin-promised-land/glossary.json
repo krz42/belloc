@@ -631,6 +631,32 @@
       "bel": "Мэй",
       "gender": "ж",
       "note": "нескланяльнае"
+    },
+    "Mrs. Black": {
+      "bel": "місіс Блэк",
+      "gender": "ж"
+    },
+    "Isaac Maslinsky": {
+      "bel": "Ісаак Маслінскі",
+      "gender": "м",
+      "note": "«Айк»; місіс Маслінская"
+    },
+    "Harry Rubinstein": {
+      "bel": "Гары Рубінштэйн",
+      "gender": "м"
+    },
+    "Jake": {
+      "bel": "Джэйк",
+      "gender": "м"
+    },
+    "Stevenson": {
+      "bel": "Роберт Льюіс Стывенсан",
+      "gender": "м"
+    },
+    "Agassiz": {
+      "bel": "Агасіс",
+      "gender": "м",
+      "note": "зноска — ch18-a"
     }
   },
   "places": {
@@ -1071,6 +1097,12 @@
     },
     "Roxbury Crossing": {
       "bel": "Роксберы-Кросінг"
+    },
+    "Hale House": {
+      "bel": "Хейл-хаўс"
+    },
+    "Garland Street": {
+      "bel": "Гарленд-стрыт"
     }
   },
   "terms": {
@@ -1644,6 +1676,13 @@
     },
     "cash girl": {
       "bel": "дзяўчынка пры касе"
+    },
+    "Natural History Club": {
+      "bel": "Клуб натуралістаў"
+    },
+    "Hub Debating Club": {
+      "bel": "Дыскусійны клуб «Хаб»",
+      "note": "зноска — ch18-a"
     }
   }
 }
