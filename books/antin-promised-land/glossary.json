@@ -524,6 +524,19 @@
     "Miss Bland": {
       "bel": "міс Бленд",
       "gender": "ж"
+    },
+    "Jacob Abbott": {
+      "bel": "Джэйкаб Эбат",
+      "gender": "м",
+      "note": "пісьменнік; зноска — ch13-a; не біблейскі Якаў"
+    },
+    "Horatio Alger": {
+      "bel": "Гарацыо Элджэр",
+      "gender": "м"
+    },
+    "Louisa Alcott": {
+      "bel": "Луіза Олкат",
+      "gender": "ж"
     }
   },
   "places": {
@@ -1405,6 +1418,9 @@
     "Freethinker": {
       "bel": "Вальнадумка",
       "note": "з вялікай, як у аўтаркі"
+    },
+    "ferryboat": {
+      "bel": "паром"
     }
   }
 }
