@@ -16,7 +16,8 @@
   (`belloc book …`);
 - [docs/agent-brief.md](docs/agent-brief.md) — шаблон задання агенту, які перакладае
   пачку радкоў, і правілы такой працы; для кнігі —
-  [docs/book-agent-brief.md](docs/book-agent-brief.md);
+  [docs/book-agent-brief.md](docs/book-agent-brief.md), рэдактару кнігі —
+  [docs/book-editor-brief.md](docs/book-editor-brief.md);
 - [docs/launcher.md](docs/launcher.md) — каталог перакладаў, пакеты, метка
   ўсталёўкі, версіі і лаўнчар;
 - [docs/engines.md](docs/engines.md) — рухавікі, шрыфты, новы рухавік; падрабязнасці
