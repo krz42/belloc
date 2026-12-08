@@ -537,6 +537,11 @@
     "Louisa Alcott": {
       "bel": "Луіза Олкат",
       "gender": "ж"
+    },
+    "Tennyson": {
+      "bel": "Альфрэд Тэнісан",
+      "gender": "м",
+      "note": "«Локслі-Хол»; зноска — ch12-b"
     }
   },
   "places": {
