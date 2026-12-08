@@ -338,6 +338,18 @@
       "bel": "раў Ложэ",
       "gender": "м",
       "note": "Ложэ нескланяльнае"
+    },
+    "Natasha": {
+      "bel": "Наташа",
+      "gender": "ж"
+    },
+    "Yankel the Informer": {
+      "bel": "Янкель Даносчык",
+      "gender": "м"
+    },
+    "Israel the Apostate": {
+      "bel": "Ізраіль Адступнік",
+      "gender": "м"
     }
   },
   "places": {
@@ -1037,6 +1049,13 @@
     "kapparot": {
       "bel": "капарот",
       "note": "зноска — ch06-c"
+    },
+    "Ninth of Ab": {
+      "bel": "Дзявятае аў"
+    },
+    "the Temple": {
+      "bel": "Храм",
+      "note": "з вялікай"
     }
   }
 }
