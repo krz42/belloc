@@ -138,6 +138,14 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Apple pie": {
+   "be": "Яблычны пірог",
+   "ru": "Яблочный пирог",
+   "desc": "Dessert pie made with apples",
+   "qid": "Q1068034",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Artemis": {
    "be": "Артэміда",
    "ru": "Артемида",
@@ -3338,6 +3346,7 @@
  },
  "aliases": {
   "en:apostolic library": "en:Vatican Library",
+  "en:applepie": "en:Apple pie",
   "en:ashaninka": "en:Asháninka",
   "en:asháninka people": "en:Asháninka",
   "en:baht": "en:Thai baht",
