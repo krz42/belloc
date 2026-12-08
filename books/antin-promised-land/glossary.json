@@ -689,6 +689,27 @@
       "bel": "сенатар Ро",
       "gender": "м",
       "note": "Q94134760"
+    },
+    "Whittier": {
+      "bel": "Уіцьер"
+    },
+    "Cicero": {
+      "bel": "Цыцэрон"
+    },
+    "Ovid": {
+      "bel": "Авідзій"
+    },
+    "Dido": {
+      "bel": "Дыдона"
+    },
+    "Abbey": {
+      "bel": "Эбі"
+    },
+    "Puvis de Chavannes": {
+      "bel": "Пюві дэ Шаван"
+    },
+    "Sargent": {
+      "bel": "Сарджэнт"
     }
   },
   "places": {
@@ -1164,6 +1185,12 @@
     },
     "Harvard Bridge": {
       "bel": "Гарвардскі мост"
+    },
+    "Radcliffe College": {
+      "bel": "Рэдкліфскі каледж"
+    },
+    "Public Garden": {
+      "bel": "Публічны сад"
     }
   },
   "terms": {

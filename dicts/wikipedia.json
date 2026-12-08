@@ -713,6 +713,15 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Constitution of the United States": {
+   "be": "Канстытуцыя ЗША",
+   "ru": "Конституция США",
+   "desc": "Supreme law of the United States",
+   "qid": "Q11698",
+   "type": "constitution, written work",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Copley Square": {
    "be": null,
    "ru": "Копли-сквер",
@@ -2426,6 +2435,15 @@
    "qid": "Q216873",
    "type": "human",
    "sex": "м",
+   "note": "",
+   "checked": "2026-12-08"
+  },
+  "en:Pilgrims (Plymouth Colony)": {
+   "be": "Бацькі-пілігрымы",
+   "ru": "Отцы-пилигримы",
+   "desc": "Early settlers in Massachusetts",
+   "qid": "Q855700",
+   "type": "religious community",
    "note": "",
    "checked": "2026-12-08"
   },
