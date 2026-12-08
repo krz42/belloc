@@ -13,6 +13,7 @@ book.json:
               "image": "images/portrait.jpg",       # галоўная выява ў цэнтры, у папцы кнігі
               "emblem": "images/crest.png",         # або эмблема: малая ўнізе (толькі classic)
               "credit": "Фота: …, CC BY-SA 4.0",    # подпіс выявы ці эмблемы (вертыкальна)
+              "original": true,                     # назва арыгінала яго пісьмом пад нашай (classic)
               "accent": "#7a2e1f"}                  # неабавязкова: колер акцэнту
 
 Вокладка — чарнавік, пакуль чалавек не выбраў яе з варыянтаў, калі кніга
@@ -43,6 +44,7 @@ SHORT_WORDS = {
 }
 HEX_RE = re.compile(r"#[0-9a-fA-F]{6}")
 STATUSES = ("draft", "final")
+ORIGINAL_SIZE = "15pt"   # назва арыгінала пад нашай (cover.original)
 BUILTIN_FONTS = {"Libertinus Serif", "New Computer Modern", "DejaVu Sans Mono"}   # ёсць у Typst заўсёды
 
 PRESETS = {
@@ -123,6 +125,10 @@ def problems(spec) -> list[str]:
         out.append("«cover»: або «image» (галоўная выява), або «emblem» (малая ўнізе), не абедзве")
     if emblem and preset != "classic":
         out.append("«cover.emblem» — толькі з прэсэтам classic")
+    if spec.get("original") is not None and not isinstance(spec["original"], bool):
+        out.append("«cover.original» — true або false")
+    elif spec.get("original") and preset != "classic":
+        out.append("«cover.original» — толькі з прэсэтам classic")
     if spec.get("credit") is not None and not isinstance(spec.get("credit"), str):
         out.append("«cover.credit» — радок")
     if (image or emblem) and not (isinstance(spec.get("credit"), str) and caption(spec["credit"])):
@@ -184,10 +190,18 @@ def build(ms: Manuscript, spec: dict | None = None, title_fonts: list[str] | Non
     subtitle = _t(ms.subtitle) if ms.subtitle else ""
     credit = esc(caption(spec.get("credit", ""))) if (art or emblem) and spec.get("credit") else ""
     size = title_size(ms.title, {"classic": 30, "swiss": 40, "code": 26}[preset])
+    orig = ""
+    if spec.get("original") and ms.meta.get("original_title"):
+        # назва арыгінала яго пісьмом пад нашай: драбней, тым жа колерам; кірунак (RTL) — з мовы
+        lang = ms.original_language or "en"
+        orig = (f"\n#v(4mm)\n#text(font: {tf}, size: {ORIGINAL_SIZE}, lang: {string(lang)}, "
+                f"fill: rgb({string(accent)}).transparentize(15%))[{_t(ms.meta['original_title'])}]")
     if emblem:
-        body = _classic_emblem(title, subtitle, author, emblem, ink, accent, tf, xf, size)
+        body = _classic_emblem(title, subtitle, author, emblem, ink, accent, tf, xf, size, orig)
+    elif preset == "classic":
+        body = _classic(title, subtitle, author, art, ink, accent, tf, xf, size, orig)
     else:
-        body = {"classic": _classic, "swiss": _swiss, "code": _code}[preset](
+        body = {"swiss": _swiss, "code": _code}[preset](
             title, subtitle, author, art, ink, accent, tf, xf, size)
     if credit and preset == "swiss" and len(spec.get("credit", "")) <= SWISS_CREDIT_MAX:
         # подпіс — у колеравым блоку побач з выявай: светлы на цёмным акцэнце, цёмны на светлым
@@ -206,9 +220,10 @@ def build(ms: Manuscript, spec: dict | None = None, title_fonts: list[str] | Non
     return Cover(markup, files)
 
 
-def _classic(title, subtitle, author, art, ink, accent, tf, xf, size) -> str:
+def _classic(title, subtitle, author, art, ink, accent, tf, xf, size, orig="") -> str:
     # палі 16 мм; аўтар уверсе, назва ўнізе, выява ў цэнтры
     sub = f"\n#v(3mm)\n#text(font: {tf}, size: 12pt, style: \"italic\")[{subtitle}]" if subtitle else ""
+    sub += orig
     picture = f"#block(width: 100%, height: 1fr)[#{art}]" if art else "#v(1fr)"
     return (f"#pad(x: 16mm, top: 18mm, bottom: 20mm)[#block(width: 100%, height: 100%)[\n"
             f"#set align(center)\n"
@@ -222,9 +237,10 @@ def _classic(title, subtitle, author, art, ink, accent, tf, xf, size) -> str:
 EMBLEM_HEIGHT = "34mm"     # эмблема — малая: каля 1/6 вышыні старонкі
 
 
-def _classic_emblem(title, subtitle, author, emblem, ink, accent, tf, xf, size) -> str:
+def _classic_emblem(title, subtitle, author, emblem, ink, accent, tf, xf, size, orig="") -> str:
     # аўтар і назва ўверсе адной групай, пустое поле, эмблема малая ўнізе па цэнтры
     sub = f"\n#v(3mm)\n#text(font: {tf}, size: 12pt, style: \"italic\")[{subtitle}]" if subtitle else ""
+    sub += orig
     return (f"#pad(x: 16mm, top: 22mm, bottom: 22mm)[#block(width: 100%, height: 100%)[\n"
             f"#set align(center)\n"
             f"#text(font: {xf}, size: 12pt, tracking: 0.04em)[{author}]\n"
