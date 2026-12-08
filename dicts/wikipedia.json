@@ -292,6 +292,15 @@
    "note": "",
    "checked": "2026-12-07"
   },
+  "en:Boston Harbor": {
+   "be": "Бостанская бухта",
+   "ru": "Бостонская гавань",
+   "desc": "Estuary and harbor of Massachusetts Bay",
+   "qid": "Q894564",
+   "type": "bay",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Brest, Belarus": {
    "be": "Брэст",
    "ru": "Брест",
@@ -2085,6 +2094,15 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Presidents' Day": {
+   "be": null,
+   "ru": "Президентский день",
+   "desc": "US holiday honoring George Washington and other presidents",
+   "qid": "Q744159",
+   "type": "federal holiday in the United States, official birthday, public holiday",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Pruzhany": {
    "be": "Пружаны",
    "ru": "Пружаны",
@@ -3145,6 +3163,7 @@
   "en:vatican apostolic library": "en:Vatican Library",
   "en:vatican gardens": "en:Gardens of Vatican City",
   "en:voluntary militia for national security": "en:Blackshirts",
+  "en:washington's birthday": "en:Presidents' Day",
   "en:western bug": "en:Bug (river)",
   "en:western dvina": "en:Daugava"
  }

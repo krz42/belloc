@@ -778,6 +778,24 @@
     },
     "Massachusetts": {
       "bel": "Масачусетс"
+    },
+    "Mystic River": {
+      "bel": "рака Містык"
+    },
+    "Everett": {
+      "bel": "Эверэт"
+    },
+    "Revere": {
+      "bel": "Рэвір"
+    },
+    "East Boston Creek": {
+      "bel": "Іст-Бостан-Крык"
+    },
+    "Powderhorn Hill": {
+      "bel": "Паўдэрхорн-Хіл"
+    },
+    "Soldiers' Home": {
+      "bel": "Дом ветэранаў"
     }
   },
   "terms": {
@@ -1289,6 +1307,10 @@
     },
     "Lord's Prayer": {
       "bel": "«Ойча наш»"
+    },
+    "grammar school": {
+      "bel": "граматычная школа",
+      "note": "амерыканская, пасля пачатковай; primary — пачатковая школа; public school — дзяржаўная школа"
     }
   }
 }
