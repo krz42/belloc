@@ -111,6 +111,15 @@
    "note": "",
    "checked": "2026-12-07"
   },
+  "en:American Revolutionary War": {
+   "be": "Вайна за незалежнасць ЗША",
+   "ru": "Война за независимость США",
+   "desc": "1775–1783 conflict in North America",
+   "qid": "Q40949",
+   "type": "war of national liberation",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Antarctica": {
    "be": "Антарктыда",
    "ru": "Антарктида",
@@ -495,6 +504,15 @@
    "qid": "Q743097",
    "note": "",
    "checked": "2026-12-07"
+  },
+  "en:Chelsea Square": {
+   "be": null,
+   "ru": null,
+   "desc": "Garden square in London, England",
+   "qid": "Q110269256",
+   "type": "square",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "en:Chistopol": {
    "be": "Чыстапаль",
