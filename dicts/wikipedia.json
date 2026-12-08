@@ -890,6 +890,15 @@
    "note": "",
    "checked": "2026-12-06"
   },
+  "en:Gymnasium (school)": {
+   "be": "Гімназія",
+   "ru": "Гимназия",
+   "desc": "Type of school providing advanced secondary education in Europe",
+   "qid": "Q55043",
+   "type": "type of educational institution",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Ha-Tsfira": {
    "be": null,
    "ru": "Гацефира",

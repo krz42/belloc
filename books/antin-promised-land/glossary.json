@@ -599,6 +599,17 @@
     "the other side": {
       "bel": "той бок",
       "note": "частка Полацка за Дзвіной; у двукоссях"
+    },
+    "Courland": {
+      "bel": "Курляндыя",
+      "note": "зноска — ch07-a",
+      "status": "verified",
+      "sources": [
+        "https://www.wikidata.org/wiki/Q386371"
+      ]
+    },
+    "Jerusalem": {
+      "bel": "Іерусалім"
     }
   },
   "terms": {
@@ -1074,6 +1085,9 @@
     "milliner": {
       "bel": "мадыстка",
       "note": "dressmaker — краўчыха"
+    },
+    "Exodus": {
+      "bel": "Выхад"
     }
   }
 }
