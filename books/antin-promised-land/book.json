@@ -110,8 +110,15 @@
     }
   ],
   "cover": {
-    "preset": "classic"
+    "status": "final",
+    "preset": "classic",
+    "image": "images/8852468260701941875_frontis.jpg",
+    "credit": "Машке і Фечке. Фота з выдання 1912 г."
   },
   "original_url": "https://www.gutenberg.org/cache/epub/20885/pg20885-images-3.epub",
-  "original_sha256": "0396789e7dba6d1f848bc2e17e41f08dddd7b445b5c829a09d0f33f5424ab311"
+  "original_sha256": "0396789e7dba6d1f848bc2e17e41f08dddd7b445b5c829a09d0f33f5424ab311",
+  "fonts": {
+    "title": "Playfair Display",
+    "text": "Literata"
+  }
 }

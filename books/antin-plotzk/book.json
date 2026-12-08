@@ -46,9 +46,16 @@
     }
   ],
   "cover": {
-    "preset": "classic"
+    "status": "final",
+    "preset": "classic",
+    "emblem": "images/crest.png",
+    "credit": "Экслібрыс бібліятэкі Радкліф-каледжа, са скана archive.org"
   },
   "original_url": "https://archive.org/download/fromplotzktobos00antigoog/fromplotzktobos00antigoog.pdf",
   "original_sha256": "9da672de9e4abcc57e0e2b675a68e3206cc163e06121d6352bb44ce739f81b6a",
-  "ocr": "eng"
+  "ocr": "eng",
+  "fonts": {
+    "title": "Old Standard TT",
+    "text": "Old Standard TT"
+  }
 }
