@@ -761,6 +761,15 @@
    "note": "",
    "checked": "2026-12-07"
   },
+  "en:Everett, Massachusetts": {
+   "be": null,
+   "ru": "Эверетт (Массачусетс)",
+   "desc": "City in Massachusetts, United States",
+   "qid": "Q54151",
+   "type": "city in the United States",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Excise": {
    "be": "Акцыз",
    "ru": "Акциз",
@@ -2057,6 +2066,16 @@
    "note": "",
    "checked": "2026-12-06"
   },
+  "en:Psalms": {
+   "be": "Псалтыр",
+   "ru": "Псалтирь",
+   "desc": "Book of sacred songs in the Hebrew Bible",
+   "qid": "Q41064",
+   "type": "book of the Bible, group of literary works, religious text",
+   "be_label": "Псалмы",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Purim": {
    "be": "Пурым",
    "ru": "Пурим",
@@ -2206,6 +2225,14 @@
    "type": "abolished municipality in Italy, big city, border city",
    "note": "",
    "checked": "2026-11-11"
+  },
+  "en:Ropewalk": {
+   "be": null,
+   "ru": null,
+   "desc": "Long narrow lane or building for making rope",
+   "qid": "Q1249556",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "en:Royal Astronomical Society": {
    "be": "Брытанскае каралеўскае астранамічнае таварыства",

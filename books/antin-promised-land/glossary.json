@@ -445,6 +445,19 @@
       "bel": "міс Ніксан",
       "gender": "ж",
       "note": "настаўніца ў Чэлсі"
+    },
+    "Miss Dillingham": {
+      "bel": "міс Дзілінгем",
+      "gender": "ж",
+      "note": "дз — як be.wikipedia «Чарлз Дзікенс»; нескланяльнае"
+    },
+    "Lizzie McDee": {
+      "bel": "Лізі Макдзі",
+      "gender": "ж"
+    },
+    "Longfellow": {
+      "bel": "Лангфела",
+      "gender": "м"
     }
   },
   "places": {
@@ -749,6 +762,9 @@
     },
     "Arlington Street": {
       "bel": "Арлінгтан-стрыт"
+    },
+    "Massachusetts": {
+      "bel": "Масачусетс"
     }
   },
   "terms": {
