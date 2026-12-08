@@ -458,6 +458,19 @@
     "Longfellow": {
       "bel": "Лангфела",
       "gender": "м"
+    },
+    "Abraham Lincoln": {
+      "bel": "Аўраам Лінкальн",
+      "gender": "м",
+      "note": "be.wikipedia; патрыярх — Аўрам"
+    },
+    "George Washington": {
+      "bel": "Джордж Вашынгтон",
+      "gender": "м"
+    },
+    "Miss Carrol": {
+      "bel": "міс Кэрал",
+      "gender": "ж"
     }
   },
   "places": {
@@ -1273,6 +1286,9 @@
     },
     "calico": {
       "bel": "паркаль"
+    },
+    "Lord's Prayer": {
+      "bel": "«Ойча наш»"
     }
   }
 }

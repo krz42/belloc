@@ -1097,6 +1097,15 @@
    "note": "",
    "checked": "2026-12-07"
   },
+  "en:House of Romanov": {
+   "be": "Раманавы",
+   "ru": "Романовы",
+   "desc": "Imperial dynasty of Russia (1613–1917)",
+   "qid": "Q112707",
+   "type": "dynasty, royal family",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Ichnia": {
    "be": "Ічня",
    "ru": "Ичня",
@@ -1573,6 +1582,16 @@
    "note": "у Indiana Jones — «старэйшы аркан», таро — з малой",
    "checked": "2026-11-11"
   },
+  "en:Martha Washington": {
+   "be": "Марта Вашынгтон",
+   "ru": "Вашингтон, Марта",
+   "desc": "First Lady of the United States from 1789 to 1797",
+   "qid": "Q191789",
+   "type": "human",
+   "sex": "ж",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Mary Antin": {
    "be": "Мэры Энцін",
    "ru": "Антин, Мэри",
@@ -1773,6 +1792,15 @@
    "type": "river",
    "note": "",
    "checked": "2026-12-06"
+  },
+  "en:My Country, 'Tis of Thee": {
+   "be": null,
+   "ru": "My Country, ’Tis of Thee",
+   "desc": "American patriotic song",
+   "qid": "Q1850907",
+   "type": "musical work/composition, patriotic song",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "en:Mystic River": {
    "be": null,
@@ -2666,6 +2694,15 @@
    "tarask": "Песьня пра старога марахода",
    "note": "",
    "checked": "2026-12-07"
+  },
+  "en:The Star-Spangled Banner": {
+   "be": "Гімн ЗША",
+   "ru": "Гимн США",
+   "desc": "National anthem of the United States",
+   "qid": "Q44696",
+   "type": "musical work/composition, national anthem",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "en:Tiber": {
    "be": "Тыбр",
