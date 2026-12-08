@@ -721,6 +721,17 @@
    "note": "",
    "checked": "2026-12-07"
   },
+  "en:Elysium": {
+   "be": null,
+   "ru": "Элизий",
+   "desc": "Afterlife in Greek mythology",
+   "qid": "Q157128",
+   "type": "underworld",
+   "be_label": "Элізій",
+   "tarask": "Элісій",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Emma Lazarus": {
    "be": "Эма Лазарус",
    "ru": "Лазарус, Эмма",
@@ -1723,6 +1734,16 @@
    "type": "river, transboundary river",
    "note": "",
    "checked": "2026-12-06"
+  },
+  "en:Nemesis": {
+   "be": "Немезіда",
+   "ru": "Немезида",
+   "desc": "Goddess of retribution in Greek mythology",
+   "qid": "Q185747",
+   "type": "Greek deity, Oceanids",
+   "sex": "ж",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "en:Nephilim": {
    "be": null,
