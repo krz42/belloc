@@ -621,6 +621,16 @@
     "Virgil": {
       "bel": "Вергілій",
       "gender": "м"
+    },
+    "Celia": {
+      "bel": "Сілія",
+      "gender": "ж",
+      "note": "малодшая сястра; скланяецца"
+    },
+    "May": {
+      "bel": "Мэй",
+      "gender": "ж",
+      "note": "нескланяльнае"
     }
   },
   "places": {
@@ -1052,6 +1062,15 @@
     },
     "Tremont Street": {
       "bel": "Трэмант-стрыт"
+    },
+    "Park Street Church": {
+      "bel": "царква Парк-стрыт"
+    },
+    "Columbus Avenue": {
+      "bel": "Калумбус-авеню"
+    },
+    "Roxbury Crossing": {
+      "bel": "Роксберы-Кросінг"
     }
   },
   "terms": {
@@ -1622,6 +1641,9 @@
     "dispensary": {
       "bel": "амбулаторыя",
       "note": "free dispensary — бясплатная амбулаторыя"
+    },
+    "cash girl": {
+      "bel": "дзяўчынка пры касе"
     }
   }
 }

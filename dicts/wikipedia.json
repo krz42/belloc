@@ -739,6 +739,15 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Darwinism": {
+   "be": null,
+   "ru": "Дарвинизм",
+   "desc": "Theory of biological evolution",
+   "qid": "Q183493",
+   "type": "philosophical schools and traditions, theory of evolution",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Daugava": {
    "be": "Дзвіна",
    "ru": "Западная Двина",
@@ -2440,6 +2449,16 @@
    "type": "film",
    "note": "",
    "checked": "2026-11-11"
+  },
+  "en:Ralph Waldo Emerson": {
+   "be": "Ралф Уолда Эмерсан",
+   "ru": "Эмерсон, Ральф Уолдо",
+   "desc": "American philosopher (1803–1882)",
+   "qid": "Q48226",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "en:Raphael (archangel)": {
    "be": null,
