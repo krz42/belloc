@@ -684,6 +684,11 @@
     "Beckie Hurwitz": {
       "bel": "Бэкі Гурвіч",
       "gender": "ж"
+    },
+    "Senator Roe": {
+      "bel": "сенатар Ро",
+      "gender": "м",
+      "note": "Q94134760"
     }
   },
   "places": {
@@ -1134,6 +1139,31 @@
     "Jordan Marsh": {
       "bel": "„Джордан Марш“",
       "note": "універмаг у Бостане, Q6276787"
+    },
+    "State House": {
+      "bel": "Капітолій штата",
+      "alt": [
+        "Капітолій"
+      ],
+      "note": "Q1150259"
+    },
+    "Public Library": {
+      "bel": "Публічная бібліятэка"
+    },
+    "Bates Hall": {
+      "bel": "зала Бейтса"
+    },
+    "Worcester": {
+      "bel": "Вустэр"
+    },
+    "Copley Square": {
+      "bel": "Коплі-сквер"
+    },
+    "Highland Street": {
+      "bel": "Хайленд-стрыт"
+    },
+    "Harvard Bridge": {
+      "bel": "Гарвардскі мост"
     }
   },
   "terms": {
