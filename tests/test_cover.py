@@ -112,6 +112,21 @@ class BuildTest(unittest.TestCase):
         self.assertIn(f"height: {cover.EMBLEM_HEIGHT})", body)
         self.assertIn("[Экслібрыс]", body)
 
+    def test_original_title(self):
+        ms = writers.Manuscript({**META, "original_title": "עיירתי מוטילי", "original_language": "he"},
+                                self.ms.parts, self.root)
+        markup = cover.build(ms, {"original": True}).markup
+        self.assertIn("עיירתי", markup)
+        self.assertIn('lang: "he"', markup)
+        self.assertLess(markup.index("[Маё"), markup.index("עיירתי"))           # пад нашай назвай
+        self.assertNotIn("עיירתי", cover.build(ms, {}).markup)
+        self.assertNotIn("עיירתי", cover.build(ms, {"emblem": "images/art.png", "credit": "X"}).markup)
+        self.assertIn("עיירתי", cover.build(ms, {"original": True, "emblem": "images/art.png",
+                                                 "credit": "X"}).markup)
+        for spec in ({"original": "так"}, {"original": True, "preset": "swiss"}):
+            with self.subTest(spec=spec):
+                self.assertTrue(cover.problems(spec))
+
     @unittest.skipUnless(HAS_TYPST, "typst не ўсталяваны")
     def test_emblem_render(self):
         data = cover.png(cover.build(self.ms, {"emblem": "images/art.png", "credit": "X"}), ppi=20)

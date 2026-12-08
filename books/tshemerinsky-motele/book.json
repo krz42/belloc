@@ -46,8 +46,21 @@
     }
   },
   "cover": {
+    "status": "final",
     "preset": "classic",
     "image": "images/portrait.jpg",
-    "credit": "Хаім Чамярынскі. Партрэт з «Рэшумот», т. 2, 1927"
+    "credit": "Хаім Чамярынскі. Партрэт з «Рэшумот», т. 2, 1927",
+    "original": true,
+    "accent": "#2c4a6e"
+  },
+  "fonts": {
+    "title": [
+      "Alegreya",
+      "David Libre"
+    ],
+    "text": "Alegreya",
+    "extra": [
+      "David Libre"
+    ]
   }
 }
