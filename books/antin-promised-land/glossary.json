@@ -471,6 +471,35 @@
     "Miss Carrol": {
       "bel": "міс Кэрал",
       "gender": "ж"
+    },
+    "Miss Dwight": {
+      "bel": "міс Дуайт",
+      "gender": "ж"
+    },
+    "Mr. Jones": {
+      "bel": "містэр Джонс",
+      "gender": "м"
+    },
+    "Israel Rubinstein": {
+      "bel": "Ізраіль Рубінштэйн",
+      "gender": "м"
+    },
+    "Beckie Aronovitch": {
+      "bel": "Бэкі Арановіч",
+      "gender": "ж"
+    },
+    "Dr. Hale": {
+      "bel": "доктар Хейл",
+      "gender": "м",
+      "note": "Эдвард Эверэт Хейл; зноска — ch11-b"
+    },
+    "Mr. Jack": {
+      "bel": "містэр Джэк",
+      "gender": "м"
+    },
+    "Mr. Hurd": {
+      "bel": "містэр Херд",
+      "gender": "м"
     }
   },
   "places": {
@@ -796,6 +825,18 @@
     },
     "Soldiers' Home": {
       "bel": "Дом ветэранаў"
+    },
+    "Newspaper Row": {
+      "bel": "Газетны рад"
+    },
+    "Hanover Street": {
+      "bel": "Ганавер-стрыт"
+    },
+    "Washington Street": {
+      "bel": "Вашынгтон-стрыт"
+    },
+    "Old South Church": {
+      "bel": "Старая Паўднёвая царква"
     }
   },
   "terms": {
@@ -1311,6 +1352,13 @@
     "grammar school": {
       "bel": "граматычная школа",
       "note": "амерыканская, пасля пачатковай; primary — пачатковая школа; public school — дзяржаўная школа"
+    },
+    "Boston Transcript": {
+      "bel": "«Бостан Транскрыпт»"
+    },
+    "Fellow Citizens": {
+      "bel": "Суграмадзяне",
+      "note": "з вялікай, як у аўтаркі"
     }
   }
 }

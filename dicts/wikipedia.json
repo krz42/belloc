@@ -301,12 +301,30 @@
    "note": "",
    "checked": "2026-12-07"
   },
+  "en:Boston Evening Transcript": {
+   "be": null,
+   "ru": null,
+   "desc": "Daily newspaper in Boston, Massachusetts",
+   "qid": "Q4947900",
+   "type": "daily newspaper",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Boston Harbor": {
    "be": "Бостанская бухта",
    "ru": "Бостонская гавань",
    "desc": "Estuary and harbor of Massachusetts Bay",
    "qid": "Q894564",
    "type": "bay",
+   "note": "",
+   "checked": "2026-12-08"
+  },
+  "en:Boston Herald": {
+   "be": null,
+   "ru": null,
+   "desc": "US newspaper",
+   "qid": "Q773802",
+   "type": "newspaper, website",
    "note": "",
    "checked": "2026-12-08"
   },
@@ -1306,6 +1324,15 @@
    "note": "",
    "checked": "2026-12-04"
   },
+  "en:Judea": {
+   "be": "Іўдзея",
+   "ru": "Иудея",
+   "desc": "Region in the Levant",
+   "qid": "Q104028",
+   "type": "administrative territorial entity, historical country",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Kabbalah": {
    "be": "Кабала",
    "ru": "Каббала",
@@ -2149,6 +2176,15 @@
    "note": "",
    "checked": "2026-12-07"
   },
+  "en:Puss in the Corner": {
+   "be": null,
+   "ru": null,
+   "desc": "",
+   "qid": "Q7261918",
+   "type": "card game",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Rabbah bar bar Hana": {
    "be": null,
    "ru": null,
@@ -2961,6 +2997,15 @@
    "note": "",
    "checked": "2026-12-07"
   },
+  "en:Washington Street (Boston)": {
+   "be": null,
+   "ru": null,
+   "desc": "Street in Boston, Massachusetts",
+   "qid": "Q5643795",
+   "type": "street",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Wehrmacht": {
    "be": "Вермахт",
    "ru": "Вермахт",
@@ -3057,6 +3102,15 @@
    "type": "ziggurat",
    "note": "у тэксце — «зікурат Ура»",
    "checked": "2026-11-11"
+  },
+  "en:Zion": {
+   "be": null,
+   "ru": "Сион (топоним)",
+   "desc": "Synonym for Jerusalem or Israel",
+   "qid": "Q205318",
+   "type": "geographic location, poetic country name",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "en:Zwieback": {
    "be": null,
