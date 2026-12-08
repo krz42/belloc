@@ -435,6 +435,11 @@
       "bel": "Мэры",
       "gender": "ж",
       "note": "амерыканскае імя апавядальніцы; ідыш — Мар’я"
+    },
+    "Wilner": {
+      "bel": "Вільнер",
+      "gender": "м",
+      "note": "скланяецца; містэр і місіс Вільнер"
     }
   },
   "places": {
@@ -725,6 +730,17 @@
     },
     "Revere Beach": {
       "bel": "Рэвір-Біч"
+    },
+    "Chelsea": {
+      "bel": "Чэлсі",
+      "note": "зноска — ch09-c",
+      "status": "verified",
+      "sources": [
+        "https://www.wikidata.org/wiki/Q54156"
+      ]
+    },
+    "Atlantic": {
+      "bel": "Атлантыка"
     }
   },
   "terms": {
@@ -1220,6 +1236,10 @@
     },
     "department store": {
       "bel": "універмаг"
+    },
+    "Sunday law": {
+      "bel": "нядзельны закон",
+      "note": "зноска — ch09-c"
     }
   }
 }

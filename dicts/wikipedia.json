@@ -1706,6 +1706,15 @@
    "note": "",
    "checked": "2026-12-06"
   },
+  "en:Mystic River": {
+   "be": null,
+   "ru": null,
+   "desc": "River in Massachusetts, United States",
+   "qid": "Q1758000",
+   "type": "river",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Neman": {
    "be": "Нёман",
    "ru": "Неман",
@@ -2070,6 +2079,17 @@
    "desc": "City in Massachusetts, United States",
    "qid": "Q54154",
    "type": "city in the United States",
+   "note": "",
+   "checked": "2026-12-08"
+  },
+  "en:Richard Nixon": {
+   "be": "Рычард Ніксан",
+   "ru": "Никсон, Ричард",
+   "desc": "President of the United States from 1969 to 1974",
+   "qid": "Q9588",
+   "type": "human",
+   "sex": "м",
+   "be_label": "Рычард Мілхаўс Ніксан",
    "note": "",
    "checked": "2026-12-08"
   },
@@ -2969,6 +2989,7 @@
   "en:mvsn": "en:Blackshirts",
   "en:nesvizh": "en:Nyasvizh",
   "en:next year in jerusalem": "en:L'Shana Haba'ah",
+  "en:nixon": "en:Richard Nixon",
   "en:piastre": "en:Egyptian pound",
   "en:piastres": "en:Egyptian pound",
   "en:pius xi": "en:Pope Pius XI",
