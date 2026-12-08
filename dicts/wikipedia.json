@@ -650,6 +650,15 @@
    "note": "",
    "checked": "2026-12-08"
   },
+  "en:Columbus Avenue (Boston)": {
+   "be": null,
+   "ru": null,
+   "desc": "Street in Boston, Massachusetts",
+   "qid": "Q5150003",
+   "type": "street",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Commonwealth Avenue (Boston)": {
    "be": null,
    "ru": null,
@@ -2516,6 +2525,15 @@
    "note": "",
    "checked": "2026-12-08"
   },
+  "en:Roxbury Crossing station": {
+   "be": null,
+   "ru": null,
+   "desc": "Rapid transit station in Boston, Massachusetts, US",
+   "qid": "Q3736876",
+   "type": "metro station, underground station",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Roxbury, Boston": {
    "be": null,
    "ru": null,
@@ -3461,6 +3479,7 @@
   "en:pius xi": "en:Pope Pius XI",
   "en:polota": "en:Palata (river)",
   "en:pontifical swiss guard": "en:Swiss Guard",
+  "en:roxbury crossing": "en:Roxbury Crossing station",
   "en:salem street": "en:Salem Street station",
   "en:shadchan": "en:Shidduch",
   "en:sheitel": "en:Head covering for Jewish women",
