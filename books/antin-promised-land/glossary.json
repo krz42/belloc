@@ -667,6 +667,22 @@
     },
     "New York": {
       "bel": "Нью-Ёрк"
+    },
+    "West End": {
+      "bel": "Вест-Энд"
+    },
+    "North End": {
+      "bel": "Норт-Энд"
+    },
+    "Wall Street": {
+      "bel": "Уол-стрыт"
+    },
+    "Union Place": {
+      "bel": "Юніён-Плэйс"
+    },
+    "Crescent Beach": {
+      "bel": "Крэсэнт-Біч",
+      "note": "пляж у Рэвіры; зноска — ch09-a"
     }
   },
   "terms": {
@@ -1148,6 +1164,17 @@
     },
     "phylacteries": {
       "bel": "філактэрыі"
+    },
+    "greenhorn": {
+      "bel": "грынгорн",
+      "note": "зноска — ch09-a"
+    },
+    "tenement": {
+      "bel": "чыншавы дом"
+    },
+    "settlement": {
+      "bel": "сетльмент",
+      "note": "зноска — ch09-a"
     }
   }
 }

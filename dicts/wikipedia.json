@@ -1458,6 +1458,15 @@
    "note": "",
    "checked": "2026-12-04"
   },
+  "en:Lynn, Massachusetts": {
+   "be": null,
+   "ru": "Линн (Массачусетс)",
+   "desc": "City in Essex County, Massachusetts, US",
+   "qid": "Q49188",
+   "type": "city in the United States",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Lyubavichi": {
    "be": null,
    "ru": "Любавичи",
@@ -2043,6 +2052,15 @@
    "desc": "Public beach in Revere, Massachusetts, U.S.",
    "qid": "Q2146799",
    "type": "beach, urban park",
+   "note": "",
+   "checked": "2026-12-08"
+  },
+  "en:Revere, Massachusetts": {
+   "be": null,
+   "ru": "Ревир (Массачусетс)",
+   "desc": "City in Massachusetts, United States",
+   "qid": "Q54154",
+   "type": "city in the United States",
    "note": "",
    "checked": "2026-12-08"
   },
@@ -2725,6 +2743,15 @@
    "type": "river",
    "note": "",
    "checked": "2026-12-07"
+  },
+  "en:Wall Street": {
+   "be": "Уол-стрыт",
+   "ru": "Уолл-стрит",
+   "desc": "Street in Manhattan, New York",
+   "qid": "Q11690",
+   "type": "street",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "en:Wandering Jew": {
    "be": "Вечны жыд",
