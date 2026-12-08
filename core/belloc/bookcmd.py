@@ -10,6 +10,7 @@
     batch    пачкі і хвалі для паралельнага перакладу, як `belloc batch` у гульняў:
              batch plan|status|export|lint|apply <кніга> [пачкі…] [--wave N] (bookbatch.py)
     check    book.json і кожная пара «арыгінал — пераклад» (documents.translation);
+             вокладка і шрыфты, пакуль не выбраныя (design);
              --stamp — паставіць хэш арыгінала перакладзеным блокам; гласарый — тыя ж
              праверкі, што `belloc glossary` (памылкі — glossary.validate, папярэджанні —
              месцы без праверкі, glossary.unverified)
@@ -20,8 +21,10 @@
     lint     пары для лінтэра → build/pairs.json, build/mono.json → build/lint_report.md
     build    MD, EPUB, PDF у local/books/<id>/build/: шрыфты з «fonts» (Google Fonts,
              з праверкай пакрыцця; у EPUB — падмноства шрыфтоў для іўрыту і іншых
-             пісьменстваў тэксту, fonts.embed), вокладка з «cover» (па змаўчанні classic);
-             --only md,epub,pdf; --draft — і з памылкамі праверкі; --epubcheck
+             пісьменстваў тэксту, fonts.embed), вокладка з «cover» (без яе — classic);
+             папярэджвае, калі вокладка — чарнавік або няма «fonts» (design);
+             --only md,epub,pdf,cover (cover — толькі PNG вокладкі); --draft — і з памылкамі праверкі, без папярэджанняў
+             пра вокладку; --epubcheck
 
 <кніга> — імя папкі ў books/ (tshemerinsky-motele) або шлях да яе. Падрабязна —
 docs/new-book.md.
@@ -41,6 +44,7 @@ from belloc.install.paths import inside
 
 ALL = "_all"                     # уся вынятая плынь: id часткі не можа пачынацца з «_»
 FORMATS = ("md", "epub", "pdf")
+EXTRA = ("cover",)               # толькі па --only: PNG вокладкі для варыянтаў (docs/new-book.md, крок 6)
 TYPST_DEFAULT = "Libertinus Serif"     # шрыфт тэксту Typst па змаўчанні
 
 TEMPLATE = {
@@ -53,7 +57,6 @@ TEMPLATE = {
     "source": {"edition": "", "url": ""},
     "original": "",
     "units": [{"id": "text"}],
-    "cover": {"preset": "classic"},
 }
 
 
@@ -274,8 +277,43 @@ def check(book: books.Book, stamp: bool = False, quiet: bool = False) -> int:
             for f in found:
                 _say(f"{uid}/{f} [{'памылка' if f.level == 'error' else 'папярэджанне'}]")
     n_err += _glossary(book, quiet)
+    if not quiet:
+        for w in design(book):
+            _say(f"{w} [папярэджанне]")
     _say(f"перакладзена блокаў: {done} з {total}; памылак: {n_err}")
     return 1 if n_err else 0
+
+
+def _has_images(path: str) -> bool:
+    return os.path.isdir(path) and any(not n.startswith(".") for _, _, ns in os.walk(path) for n in ns)
+
+
+def design(book: books.Book) -> list[str]:
+    """Вокладка і шрыфты, якія яшчэ ніхто не выбраў (docs/new-book.md, «Вокладка і шрыфты»).
+
+    Папярэджанні, не памылкі: чарнавік вокладкі; кніга з выявамі, а на вокладцы
+    іх няма; няма «fonts» або «fonts.title» — тады ўсё набіраецца шрыфтам Typst.
+    """
+    from belloc.documents.writers import cover as covers
+    spec = book.raw.get("cover")
+    out = []
+    if covers.is_draft(spec):
+        out.append("вокладка: чарнавік — выбраць з варыянтаў, калі кніга перакладзена, "
+                   "і паставіць «cover.status»: «final»")
+    spec = spec if isinstance(spec, dict) else {}
+    if not spec.get("image") and not spec.get("emblem"):
+        where = [p for p, path in (("images/", book.path("images")),
+                                   ("арыгінал", book.local_path("source", "images"))) if _has_images(path)]
+        if where:
+            out.append(f"вокладка: без выявы, а выявы ў кнізе ёсць ({', '.join(where)}) — "
+                       f"паглядзець франтыспіс, ілюстрацыі, экслібрысы («cover.image» або «cover.emblem»)")
+    fonts_spec = book.raw.get("fonts")
+    if not fonts_spec:
+        out.append(f"шрыфты: няма «fonts» — усё будзе набрана {TYPST_DEFAULT}, "
+                   f"шрыфты прэсэта вокладкі не загрузяцца")
+    elif isinstance(fonts_spec, dict) and not fonts_spec.get("title"):
+        out.append("шрыфты: няма «fonts.title» — назва на вокладцы і загалоўкі набраныя шрыфтам тэксту")
+    return out
 
 
 def _glossary(book: books.Book, quiet: bool = False) -> int:
@@ -412,9 +450,9 @@ def build(book: books.Book, only: list[str] | None = None, draft: bool = False, 
     from belloc.documents.writers import cover as covers
     from belloc.documents.writers import epub, markdown, pdf
     only = only or list(FORMATS)
-    bad = [f for f in only if f not in FORMATS]
+    bad = [f for f in only if f not in FORMATS + EXTRA]
     if bad:
-        raise SystemExit(f"--only: {', '.join(bad)}; ёсць {', '.join(FORMATS)}")
+        raise SystemExit(f"--only: {', '.join(bad)}; ёсць {', '.join(FORMATS + EXTRA)}")
     try:
         failed = check(book, quiet=True)
     except SystemExit as e:                     # няма арыгінала ў local/: --draft збірае з перакладу
@@ -424,6 +462,9 @@ def build(book: books.Book, only: list[str] | None = None, draft: bool = False, 
         failed = 1
     if failed and not draft:
         raise SystemExit(f"ёсць памылкі — `belloc book check {book.id}` (або --draft)")
+    if not draft and set(only) - {"md"}:
+        for w in design(book):
+            _say(w)
     ms = book.manuscript()
     trs = [book.translation(u["id"]) for u in book.units]
     stem = os.path.join(book.build, book.file_stem)
@@ -432,7 +473,7 @@ def build(book: books.Book, only: list[str] | None = None, draft: bool = False, 
     if "md" in only:
         markdown.write(ms, stem + ".md")
         _say(f"MD:   {stem}.md")
-    if "epub" not in only and "pdf" not in only:
+    if not set(only) & {"epub", "pdf", "cover"}:
         return code
     f = fonts(book, trs, get)
     from belloc.fonts.coverage import show
@@ -451,6 +492,9 @@ def build(book: books.Book, only: list[str] | None = None, draft: bool = False, 
         cv = covers.build(ms, book.raw.get("cover") or {}, title_fonts=tf, text_fonts=f["text"] or None)
     except ValueError as e:
         raise SystemExit(f"вокладка: {e}") from None
+    if "cover" in only:
+        _write(stem + ".cover.png", covers.png(cv, f["paths"]))
+        _say(f"PNG:  {stem}.cover.png")
     if "epub" in only:
         embedded = []
 
@@ -516,7 +560,7 @@ def add_parser(sub):
     p.add_argument("--stamp", action="store_true", help="check: хэш арыгінала перакладзеным блокам")
     p.add_argument("--check", action="store_true", help="glossary: толькі праверыць, ці build/glossary.md актуальны")
     p.add_argument("--pending", action="store_true", help="facts: без пацверджаных і свежых")
-    p.add_argument("--only", help="build: фарматы праз коску (md,epub,pdf)")
+    p.add_argument("--only", help="build: фарматы праз коску (md,epub,pdf; cover — толькі PNG вокладкі)")
     p.add_argument("--draft", action="store_true", help="build: і з памылкамі праверкі")
     p.add_argument("--epubcheck", action="store_true", help="build: праверыць EPUB праз epubcheck")
     return p
