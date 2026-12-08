@@ -1358,6 +1358,15 @@
    "note": "",
    "checked": "2026-12-07"
   },
+  "en:L'Shana Haba'ah": {
+   "be": null,
+   "ru": null,
+   "desc": "Jewish prayer",
+   "qid": "Q10552273",
+   "type": "Jewish prayer",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Lahishyn": {
    "be": "Лагішын",
    "ru": "Логишин",
@@ -2816,6 +2825,7 @@
   "en:mussolini": "en:Benito Mussolini",
   "en:mvsn": "en:Blackshirts",
   "en:nesvizh": "en:Nyasvizh",
+  "en:next year in jerusalem": "en:L'Shana Haba'ah",
   "en:piastre": "en:Egyptian pound",
   "en:piastres": "en:Egyptian pound",
   "en:pius xi": "en:Pope Pius XI",
