@@ -301,6 +301,15 @@
    "note": "",
    "checked": "2026-12-07"
   },
+  "en:Boston City Hall": {
+   "be": null,
+   "ru": "Бостонская мэрия",
+   "desc": "City hall of Boston, Massachusetts",
+   "qid": "Q250773",
+   "type": "city hall",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Boston Evening Transcript": {
    "be": null,
    "ru": null,
@@ -542,6 +551,15 @@
    "note": "",
    "checked": "2026-12-08"
   },
+  "en:Chinatown, Boston": {
+   "be": null,
+   "ru": null,
+   "desc": "Neighborhood of Boston, Massachusetts, United States",
+   "qid": "Q1009855",
+   "type": "Chinatown, neighborhood in Boston",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Chistopol": {
    "be": "Чыстапаль",
    "ru": "Чистополь",
@@ -738,6 +756,15 @@
    "type": "big city, centre of oblast",
    "note": "",
    "checked": "2026-12-06"
+  },
+  "en:Dover station (MBTA)": {
+   "be": null,
+   "ru": null,
+   "desc": "Former rapid transit station in Boston, Massachusetts, US",
+   "qid": "Q20708662",
+   "type": "elevated station, metro station",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "en:Drahichyn": {
    "be": "Драгічын",
@@ -1077,6 +1104,15 @@
    "sex": "м",
    "note": "",
    "checked": "2026-12-07"
+  },
+  "en:Harrison Street": {
+   "be": null,
+   "ru": null,
+   "desc": "Road in Metro Manila, Philippines",
+   "qid": "Q17072358",
+   "type": "street",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "en:Hazzan": {
    "be": null,
@@ -2506,6 +2542,15 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Salem Street station": {
+   "be": null,
+   "ru": null,
+   "desc": "Former railway station",
+   "qid": "Q18107409",
+   "type": "railway stop",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Salisbury": {
    "be": "Солсберы",
    "ru": "Солсбери",
@@ -2677,6 +2722,15 @@
    "type": "city",
    "note": "",
    "checked": "2026-12-06"
+  },
+  "en:South End, Boston": {
+   "be": null,
+   "ru": null,
+   "desc": "Neighborhood in Boston, Massachusetts",
+   "qid": "Q2304457",
+   "type": "gay village, neighborhood in Boston",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "en:St Edward's Crown": {
    "be": "Карона Святога Эдуарда",
@@ -3304,6 +3358,7 @@
   "en:great sphinx": "en:Great Sphinx of Giza",
   "en:ha-levanon": "en:HaLevanon",
   "en:ha-tsefirah": "en:Ha-Tsfira",
+  "en:harrison avenue": "en:Harrison Street",
   "en:hitler": "en:Adolf Hitler",
   "en:inca": "en:Inca Empire",
   "en:indiana jones": "en:Indiana Jones (character)",
@@ -3323,6 +3378,7 @@
   "en:pius xi": "en:Pope Pius XI",
   "en:polota": "en:Palata (river)",
   "en:pontifical swiss guard": "en:Swiss Guard",
+  "en:salem street": "en:Salem Street station",
   "en:shadchan": "en:Shidduch",
   "en:sheitel": "en:Head covering for Jewish women",
   "en:shema yisrael": "en:Shema",
