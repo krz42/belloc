@@ -1193,6 +1193,15 @@
    "note": "",
    "checked": "2026-12-07"
   },
+  "en:Kapparot": {
+   "be": null,
+   "ru": "Капарот",
+   "desc": "Atonement ritual practiced by Orthodox Jews",
+   "qid": "Q1728705",
+   "type": "ritual",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Karlin (Pinsk)": {
    "be": "Каралін (прадмесце)",
    "ru": "Карлин (Пинск)",
