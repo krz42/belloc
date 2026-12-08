@@ -21,6 +21,16 @@
    "note": "",
    "checked": "2026-12-07"
   },
+  "en:Abraham Lincoln": {
+   "be": "Аўраам Лінкальн",
+   "ru": "Линкольн, Авраам",
+   "desc": "President of the United States from 1861 to 1865",
+   "qid": "Q91",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Abraham Mapu": {
    "be": null,
    "ru": "Мапу, Абрам Куселевич",
@@ -629,6 +639,15 @@
    "note": "",
    "checked": "2026-12-04"
   },
+  "en:Dillingham, Alaska": {
+   "be": null,
+   "ru": "Диллингхем (Аляска)",
+   "desc": "Town in Alaska",
+   "qid": "Q79383",
+   "type": "city in the United States",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Dnieper": {
    "be": "Дняпро",
    "ru": "Днепр",
@@ -863,6 +882,16 @@
    "sex": "м",
    "note": "",
    "checked": "2026-11-22"
+  },
+  "en:George Washington": {
+   "be": "Джордж Вашынгтон",
+   "ru": "Вашингтон, Джордж",
+   "desc": "Founding Father, U.S. president from 1789 to 1797",
+   "qid": "Q23",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "en:Giza": {
    "be": "Гіза",
@@ -1450,6 +1479,16 @@
    "note": "",
    "checked": "2026-12-04"
   },
+  "en:Lewis Carroll": {
+   "be": "Льюіс Кэрал",
+   "ru": "Льюис Кэрролл",
+   "desc": "British author and scholar (1832–1898)",
+   "qid": "Q38082",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Liubeshiv": {
    "be": "Любяшоў",
    "ru": "Любешов",
@@ -1468,6 +1507,15 @@
    "type": "big city, city",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Lord's Prayer": {
+   "be": "Малітва Гасподняя",
+   "ru": "Отче наш",
+   "desc": "Christian prayer attributed to Jesus",
+   "qid": "Q23393",
+   "type": "Christian prayer, excerpt, logion",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "en:Lynn, Massachusetts": {
    "be": null,
@@ -2990,6 +3038,7 @@
   "en:chachapoyan": "en:Chachapoya culture",
   "en:chachapoyas": "en:Chachapoyas, Peru",
   "en:dayan (rabbinic judge)": "en:Beth din",
+  "en:dillingham": "en:Dillingham, Alaska",
   "en:drozhky": "en:Droshky",
   "en:fallen angels": "en:Fallen angel",
   "en:gizeh": "en:Giza",
