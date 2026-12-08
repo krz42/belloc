@@ -165,6 +165,15 @@
    "note": "",
    "checked": "2026-12-04"
   },
+  "en:Baltimore": {
+   "be": "Балтымар",
+   "ru": "Балтимор",
+   "desc": "Largest city in Maryland, United States",
+   "qid": "Q5092",
+   "type": "independent city in the United States",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Bar and bat mitzvah": {
    "be": null,
    "ru": "Бар-мицва",
@@ -373,6 +382,15 @@
    "type": "château, mausoleum, museum",
    "note": "",
    "checked": "2026-11-11"
+  },
+  "en:Castle Clinton": {
+   "be": null,
+   "ru": "Касл-Клинтон",
+   "desc": "Restored fort in Manhattan, New York",
+   "qid": "Q1049423",
+   "type": "beer garden, fortress, public aquarium",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "en:Cesare Borgia": {
    "be": "Чэзарэ Борджыя",
@@ -1449,6 +1467,16 @@
    "tarask": "Любавічы (неадназначнасьць)",
    "note": "",
    "checked": "2026-12-07"
+  },
+  "en:Lyubavichi, Rudnyansky District, Smolensk Oblast": {
+   "be": "Любавічы (Руднянскі раён)",
+   "ru": "Любавичи (Руднянский район)",
+   "desc": "Village in Smolensk Oblast, Russia",
+   "qid": "Q898212",
+   "type": "hamlet",
+   "be_label": "Любавічы",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "en:Machu Picchu": {
    "be": "Мачу-Пікчу",
@@ -2751,6 +2779,14 @@
    "type": "ziggurat",
    "note": "у тэксце — «зікурат Ура»",
    "checked": "2026-11-11"
+  },
+  "en:Zwieback": {
+   "be": null,
+   "ru": "Сдобные сухари",
+   "desc": "Central European toast",
+   "qid": "Q4122049",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "wd:Q13029609": {
    "label": "Damanava",
