@@ -363,6 +363,15 @@
    "note": "",
    "checked": "2026-12-08"
   },
+  "en:Boston Society of Natural History": {
+   "be": null,
+   "ru": null,
+   "desc": "American natural history society",
+   "qid": "Q4948111",
+   "type": "organization",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Brest, Belarus": {
    "be": "Брэст",
    "ru": "Брест",
@@ -1709,6 +1718,15 @@
    "note": "",
    "checked": "2026-12-08"
   },
+  "en:List of cities nicknamed Hub of the Universe": {
+   "be": null,
+   "ru": null,
+   "desc": "",
+   "qid": "Q6609865",
+   "type": "Wikimedia list article",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Liubeshiv": {
    "be": "Любяшоў",
    "ru": "Любешов",
@@ -1734,6 +1752,16 @@
    "desc": "Christian prayer attributed to Jesus",
    "qid": "Q23393",
    "type": "Christian prayer, excerpt, logion",
+   "note": "",
+   "checked": "2026-12-08"
+  },
+  "en:Louis Agassiz": {
+   "be": null,
+   "ru": "Агассис, Луи",
+   "desc": "Swiss-American naturalist (1807–1873)",
+   "qid": "Q122972",
+   "type": "human",
+   "sex": "м",
    "note": "",
    "checked": "2026-12-08"
   },
@@ -2480,6 +2508,16 @@
    "type": "big city, Hanseatic city, state city of Latvia",
    "note": "",
    "checked": "2026-12-06"
+  },
+  "en:Robert Louis Stevenson": {
+   "be": "Роберт Льюіс Стывенсан",
+   "ru": "Стивенсон, Роберт Льюис",
+   "desc": "Scottish novelist and poet (1850–1894)",
+   "qid": "Q1512",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "en:Robinson Crusoe": {
    "be": "Рабінзон Круза",
@@ -3461,6 +3499,7 @@
   "en:ha-tsefirah": "en:Ha-Tsfira",
   "en:harrison avenue": "en:Harrison Street",
   "en:hitler": "en:Adolf Hitler",
+  "en:hub of the universe": "en:List of cities nicknamed Hub of the Universe",
   "en:inca": "en:Inca Empire",
   "en:indiana jones": "en:Indiana Jones (character)",
   "en:journey to the center of the earth": "en:Journey to the Centre of the Earth",
