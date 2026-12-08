@@ -127,6 +127,32 @@ class BuildTest(unittest.TestCase):
             with self.subTest(spec=spec):
                 self.assertTrue(cover.problems(spec))
 
+    def test_ornament(self):
+        from belloc.documents.writers import ornament
+        for name in ornament.ORNAMENTS:
+            with self.subTest(name=name):
+                self.assertEqual(cover.problems({"ornament": name}), [])
+                c = cover.build(self.ms, {"ornament": name})
+                self.assertEqual(c.files, {})                                    # толькі вектар, без файлаў
+                self.assertIn("box(width: 70.00mm", c.markup)
+        for spec in ({"ornament": "star"}, {"ornament": "rings", "image": "images/art.png", "credit": "X"},
+                     {"ornament": "rings", "emblem": "images/art.png", "credit": "X"}):
+            with self.subTest(spec=spec):
+                self.assertTrue(cover.problems(spec))
+
+    @unittest.skipUnless(HAS_TYPST, "typst не ўсталяваны")
+    def test_ornament_render(self):
+        import typst
+        from belloc.documents.writers import ornament
+        for preset in cover.PRESETS:
+            for name in ornament.ORNAMENTS:
+                with self.subTest(preset=preset, name=name):
+                    c = cover.build(self.ms, {"preset": preset, "ornament": name})
+                    pages, warnings = typst.compile_with_warnings(c.markup.encode(), format="png", ppi=10,
+                                                                  ignore_system_fonts=True)
+                    self.assertEqual(len(pages) if isinstance(pages, list) else 1, 1)
+                    self.assertEqual(list(warnings or []), [])
+
     @unittest.skipUnless(HAS_TYPST, "typst не ўсталяваны")
     def test_emblem_render(self):
         data = cover.png(cover.build(self.ms, {"emblem": "images/art.png", "credit": "X"}), ppi=20)
