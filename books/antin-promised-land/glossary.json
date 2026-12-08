@@ -542,6 +542,18 @@
       "bel": "Альфрэд Тэнісан",
       "gender": "м",
       "note": "«Локслі-Хол»; зноска — ch12-b"
+    },
+    "Bessie Finklestein": {
+      "bel": "Бэсі Фінкельштэйн",
+      "gender": "ж"
+    },
+    "Sadie Rabinowitch": {
+      "bel": "Сэйдзі Рабіновіч",
+      "gender": "ж"
+    },
+    "Annie Reilly": {
+      "bel": "Эні Райлі",
+      "gender": "ж"
     }
   },
   "places": {
@@ -885,6 +897,16 @@
     },
     "Boston Harbor": {
       "bel": "Бостанская бухта"
+    },
+    "Broadway": {
+      "bel": "Брадвей",
+      "note": "вуліца ў Чэлсі"
+    },
+    "Bellingham Hill": {
+      "bel": "Белінгем-Хіл"
+    },
+    "Washington Avenue": {
+      "bel": "Вашынгтон-авеню"
     }
   },
   "terms": {

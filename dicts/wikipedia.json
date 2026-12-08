@@ -356,6 +356,16 @@
    "note": "",
    "checked": "2026-12-07"
   },
+  "en:Broadway (Manhattan)": {
+   "be": null,
+   "ru": "Бродвей",
+   "desc": "North-south avenue in New York",
+   "qid": "Q11260",
+   "type": "street",
+   "be_label": "Брадвей",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Brothers Grimm": {
    "be": "Браты Грым",
    "ru": "Братья Гримм",
@@ -586,6 +596,15 @@
    "type": "archaeological artifact museum, archaeological site, historical civil building museum",
    "note": "",
    "checked": "2026-11-11"
+  },
+  "en:Columbia, the Gem of the Ocean": {
+   "be": null,
+   "ru": null,
+   "desc": "American patriotic song",
+   "qid": "Q2102417",
+   "type": "musical work/composition",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "en:Connecticut": {
    "be": "Канектыкут",
@@ -2132,6 +2151,15 @@
    "note": "",
    "checked": "2026-12-06"
   },
+  "en:Pledge of Allegiance": {
+   "be": null,
+   "ru": "Клятва верности флагу США",
+   "desc": "Loyalty oath to the flag and republic of the U.S.",
+   "qid": "Q875611",
+   "type": "oath of allegiance",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Plymouth": {
    "be": "Плімут",
    "ru": "Плимут (Англия)",
@@ -2241,6 +2269,14 @@
    "type": "Jewish religious occupation, profession, religious role",
    "note": "",
    "checked": "2026-12-07"
+  },
+  "en:Race suicide": {
+   "be": null,
+   "ru": null,
+   "desc": "Alarmist term used in eugenics",
+   "qid": "Q85795531",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "en:Ragnarök": {
    "be": "Рагнарок",
@@ -3104,6 +3140,16 @@
    "type": "river",
    "note": "",
    "checked": "2026-12-06"
+  },
+  "en:Yellow journalism": {
+   "be": null,
+   "ru": "Жёлтая пресса",
+   "desc": "Sensationalistic news",
+   "qid": "Q231443",
+   "type": "journalism genre",
+   "tarask": "жоўтая прэса",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "en:Yeshiva": {
    "be": "Ешыбот",
