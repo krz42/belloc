@@ -91,6 +91,7 @@ class BookCmdTest(unittest.TestCase):
 
     def test_new(self):
         self.assertTrue(os.path.isfile(os.path.join(self.book.local, "original", "story.md")))
+        self.assertNotIn("cover", self.book.raw)          # вокладку ніхто не выбраў — не пішам яе за чалавека
         self.assertEqual(self.book.raw["original"], "story.md")
         with self.assertRaises(SystemExit):
             quiet(bookcmd.new, "doe-story", root=os.path.join(self.tmp, "books"))     # ужо ёсць
@@ -203,7 +204,7 @@ class BookCmdTest(unittest.TestCase):
         with zipfile.ZipFile(stem + ".epub") as z:
             names = z.namelist()
             opf = z.read("OEBPS/content.opf").decode()
-        self.assertIn("OEBPS/images/cover.png", names)                   # вокладка classic па змаўчанні
+        self.assertIn("OEBPS/images/cover.png", names)                   # без «cover» — чарнавік classic
         self.assertEqual(opf.count('id="title"'), 1)                       # epubcheck RSC-005
         with self.assertRaises(SystemExit):
             quiet(bookcmd.build, self.book, ["docx"])
@@ -273,6 +274,33 @@ class BookCmdTest(unittest.TestCase):
         with self.assertRaises(SystemExit) as cm:
             quiet(bookcmd.build, self.book, ["epub"], draft=True)
         self.assertIn("вокладка", str(cm.exception))
+
+    def test_design_warnings(self):
+        def has(*words):
+            got = " | ".join(bookcmd.design(self.book))
+            return [w in got for w in words]
+        self.assertEqual(has("чарнавік", "без выявы", "няма «fonts»"), [True, False, True])
+        os.makedirs(self.book.path("images"))
+        with open(self.book.path("images", "a.png"), "wb") as f:
+            f.write(b"PNG")
+        self.book.raw["fonts"] = {"text": "Noto Serif"}
+        self.assertEqual(has("без выявы", "images/", "fonts.title"), [True, True, True])
+        self.book.raw["cover"] = {"status": "final", "image": "images/a.png", "credit": "X"}
+        self.book.raw["fonts"] = {"title": "Noto Serif", "text": "Noto Serif"}
+        self.assertEqual(bookcmd.design(self.book), [])
+
+    def test_design_in_check_and_build(self):
+        quiet(bookcmd.extract, self.book)
+        self.translate()
+        code, out = quiet(bookcmd.check, self.book)
+        self.assertEqual(code, 0, out)                                    # папярэджанне, не памылка
+        self.assertIn("вокладка: чарнавік", out)
+        self.assertIn("[папярэджанне]", out)
+        code, out = quiet(bookcmd.build, self.book, ["md"])
+        self.assertIn("вокладка: чарнавік", out)
+        self.assertIn(f"усё будзе набрана {bookcmd.TYPST_DEFAULT}", out)
+        code, out = quiet(bookcmd.build, self.book, ["md"], draft=True)
+        self.assertNotIn("вокладка: чарнавік", out)
 
     def test_fonts_chains(self):
         no_net = lambda url: self.fail("сетка")    # noqa: E731

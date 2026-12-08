@@ -55,6 +55,21 @@ class ProblemsTest(unittest.TestCase):
             with self.subTest(spec=spec):
                 self.assertTrue(cover.problems(spec))
 
+    def test_status_and_emblem(self):
+        self.assertEqual(cover.problems({"status": "final", "emblem": "images/a.png", "credit": "X"}), [])
+        for spec in ({"status": "done"}, {"status": None},
+                     {"image": "images/a.png", "emblem": "images/b.png", "credit": "X"},
+                     {"preset": "swiss", "emblem": "images/a.png", "credit": "X"},
+                     {"emblem": "images/a.png"}, {"emblem": "../a.png", "credit": "X"}):
+            with self.subTest(spec=spec):
+                self.assertTrue(cover.problems(spec))
+
+    def test_is_draft(self):
+        self.assertTrue(cover.is_draft(None))
+        self.assertTrue(cover.is_draft({"preset": "classic"}))
+        self.assertTrue(cover.is_draft({"status": "draft"}))
+        self.assertFalse(cover.is_draft({"status": "final"}))
+
     def test_book_validate(self):
         self.assertTrue(book.validate({**VALID, "cover": {"preset": "pop"}}))
         self.assertEqual(book.validate({**VALID, "cover": {"preset": "code"}}), [])
@@ -86,6 +101,21 @@ class BuildTest(unittest.TestCase):
             cover.build(self.ms, {"image": "images/none.png", "credit": "X"})
         with self.assertRaises(ValueError):
             cover.build(self.ms, {"image": "../outside.png", "credit": "X"})
+
+    def test_emblem_at_bottom(self):
+        c = cover.build(self.ms, {"emblem": "images/art.png", "credit": "Экслібрыс."})
+        self.assertEqual(c.files, {"cover-emblem.png": os.path.join(self.root, "images", "art.png")})
+        # аўтар і назва ўверсе, потым пустое поле, эмблема малая апошняй
+        body = c.markup
+        self.assertLess(body.index("[Маё"), body.index("#v(1fr)"))
+        self.assertLess(body.index("#v(1fr)"), body.index("cover-emblem.png"))
+        self.assertIn(f"height: {cover.EMBLEM_HEIGHT})", body)
+        self.assertIn("[Экслібрыс]", body)
+
+    @unittest.skipUnless(HAS_TYPST, "typst не ўсталяваны")
+    def test_emblem_render(self):
+        data = cover.png(cover.build(self.ms, {"emblem": "images/art.png", "credit": "X"}), ppi=20)
+        self.assertTrue(data.startswith(b"\x89PNG"))
 
     @unittest.skipUnless(HAS_TYPST, "typst не ўсталяваны")
     def test_presets_render(self):

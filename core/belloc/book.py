@@ -32,7 +32,8 @@ book.json:
                {"id": "ch02", "start": "p57"}],   # іначай: першы блок у вынятым тэксце
      "notes": {"marks": {"editor": "Зноска Альтэра Друянава"},
                "kinds": {"ch01/n5-1": "editor"}},  # від зноскі арыгінала (па змаўчанні аўтарская)
-     "cover": {"preset": "classic", "image": "images/…", "credit": "…"},  # вокладка (writers.cover)
+     "cover": {"status": "final", "preset": "classic",   # вокладка (writers.cover); без status — чарнавік
+               "image": "images/…", "credit": "…"},
      "fonts": {"title": "…", "text": "…", "extra": ["…"]},  # Google Fonts (fonts.google)
      "file_name": "…"}                            # неабавязкова: замест назвы лацінкай
 

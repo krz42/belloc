@@ -1,16 +1,24 @@
 """Вокладка кнігі: адна старонка Typst — старонка 1 PDF і PNG для EPUB.
 
-Без згенераваных выяў. Спачатку вектар: вялікія чыстыя формы; выява — па
-жаданні: з самой кнігі або партрэт аўтара (ліцэнзія праверана) з дробным
-подпісам уздоўж краю (вертыкальна). Выява ніколі не абразаецца (fit contain),
-каб не было «ампутацый».
+Без выяў, згенераваных ШІ; кампазіцыя з выяў, шрыфтоў і вектарных формаў — можна.
+Выява на вокладку — па чарзе: з самой кнігі (франтыспіс, тытул, ілюстрацыі,
+экслібрысы, арнаменты) → партрэт аўтара (ліцэнзія праверана) → толькі тыпаграфія.
+Подпіс выявы — дробна ўздоўж краю (вертыкальна). Выява ніколі не абразаецца
+(fit contain), каб не было «ампутацый».
 
 book.json:
 
-    "cover": {"preset": "classic",                 # classic | swiss | code
-              "image": "images/portrait.jpg",       # неабавязкова, у папцы кнігі
-              "credit": "Фота: …, CC BY-SA 4.0",    # подпіс выявы (вертыкальна)
+    "cover": {"status": "final",                   # draft | final; без яго — draft
+              "preset": "classic",                 # classic | swiss | code
+              "image": "images/portrait.jpg",       # галоўная выява ў цэнтры, у папцы кнігі
+              "emblem": "images/crest.png",         # або эмблема: малая ўнізе (толькі classic)
+              "credit": "Фота: …, CC BY-SA 4.0",    # подпіс выявы ці эмблемы (вертыкальна)
               "accent": "#7a2e1f"}                  # неабавязкова: колер акцэнту
+
+Вокладка — чарнавік, пакуль чалавек не выбраў яе з варыянтаў, калі кніга
+перакладзена: тады "status": "final" (docs/new-book.md, «Вокладка і шрыфты»).
+Эмблема (герб, экслібрыс, знак) — дадатковая графіка, а не карціна: аўтар і назва
+ўверсе, эмблема малая ўнізе.
 
 Прэсэты: classic — успаміны, гісторыя; swiss — нон-фікшн; code — тэхніка, будучыня.
 Шрыфты прэсэта — пажаданыя; без шрыфтоў кнігі (title_fonts, text_fonts) бяруцца
@@ -34,6 +42,7 @@ SHORT_WORDS = {
     "бо", "аб", "без", "для", "пад", "над", "пры", "ля", "ж", "б", "што", "але", "ды", "ва", "ам", "к",
 }
 HEX_RE = re.compile(r"#[0-9a-fA-F]{6}")
+STATUSES = ("draft", "final")
 BUILTIN_FONTS = {"Libertinus Serif", "New Computer Modern", "DejaVu Sans Mono"}   # ёсць у Typst заўсёды
 
 PRESETS = {
@@ -88,29 +97,45 @@ def title_size(title: str, base: float) -> str:
     return f"{size:.1f}pt"
 
 
+def _bad_path(path) -> bool:
+    return (not isinstance(path, str) or not path.strip() or re.match(r"[a-z][a-z0-9+.-]*:", path, re.I)
+            or os.path.isabs(path) or ".." in re.split(r"[\\/]", path))
+
+
 def problems(spec) -> list[str]:
     """Памылкі «cover» у book.json."""
     if spec is None:
         return []
     if not isinstance(spec, dict):
-        return ["«cover» — аб'ект з preset, image, credit, accent"]
+        return ["«cover» — аб'ект з status, preset, image або emblem, credit, accent"]
     out = []
+    status = spec.get("status", "draft")
+    if status not in STATUSES:
+        out.append(f"«cover.status»: {' або '.join(STATUSES)}")
     preset = spec.get("preset", "classic")
     if not isinstance(preset, str) or preset not in PRESETS:
         out.append(f"«cover.preset»: адзін з {', '.join(PRESETS)}")
-    image = spec.get("image")
-    if image is not None and (not isinstance(image, str) or not image.strip()
-                              or re.match(r"[a-z][a-z0-9+.-]*:", image, re.I) or os.path.isabs(image)
-                              or ".." in re.split(r"[\\/]", image)):
-        out.append("«cover.image» — шлях да файла ў папцы кнігі")
+    for key in ("image", "emblem"):
+        if spec.get(key) is not None and _bad_path(spec[key]):
+            out.append(f"«cover.{key}» — шлях да файла ў папцы кнігі")
+    image, emblem = spec.get("image"), spec.get("emblem")
+    if image and emblem:
+        out.append("«cover»: або «image» (галоўная выява), або «emblem» (малая ўнізе), не абедзве")
+    if emblem and preset != "classic":
+        out.append("«cover.emblem» — толькі з прэсэтам classic")
     if spec.get("credit") is not None and not isinstance(spec.get("credit"), str):
         out.append("«cover.credit» — радок")
-    if image and not (isinstance(spec.get("credit"), str) and caption(spec["credit"])):
+    if (image or emblem) and not (isinstance(spec.get("credit"), str) and caption(spec["credit"])):
         out.append("«cover.credit»: у выявы на вокладцы патрэбны подпіс (аўтар, крыніца, ліцэнзія)")
     if spec.get("accent") is not None and not (isinstance(spec["accent"], str)
                                                and HEX_RE.fullmatch(spec["accent"])):
         out.append("«cover.accent» — колер #rrggbb")
     return out
+
+
+def is_draft(spec) -> bool:
+    """Вокладка яшчэ не выбраная: няма «cover» або «status» не final."""
+    return not isinstance(spec, dict) or spec.get("status", "draft") != "final"
 
 
 @dataclass
@@ -141,20 +166,29 @@ def build(ms: Manuscript, spec: dict | None = None, title_fonts: list[str] | Non
     tf = _fonts(title_fonts or [f for f in p["title_fonts"] if f in BUILTIN_FONTS])
     xf = _fonts(text_fonts or [f for f in p["text_fonts"] if f in BUILTIN_FONTS])
     files = {}
-    art = ""
-    if spec.get("image"):
-        path = ms.image_path(spec["image"])
+    art = emblem = ""
+    for key in ("image", "emblem"):
+        if not spec.get(key):
+            continue
+        path = ms.image_path(spec[key])
         if not os.path.isfile(path):
-            raise ValueError(f"няма файла выявы вокладкі {spec['image']}")
-        name = "cover-art" + os.path.splitext(path)[1].lower()
+            raise ValueError(f"няма файла выявы вокладкі {spec[key]}")
+        name = ("cover-art" if key == "image" else "cover-emblem") + os.path.splitext(path)[1].lower()
         files[name] = path
-        art = f"image({string(name)}, width: 100%, height: 100%, fit: \"contain\", alt: {string(ms.title)})"
+        picture = f"image({string(name)}, width: 100%, height: 100%, fit: \"contain\", alt: {string(ms.title)})"
+        if key == "image":
+            art = picture
+        else:
+            emblem = picture
     title, author = _t(ms.title), _t(ms.author.get("be", ""))
     subtitle = _t(ms.subtitle) if ms.subtitle else ""
-    credit = esc(caption(spec.get("credit", ""))) if art and spec.get("credit") else ""
+    credit = esc(caption(spec.get("credit", ""))) if (art or emblem) and spec.get("credit") else ""
     size = title_size(ms.title, {"classic": 30, "swiss": 40, "code": 26}[preset])
-    body = {"classic": _classic, "swiss": _swiss, "code": _code}[preset](
-        title, subtitle, author, art, ink, accent, tf, xf, size)
+    if emblem:
+        body = _classic_emblem(title, subtitle, author, emblem, ink, accent, tf, xf, size)
+    else:
+        body = {"classic": _classic, "swiss": _swiss, "code": _code}[preset](
+            title, subtitle, author, art, ink, accent, tf, xf, size)
     if credit and preset == "swiss" and len(spec.get("credit", "")) <= SWISS_CREDIT_MAX:
         # подпіс — у колеравым блоку побач з выявай: светлы на цёмным акцэнце, цёмны на светлым
         on = paper if _light(accent) < 0.6 else ink
@@ -183,6 +217,21 @@ def _classic(title, subtitle, author, art, ink, accent, tf, xf, size) -> str:
             f"{picture}\n#v(9mm)\n"
             f"#text(font: {tf}, size: {size}, fill: rgb({string(accent)}))[{title}]{sub}\n"
             f"#v(7mm)\n#line(length: 18mm, stroke: 0.6pt + rgb({string(accent)}))\n]]")
+
+
+EMBLEM_HEIGHT = "34mm"     # эмблема — малая: каля 1/6 вышыні старонкі
+
+
+def _classic_emblem(title, subtitle, author, emblem, ink, accent, tf, xf, size) -> str:
+    # аўтар і назва ўверсе адной групай, пустое поле, эмблема малая ўнізе па цэнтры
+    sub = f"\n#v(3mm)\n#text(font: {tf}, size: 12pt, style: \"italic\")[{subtitle}]" if subtitle else ""
+    return (f"#pad(x: 16mm, top: 22mm, bottom: 22mm)[#block(width: 100%, height: 100%)[\n"
+            f"#set align(center)\n"
+            f"#text(font: {xf}, size: 12pt, tracking: 0.04em)[{author}]\n"
+            f"#v(5mm)\n#line(length: 18mm, stroke: 0.6pt + rgb({string(accent)}))\n#v(9mm)\n"
+            f"#text(font: {tf}, size: {size}, fill: rgb({string(accent)}))[{title}]{sub}\n"
+            f"#v(1fr)\n"
+            f"#block(width: 100%, height: {EMBLEM_HEIGHT})[#{emblem}]\n]]")
 
 
 def _swiss(title, subtitle, author, art, ink, accent, tf, xf, size) -> str:
