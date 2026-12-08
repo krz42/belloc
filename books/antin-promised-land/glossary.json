@@ -62,7 +62,7 @@
     "Joseph": {
       "bel": "Іосіф",
       "gender": "м",
-      "note": "брат апавядальніцы",
+      "note": "брат апавядальніцы; у Амерыцы — Джозеф",
       "sources": [
         "https://be.wikipedia.org/wiki/Іосіф_(сын_Якава)"
       ]
@@ -410,6 +410,31 @@
       "bel": "Любавіцкі рэбэ",
       "gender": "м",
       "note": "зноска — ch08-a"
+    },
+    "Frieda": {
+      "bel": "Фрыда",
+      "gender": "ж",
+      "note": "амерыканскае імя Фечке (ch09-b)"
+    },
+    "Dora": {
+      "bel": "Дора",
+      "gender": "ж",
+      "note": "амерыканскае імя Дэворы"
+    },
+    "Annie": {
+      "bel": "Эні",
+      "gender": "ж",
+      "note": "амерыканскае імя маці"
+    },
+    "Mr. Antin": {
+      "bel": "містэр Энцін",
+      "gender": "м",
+      "note": "бацька"
+    },
+    "Mary": {
+      "bel": "Мэры",
+      "gender": "ж",
+      "note": "амерыканскае імя апавядальніцы; ідыш — Мар’я"
     }
   },
   "places": {
@@ -683,6 +708,23 @@
     "Crescent Beach": {
       "bel": "Крэсэнт-Біч",
       "note": "пляж у Рэвіры; зноска — ch09-a"
+    },
+    "Winthrop": {
+      "bel": "Уінтрап",
+      "status": "verified",
+      "sources": [
+        "https://www.wikidata.org/wiki/Q54170"
+      ]
+    },
+    "Lynn": {
+      "bel": "Лін",
+      "status": "verified",
+      "sources": [
+        "https://www.wikidata.org/wiki/Q49188"
+      ]
+    },
+    "Revere Beach": {
+      "bel": "Рэвір-Біч"
     }
   },
   "terms": {
@@ -1175,6 +1217,9 @@
     "settlement": {
       "bel": "сетльмент",
       "note": "зноска — ch09-a"
+    },
+    "department store": {
+      "bel": "універмаг"
     }
   }
 }
