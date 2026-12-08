@@ -504,6 +504,26 @@
     "Martha Washington": {
       "bel": "Марта Вашынгтон",
       "gender": "ж"
+    },
+    "Rachel Goldstein": {
+      "bel": "Рахіль Гольдштэйн",
+      "gender": "ж"
+    },
+    "Kitty Maloney": {
+      "bel": "Кіці Малоні",
+      "gender": "ж"
+    },
+    "Maggie O'Reilly": {
+      "bel": "Мэгі О’Райлі",
+      "gender": "ж"
+    },
+    "Sadie Cohen": {
+      "bel": "Сэйдзі Коэн",
+      "gender": "ж"
+    },
+    "Miss Bland": {
+      "bel": "міс Бленд",
+      "gender": "ж"
     }
   },
   "places": {
@@ -1381,6 +1401,10 @@
     "Star-Spangled Banner": {
       "bel": "«Зорна-паласаты сцяг»",
       "note": "зноска — ch11-a"
+    },
+    "Freethinker": {
+      "bel": "Вальнадумка",
+      "note": "з вялікай, як у аўтаркі"
     }
   }
 }

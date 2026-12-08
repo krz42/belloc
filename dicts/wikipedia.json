@@ -1133,6 +1133,16 @@
    "note": "у нас — Святы Пасад: так у беларускіх каталікоў (catholicnews.by/svyaty-prastol-tsi-svyaty-pasad)",
    "checked": "2026-11-11"
   },
+  "en:Horatio Alger": {
+   "be": null,
+   "ru": "Элджер, Хорейшо",
+   "desc": "American novelist (1832–1899)",
+   "qid": "Q453251",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Horsecar": {
    "be": "Конка",
    "ru": "Конка",
@@ -1272,6 +1282,16 @@
    "qid": "Q289957",
    "note": "",
    "checked": "2026-12-07"
+  },
+  "en:Jacob Abbott": {
+   "be": null,
+   "ru": "Аббот, Джейкоб",
+   "desc": "American writer of children's books (1803–1879)",
+   "qid": "Q951122",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "en:Joseph Nasi": {
    "be": null,
@@ -1586,6 +1606,14 @@
    "desc": "Christian prayer attributed to Jesus",
    "qid": "Q23393",
    "type": "Christian prayer, excerpt, logion",
+   "note": "",
+   "checked": "2026-12-08"
+  },
+  "en:Louisa May Alcott": {
+   "be": "Луіза Мэй Олкат",
+   "ru": "Олкотт, Луиза Мэй",
+   "desc": "American novelist (1832–1888)",
+   "qid": "Q185696",
    "note": "",
    "checked": "2026-12-08"
   },
