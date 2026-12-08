@@ -1066,6 +1066,17 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Isaiah": {
+   "be": "Ісая",
+   "ru": "Исаия",
+   "desc": "Israelite prophet",
+   "qid": "Q188794",
+   "type": "human biblical figure",
+   "sex": "м",
+   "be_label": "Ісайя",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Israel Brodsky": {
    "be": null,
    "ru": "Бродский, Израиль Маркович",
