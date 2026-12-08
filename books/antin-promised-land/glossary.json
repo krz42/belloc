@@ -380,6 +380,36 @@
       "bel": "Пэрэле",
       "gender": "ж",
       "note": "нескланяльнае"
+    },
+    "Hayye Dvoshe": {
+      "bel": "Хае Двошэ",
+      "gender": "ж",
+      "note": "нескланяльнае"
+    },
+    "Möshele": {
+      "bel": "Мошэле",
+      "gender": "м",
+      "note": "нескланяльнае"
+    },
+    "Haveh Mirel": {
+      "bel": "Хаве Мірэл",
+      "gender": "ж",
+      "note": "нескланяльнае"
+    },
+    "Yachne": {
+      "bel": "Яхне",
+      "gender": "ж",
+      "note": "нескланяльнае"
+    },
+    "Uncle Moses": {
+      "bel": "дзядзька Майсей",
+      "gender": "м",
+      "note": "ch08-a"
+    },
+    "Rebbe of Lubavitch": {
+      "bel": "Любавіцкі рэбэ",
+      "gender": "м",
+      "note": "зноска — ch08-a"
     }
   },
   "places": {
@@ -630,6 +660,13 @@
     },
     "Jerusalem": {
       "bel": "Іерусалім"
+    },
+    "Castle Garden": {
+      "bel": "Касл-Гардэн",
+      "note": "зноска — ch08-a"
+    },
+    "New York": {
+      "bel": "Нью-Ёрк"
     }
   },
   "terms": {
@@ -1108,6 +1145,9 @@
     },
     "Exodus": {
       "bel": "Выхад"
+    },
+    "phylacteries": {
+      "bel": "філактэрыі"
     }
   }
 }
