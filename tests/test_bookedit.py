@@ -59,6 +59,21 @@ class BookEditTest(unittest.TestCase):
         self.assertIn("Было:", rep)
         self.assertNotIn("<!--", rep)
 
+    def test_apply_allows_new_translator_note(self):
+        text = self.ready()
+        write(self.path, text.replace("Другі абзац.", "Другі абзац.[^t-1]\n\n[^t-1]: Зноска перакладчыка. Тлумачэнне."))
+        code, out = quiet(bookedit.apply, self.book, ["ch1"])
+        self.assertEqual(code, 0, out)
+        self.assertIn("[^t-1]: Зноска перакладчыка.", read(self.book.translation("ch1")))
+        self.assertFalse(os.path.exists(self.path))                         # праўкі перанесены — файлы прыбраны
+        code, out = quiet(bookedit.export, self.book, ["ch1"])               # наступны круг — з новага тэксту
+        self.assertIn("[^t-1]", read(self.path))
+        write(self.path, read(self.path).replace("[^t-1]: Зноска перакладчыка. Тлумачэнне.", "")
+              .replace("[^t-1]", ""))
+        code, out = quiet(bookedit.apply, self.book, ["ch1"])
+        self.assertEqual(code, 1, out)
+        self.assertIn("знікла зноска перакладчыка t-1", out)
+
     def test_apply_flags_shortened(self):
         text = self.ready()
         write(self.path, text.replace("Першы абзац.[^1]", "Першы.[^1]"))

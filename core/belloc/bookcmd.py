@@ -353,27 +353,37 @@ def _glossary(book: books.Book, quiet: bool = False) -> int:
 
 
 def _drafts_in_text(book: books.Book, data: dict) -> list[tuple[str, str, list[str]]]:
-    """Запісы гласарыя з "status": "draft", чыя беларуская назва (або форма з "forms") ёсць у
-    перакладзе: [(арыгінал, bel, [«частка/блок»…])]. Чытач бачыць такую назву як факт, хоць
+    """Запісы гласарыя з "status": "draft" (і месцы без "verified"), чыя беларуская назва (або
+    форма з "forms") ёсць у перакладзе: [(арыгінал, bel, [«частка/блок»…])]. Чытач бачыць такую назву як факт, хоць
     яе ніхто не праверыў (Моталь, 2026-12: «Сайнік» замест Сернікаў)."""
     import re
     names = []
-    for section in data.values():
+    for key, section in data.items():
         if not isinstance(section, dict):
             continue
         for en, info in section.items():
-            if not isinstance(info, dict) or info.get("status") != "draft":
+            if not isinstance(info, dict):
+                continue
+            status = info.get("status")
+            # чарнавік — "draft" у любой секцыі; месца — і без "status" (як glossary.unverified);
+            # імёны і тэрміны без "status" — звычайныя запісы, не сумненні
+            if not (status == "draft" or key == "places" and status != "verified"):
                 continue
             bel = info.get("bel")
-            if not isinstance(bel, str) or not bel.strip() or bel.startswith("гл."):
+            if not isinstance(bel, str) or bel.startswith("гл."):
                 continue
-            forms = [f for f in info.get("forms") or [] if isinstance(f, str) and f.strip()]
+            forms = info.get("forms") if isinstance(info.get("forms"), list) else []
             pats = []
             for name in [bel, *forms]:
-                name = name.strip("«»\"„“ ")
-                stem = name if len(name) <= 4 else name[:max(4, len(name) - 2)]      # склонавыя канчаткі
-                pats.append(re.escape(stem))
-            names.append((en, bel, re.compile(r"(?<!\w)(?:" + "|".join(pats) + r")")))
+                name = name.strip("«»\"„“ ") if isinstance(name, str) else ""
+                if len(name) < 3:
+                    continue
+                if len(name) <= 4:                                  # кароткае — словам цалкам
+                    pats.append(re.escape(name) + r"(?!\w)")
+                else:                                               # склонавыя канчаткі
+                    pats.append(re.escape(name[:max(4, len(name) - 2)]))
+            if pats:
+                names.append((en, bel, re.compile(r"(?<!\w)(?:" + "|".join(pats) + r")", re.I)))
     if not names:
         return []
     found: dict[str, list[str]] = {}
@@ -639,7 +649,7 @@ def batch(args, extra: list[str]) -> int:
     if extra and action != "lint":
         raise SystemExit(f"невядомыя аргументы: {' '.join(extra)}")
     if action == "plan":
-        return bookbatch.plan(book, args.words or bookbatch.WORDS, args.force)
+        return bookbatch.plan(book, bookbatch.WORDS if args.words is None else args.words, args.force)
     if action == "status":
         return bookbatch.status(book)
     names = bookbatch.names_of(book, args.rest[1:] + moved, args.wave)

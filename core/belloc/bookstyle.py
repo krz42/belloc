@@ -141,8 +141,9 @@ def run(book: books.Book, top: int = 15) -> int:
     if os.path.exists(book.path("batches.json")):
         from belloc import bookbatch
         try:
-            groups += [(name, uid, set(ids)) for name, (uid, ids) in bookbatch.assign(book).items()]
-        except SystemExit as e:
+            groups += [(name, uid, set(ids)) for name, (uid, ids) in bookbatch.assign(book).items()
+                       if name != uid]                                # пачка = уся частка: радок ужо ёсць
+        except (SystemExit, documents.DocumentError) as e:
             print(f"  batches.json: {e} — па пачках не лічу [папярэджанне]")
     cache: dict[str, tuple[list | None, list | None]] = {}
     for name, uid, ids in groups:

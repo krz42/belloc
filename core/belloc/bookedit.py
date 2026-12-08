@@ -14,7 +14,11 @@ apply правярае ўсю частку і, калі хоць адна пра
   - блокі тыя ж і ў тым жа парадку, пазнакі (id і хэш арыгінала) не змененыя;
   - блок, у якім быў тэкст, не пусты: абзац выкідаць нельга — пераклад, а не новы твор;
   - від блока той жа (загаловак таго ж узроўню, выява, цытата);
-  - зноскі тыя ж: ні адна метка не знікла і не з'явілася.
+  - зноскі аўтара і рэдактара тыя ж, зноскі перакладчыка не зніклі.
+
+Зноскі аўтара і рэдактара застаюцца тыя ж; зноска перакладчыка можа з'явіцца (тлумачэнне з
+тэксту — у зноску), але не знікнуць. Пасля пераносу work/edit-<частка>.md і .export.json
+выдаляюцца: наступны export бярэ цяперашні тэкст.
 
 Блок, які страціў больш за LOSS слоў, пераносіцца, але пазначаецца «скарочана» — яго
 правяраюць першым. Блокі, якія пасля export змянілі ў translation/, не перазапісваюцца
@@ -63,8 +67,11 @@ def _words(block) -> int:
     return len(" ".join([block.body, *(n.text for n in block.notes)]).split())
 
 
-def _labels(block) -> list[str]:
-    return sorted([n.label for n in block.notes] + NOTE_LABEL.findall(block.body))
+def _labels(block, kinds=("author", "editor", "translator")) -> list[str]:
+    """Меткі зносак гэтых відаў: азначэнні і спасылкі ў тэксце (спасылка без азначэння — таксама)."""
+    own = {n.label for n in block.notes if n.kind not in kinds}
+    return sorted([n.label for n in block.notes if n.kind in kinds]
+                  + [x for x in NOTE_LABEL.findall(block.body) if x not in own])
 
 
 def _units(book: books.Book, units: list[str]) -> list[str]:
@@ -118,8 +125,14 @@ def _problems(old: list, new: list) -> list[str]:
             out.append(f"{a.id}: блок пусты — абзацы не выкідаюцца")
         if a.body and b.body and (a.kind, a.level) != (b.kind, b.level):
             out.append(f"{a.id}: від блока {a.kind}{a.level or ''} → {b.kind}{b.level or ''}")
-        if _labels(a) != _labels(b):
-            out.append(f"{a.id}: зноскі {', '.join(_labels(a)) or '—'} → {', '.join(_labels(b)) or '—'}")
+        # зноскі аўтара і рэдактара — тыя ж; свая зноска перакладчыка можа з'явіцца (тлумачэнне
+        # з тэксту — у зноску), але не знікнуць
+        kept = ("author", "editor")
+        if _labels(a, kept) != _labels(b, kept):
+            out.append(f"{a.id}: зноскі {', '.join(_labels(a, kept)) or '—'} → {', '.join(_labels(b, kept)) or '—'}")
+        lost = sorted({n.label for n in a.notes if n.kind == "translator"} - {n.label for n in b.notes})
+        if lost:
+            out.append(f"{a.id}: знікла зноска перакладчыка {', '.join(lost)}")
     return out
 
 
@@ -129,6 +142,8 @@ def apply(book: books.Book, units: list[str], dry_run: bool = False) -> int:
         path, snap_path = edit_path(book, uid), edit_path(book, uid, ".export.json")
         if not os.path.isfile(path) or not os.path.isfile(snap_path):
             raise SystemExit(f"няма {path} або {snap_path} — спачатку `belloc book edit export {book.id} {uid}`")
+        if not os.path.isfile(book.translation(uid)):
+            raise SystemExit(f"няма {book.translation(uid)}")
         snap = json.loads(_read(snap_path))["blocks"]
         try:
             ftext = "".join(snap[i] for i in snap)
@@ -185,5 +200,7 @@ def apply(book: books.Book, units: list[str], dry_run: bool = False) -> int:
         _write(rep, f"# Рэдактура {uid}: змененыя блокі\n\nДакладнасць правяраецца па арыгінале толькі "
                     f"тут: ці не згублены і не дададзены сэнс, вобраз, жарт, алюзія. «Скарочана» — першым.\n\n"
                + "\n".join(report))
+        os.remove(path)                    # праўкі перанесены: наступны export — з цяперашняга тэксту
+        os.remove(snap_path)
         _say(f"  → {book.translation(uid)}; справаздача → {rep}")
     return code

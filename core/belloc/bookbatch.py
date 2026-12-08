@@ -249,9 +249,13 @@ def groups(blocks: list, words: int = WORDS) -> list[tuple[list, bool]]:
                     pack, acc = [], 0
                 out += split(seg, rank + 1)
                 continue
-            if n > limit:                                  # кароткае перад вялікім — у яго першы кавалак
-                first, *rest = split(seg, rank + 1)
-                out.append((pack + first[0], first[1]))
+            if n > limit:                                  # кароткае перад вялікім — у яго першы кавалак,
+                first, *rest = split(seg, rank + 1)        # калі не выйдзе за мяжу
+                if acc + sum(_words(b) for b in first[0]) <= limit:
+                    out.append((pack + first[0], first[1]))
+                else:
+                    out.append((pack, False))
+                    out.append(first)
                 out += rest
                 pack, acc = [], 0
                 continue

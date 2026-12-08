@@ -140,12 +140,15 @@ class BookCmdTest(unittest.TestCase):
                 "paragraph": {"bel": "абзац", "status": "draft"},          # ёсць у тэксце (і як «абзаца» было б)
                 "chapter": {"bel": "Глава", "status": "draft"},            # няма
                 "note": {"bel": "заўвага", "status": "verified", "sources": ["https://example.org"]},
-            }}, f, ensure_ascii=False)
+                "second": {"bel": "Другі"},                                # тэрмін без status — не сумненне
+            }, "places": {"Para": {"bel": "трэці"}}}, f, ensure_ascii=False)   # месца без праверкі; «Трэці» — вялікая
         code, out = quiet(bookcmd.check, self.book)
         self.assertEqual(code, 0, out)                  # папярэджанне, не памылка
         self.assertIn("назва-чарнавік у тэксце — paragraph → абзац (ch1/p2, ch1/p3, ch2/p2)", out)
+        self.assertIn("назва-чарнавік у тэксце — Para → трэці (ch2/p2)", out)
         self.assertNotIn("chapter", out)
-        self.assertIn("назваў-чарнавікоў у тэксце: 1", out)
+        self.assertNotIn("second", out)
+        self.assertIn("назваў-чарнавікоў у тэксце: 2", out)
 
     def test_check_glossary_errors(self):
         quiet(bookcmd.extract, self.book)
