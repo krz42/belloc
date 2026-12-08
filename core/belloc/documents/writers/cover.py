@@ -2,7 +2,8 @@
 
 Без выяў, згенераваных ШІ; кампазіцыя з выяў, шрыфтоў і вектарных формаў — можна.
 Выява на вокладку — па чарзе: з самой кнігі (франтыспіс, тытул, ілюстрацыі,
-экслібрысы, арнаменты) → партрэт аўтара (ліцэнзія праверана) → толькі тыпаграфія.
+экслібрысы, арнаменты) → партрэт аўтара (ліцэнзія праверана) → кампазіцыя з
+графічных прымітываў (ornament.py). Толькі тыпаграфія — для чарнавіка.
 Подпіс выявы — дробна ўздоўж краю (вертыкальна). Выява ніколі не абразаецца
 (fit contain), каб не было «ампутацый».
 
@@ -12,12 +13,13 @@ book.json:
               "preset": "classic",                 # classic | swiss | code
               "image": "images/portrait.jpg",       # галоўная выява ў цэнтры, у папцы кнігі
               "emblem": "images/crest.png",         # або эмблема: малая ўнізе (толькі classic)
+              "ornament": "horizon",                # або кампазіцыя з прымітываў (ornament.py)
               "credit": "Фота: …, CC BY-SA 4.0",    # подпіс выявы ці эмблемы (вертыкальна)
               "original": true,                     # назва арыгінала яго пісьмом пад нашай (classic)
               "accent": "#7a2e1f"}                  # неабавязкова: колер акцэнту
 
-Вокладка — чарнавік, пакуль чалавек не выбраў яе з варыянтаў, калі кніга
-перакладзена: тады "status": "final" (docs/new-book.md, «Вокладка і шрыфты»).
+Вокладка — чарнавік, пакуль яе не выбралі з варыянтаў, калі кніга перакладзена:
+тады "status": "final" (docs/new-book.md, «Вокладка і шрыфты»).
 Эмблема (герб, экслібрыс, знак) — дадатковая графіка, а не карціна: аўтар і назва
 ўверсе, эмблема малая ўнізе.
 
@@ -33,7 +35,7 @@ import os
 import re
 from dataclasses import dataclass, field
 
-from belloc.documents.writers import Manuscript
+from belloc.documents.writers import Manuscript, ornament
 from belloc.documents.writers.pdf import PAGE, esc, string
 
 NBSP = " "
@@ -109,7 +111,7 @@ def problems(spec) -> list[str]:
     if spec is None:
         return []
     if not isinstance(spec, dict):
-        return ["«cover» — аб'ект з status, preset, image або emblem, credit, accent"]
+        return ["«cover» — аб'ект з status, preset, image, emblem або ornament, credit, accent"]
     out = []
     status = spec.get("status", "draft")
     if status not in STATUSES:
@@ -120,9 +122,11 @@ def problems(spec) -> list[str]:
     for key in ("image", "emblem"):
         if spec.get(key) is not None and _bad_path(spec[key]):
             out.append(f"«cover.{key}» — шлях да файла ў папцы кнігі")
-    image, emblem = spec.get("image"), spec.get("emblem")
-    if image and emblem:
-        out.append("«cover»: або «image» (галоўная выява), або «emblem» (малая ўнізе), не абедзве")
+    image, emblem, orn = spec.get("image"), spec.get("emblem"), spec.get("ornament")
+    if orn is not None and orn not in ornament.ORNAMENTS:
+        out.append(f"«cover.ornament»: адзін з {', '.join(ornament.ORNAMENTS)}")
+    if sum(1 for x in (image, emblem, orn) if x) > 1:
+        out.append("«cover»: адно з «image» (галоўная выява), «emblem» (малая ўнізе), «ornament» (кампазіцыя)")
     if emblem and preset != "classic":
         out.append("«cover.emblem» — толькі з прэсэтам classic")
     if spec.get("original") is not None and not isinstance(spec["original"], bool):
@@ -186,9 +190,12 @@ def build(ms: Manuscript, spec: dict | None = None, title_fonts: list[str] | Non
             art = picture
         else:
             emblem = picture
+    if spec.get("ornament"):
+        # на колеравым блоку swiss акцэнт не відаць: кампазіцыя колерам паперы
+        art = ornament.markup(spec["ornament"], paper if preset == "swiss" else accent, ink)
     title, author = _t(ms.title), _t(ms.author.get("be", ""))
     subtitle = _t(ms.subtitle) if ms.subtitle else ""
-    credit = esc(caption(spec.get("credit", ""))) if (art or emblem) and spec.get("credit") else ""
+    credit = esc(caption(spec.get("credit", ""))) if (spec.get("image") or emblem) and spec.get("credit") else ""
     size = title_size(ms.title, {"classic": 30, "swiss": 40, "code": 26}[preset])
     orig = ""
     if spec.get("original") and ms.meta.get("original_title"):

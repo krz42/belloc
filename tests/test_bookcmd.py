@@ -285,6 +285,8 @@ class BookCmdTest(unittest.TestCase):
             f.write(b"PNG")
         self.book.raw["fonts"] = {"text": "Noto Serif"}
         self.assertEqual(has("без выявы", "images/", "fonts.title"), [True, True, True])
+        self.book.raw["cover"] = {"ornament": "dots"}
+        self.assertEqual(has("без выявы"), [False])                       # кампазіцыя — таксама выбар выявы
         self.book.raw["cover"] = {"status": "final", "image": "images/a.png", "credit": "X"}
         self.book.raw["fonts"] = {"title": "Noto Serif", "text": "Noto Serif"}
         self.assertEqual(bookcmd.design(self.book), [])
