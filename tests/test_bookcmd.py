@@ -132,6 +132,21 @@ class BookCmdTest(unittest.TestCase):
         self.assertNotIn("Pinsk", out)
         self.assertIn("месцаў без праверкі: 1", out)
 
+    def test_check_warns_draft_names_in_text(self):
+        quiet(bookcmd.extract, self.book)
+        self.translate()
+        with open(os.path.join(self.dir, "glossary.json"), "w", encoding="utf-8") as f:
+            json.dump({"terms": {
+                "paragraph": {"bel": "абзац", "status": "draft"},          # ёсць у тэксце (і як «абзаца» было б)
+                "chapter": {"bel": "Глава", "status": "draft"},            # няма
+                "note": {"bel": "заўвага", "status": "verified", "sources": ["https://example.org"]},
+            }}, f, ensure_ascii=False)
+        code, out = quiet(bookcmd.check, self.book)
+        self.assertEqual(code, 0, out)                  # папярэджанне, не памылка
+        self.assertIn("назва-чарнавік у тэксце — paragraph → абзац (ch1/p2, ch1/p3, ch2/p2)", out)
+        self.assertNotIn("chapter", out)
+        self.assertIn("назваў-чарнавікоў у тэксце: 1", out)
+
     def test_check_glossary_errors(self):
         quiet(bookcmd.extract, self.book)
         self.translate()

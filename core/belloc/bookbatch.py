@@ -18,7 +18,7 @@
 перакладзена. Агент піша толькі <пачка>.md і <пачка>.terms.md; у translation/
 пераносіць каардынатар:
 
-    python -X utf8 -m belloc book batch plan   <кніга> [--words 1700]  # batches.json па словах (калі яго няма)
+    python -X utf8 -m belloc book batch plan   <кніга> [--words 5500]  # batches.json па раздзелах (калі яго няма)
     python -X utf8 -m belloc book batch status <кніга>                 # пакрыццё і прагрэс
     python -X utf8 -m belloc book batch export <кніга> --wave 1        # work/<пачка>.src.md і .md (не перазапісвае)
     python -X utf8 -m belloc book batch lint   <кніга> ch02-a          # праверка пары і лінтэр → build/lint-ch02-a.md
@@ -36,13 +36,14 @@ from __future__ import annotations
 
 import json
 import os
+import re
 
 from belloc import book as books
 from belloc import documents
 from belloc.documents import translation
 
 SPEC = "batches.json"
-WORDS = 1700                     # слоў у пачцы па змаўчанні (plan)
+WORDS = 5500                     # слоў у пачцы па змаўчанні (plan): раздзел ці яго частка
 
 
 def _say(msg: str = ""):
@@ -181,8 +182,99 @@ def names_of(book: books.Book, names: list[str], wave: int | None) -> list[str]:
 
 # ---------------------------------------------------------------- plan, status
 
+SCENE_BREAK = re.compile(r"^[\s*⁂•·∗~_—–-]*[*⁂•·∗~][\s*⁂•·∗~_—–-]*$")   # «* * *», «⁂», «~ ~ ~»
+PARAGRAPH = 9                    # прыярытэт разрэзу ў звычайным абзацы — апошні сродак
+
+
+def _cut_rank(block) -> int:
+    """Наколькі добра пачаць пачку з гэтага блока (менш — лепш): 1–6 — загаловак гэтага
+    ўзроўню, 7 — падзел сцэн («* * *» пачынае новую пачку), 9 — звычайны абзац (сярод сцэны)."""
+    if block.level:
+        return block.level
+    if SCENE_BREAK.match(block.body.strip()) and len(block.body.strip()) <= 12:
+        return 7
+    return PARAGRAPH
+
+
+def _even(blocks: list, words: int) -> list[list]:
+    """Апошні сродак: роўныя кавалкі па словах (раздзел без унутраных межаў)."""
+    total = sum(_words(b) for b in blocks)
+    n = max(1, round(total / words))
+    size = total / n
+    groups, cur, acc = [], [], 0
+    for b in blocks:
+        cur.append(b)
+        acc += _words(b)
+        if acc >= size * (len(groups) + 1) and len(groups) < n - 1:
+            groups.append(cur)
+            cur = []
+    if cur:
+        groups.append(cur)
+    return groups
+
+
+def groups(blocks: list, words: int = WORDS) -> list[tuple[list, bool]]:
+    """Падзел часткі на пачкі па структуры: [(блокі, ці разрэзаная сцэна)].
+
+    Пачка — раздзел (ад загалоўка да наступнага), некалькі суседніх малых раздзелаў разам
+    (пакуль разам не больш за `words`) або, калі раздзел большы за 1,5 × `words`, яго кавалкі
+    па ўнутраных межах: падзагалоўках, потым падзелах сцэн («* * *»). Толькі раздзел без
+    такіх межаў рэжацца па словах сярод абзацаў — такія пачкі пазначаюцца (True).
+    """
+    limit = words * 3 // 2
+
+    def split(seq: list, rank_from: int) -> list[tuple[list, bool]]:
+        if sum(_words(b) for b in seq) <= limit:
+            return [(seq, False)]
+        ranks = sorted({_cut_rank(b) for b in seq[1:]} - {PARAGRAPH})
+        ranks = [r for r in ranks if r >= rank_from]
+        if not ranks:
+            return [(g, True) for g in _even(seq, words)]
+        rank = ranks[0]
+        segs, cur = [], []
+        for b in seq:
+            if cur and _cut_rank(b) <= rank:
+                segs.append(cur)
+                cur = []
+            cur.append(b)
+        segs.append(cur)
+        out: list[tuple[list, bool]] = []
+        pack, acc = [], 0
+        for seg in segs:
+            n = sum(_words(b) for b in seg)
+            small = acc < words // 4                       # назва часткі, кароткі ўступ — не асобнай пачкай
+            if n > limit and not (pack and small):         # вялікі кавалак — асобна, глыбей
+                if pack:
+                    out.append((pack, False))
+                    pack, acc = [], 0
+                out += split(seg, rank + 1)
+                continue
+            if n > limit:                                  # кароткае перад вялікім — у яго першы кавалак
+                first, *rest = split(seg, rank + 1)
+                out.append((pack + first[0], first[1]))
+                out += rest
+                pack, acc = [], 0
+                continue
+            if pack and acc + n > words and not (small and acc + n <= limit):
+                out.append((pack, False))
+                pack, acc = [], 0
+            pack = pack + seg
+            acc += n
+        if pack:
+            tail = sum(_words(b) for b in pack)
+            if out and not out[-1][1] and tail < words // 4 and \
+                    sum(_words(b) for b in out[-1][0]) + tail <= limit:
+                out[-1] = (out[-1][0] + pack, False)       # кароткі канец — да папярэдняй
+            else:
+                out.append((pack, False))
+        return out
+
+    return split(list(blocks), 1) if blocks else []
+
+
 def plan(book: books.Book, words: int = WORDS, force: bool = False) -> int:
-    """batches.json па словах: кожная частка — на пачкі каля `words` слоў па парадку блокаў.
+    """batches.json па структуры кнігі (`groups`): пачка — раздзел або некалькі малых,
+    вялікі раздзел — па падзагалоўках і падзелах сцэн; каля `words` слоў.
 
     Усе пачкі — хваля 2. Пробную пачку (хваля 1) выбірае каардынатар: прадстаўнічую,
     з дыялогам, імёнамі і месцамі; першая пачка кнігі (прадмова, тытул) звычайна не такая.
@@ -194,32 +286,26 @@ def plan(book: books.Book, words: int = WORDS, force: bool = False) -> int:
         raise SystemExit("--words — колькі слоў у пачцы, ад 1")
     data: dict = {"_about": "пачкі кнігі: docs/new-book.md, фармат — core/belloc/bookbatch.py; "
                             "пробнай пачцы (прадстаўнічай: дыялог, імёны, месцы) пастаўце wave 1"}
+    cut = 0
     for u in book.units:
         uid = u["id"]
-        blocks = _source(book, uid)
-        total = sum(_words(b) for b in blocks)
-        n = max(1, round(total / words))
-        size = total / n
-        groups, cur, acc = [], [], 0
-        for b in blocks:
-            cur.append(b)
-            acc += _words(b)
-            if acc >= size * (len(groups) + 1) and len(groups) < n - 1:
-                groups.append(cur)
-                cur = []
-        if cur:
-            groups.append(cur)
-        for k, g in enumerate(groups):
-            name = uid if len(groups) == 1 else (f"{uid}-{chr(ord('a') + k)}" if len(groups) <= 26
-                                                 else f"{uid}-{k + 1:02}")
+        gs = groups(_source(book, uid), words)
+        for k, (g, mid) in enumerate(gs):
+            name = uid if len(gs) == 1 else (f"{uid}-{chr(ord('a') + k)}" if len(gs) <= 26
+                                             else f"{uid}-{k + 1:02}")
             entry = {"wave": 2, "unit": uid}
-            if len(groups) > 1:
+            if len(gs) > 1:
                 entry["from"], entry["to"] = g[0].id, g[-1].id
             data[name] = entry
-            _say(f"  {name:12} хваля {entry['wave']}  блокаў {len(g):4}  слоў {sum(_words(b) for b in g):6}")
+            cut += mid
+            _say(f"  {name:12} хваля {entry['wave']}  {g[0].id:>6}–{g[-1].id:<6} блокаў {len(g):4}  "
+                 f"слоў {sum(_words(b) for b in g):6}" + ("  ← разрэз сярод абзацаў" if mid else ""))
     _write(path, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
     _say(f"→ {path}: {len(data) - 1} пачак, усе ў хвалі 2. Выберыце пробную пачку (дыялог, імёны, "
          f"месцы) і пастаўце ёй \"wave\": 1.")
+    if cut:
+        _say(f"  {cut} пачак пачынаюцца або сканчаюцца сярод абзацаў (у раздзеле няма падзагалоўкаў і "
+             f"«* * *»): праверце, ці не пасярэдзіне сцэны, і пасуньце from/to рукамі.")
     return 0
 
 

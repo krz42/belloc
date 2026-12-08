@@ -9,6 +9,9 @@
              арыгінала) + нарыхтоўкі translation/<частка>.md, калі іх яшчэ няма
     batch    пачкі і хвалі для паралельнага перакладу, як `belloc batch` у гульняў:
              batch plan|status|export|lint|apply <кніга> [пачкі…] [--wave N] (bookbatch.py)
+    edit     рэдактура часткі цалкам: edit export|apply <кніга> <частка…> (bookedit.py) — рэдактар
+             правіць толькі беларускі тэкст; apply не пераносіць праўку, што выкідае ці
+             апусташае блок, мяняе пазнакі, від блока або зноскі; змененыя блокі → work/edit-<частка>.changes.md
     check    book.json і кожная пара «арыгінал — пераклад» (documents.translation);
              вокладка і шрыфты, пакуль не выбраныя (design);
              --stamp — паставіць хэш арыгінала перакладзеным блокам; гласарый — тыя ж
@@ -18,6 +21,9 @@
     facts    рэестр фактаў local/books/<id>/facts.json (facts.py): адзінка — «<частка>/<блок>»
              (ch02/p69), кантэкст — блок арыгінала і перакладу; --pending — толькі
              непацверджаныя і састарэлыя
+    style    сігналы стылю (bookstyle.py): даўжыня сказаў, двукроп'і, дужкі, працяжнікі на 1000
+             слоў — пераклад побач з арыгіналам, па частках і пачках; самыя доўгія сказы → build/style.md;
+             --top N
     lint     пары для лінтэра → build/pairs.json, build/mono.json → build/lint_report.md
     build    MD, EPUB, PDF у local/books/<id>/build/: шрыфты з «fonts» (Google Fonts,
              з праверкай пакрыцця; у EPUB — падмноства шрыфтоў для іўрыту і іншых
@@ -44,7 +50,7 @@ from belloc.install.paths import inside
 
 ALL = "_all"                     # уся вынятая плынь: id часткі не можа пачынацца з «_»
 FORMATS = ("md", "epub", "pdf")
-EXTRA = ("cover",)               # толькі па --only: PNG вокладкі для варыянтаў (docs/new-book.md, крок 6)
+EXTRA = ("cover",)               # толькі па --only: PNG вокладкі для варыянтаў (docs/new-book.md, крок 7)
 TYPST_DEFAULT = "Libertinus Serif"     # шрыфт тэксту Typst па змаўчанні
 
 TEMPLATE = {
@@ -331,11 +337,57 @@ def _glossary(book: books.Book, quiet: bool = False) -> int:
             _say(f"glossary: месца без праверкі — {en} → {bel or '—'} [папярэджанне]")
     if todo:
         _say(f"месцаў без праверкі: {len(todo)} (крыніца і status verified у гласарыі, гл. docs/new-book.md)")
+    drafts = _drafts_in_text(book, data)
+    if drafts and not quiet:
+        for en, bel, where in drafts:
+            _say(f"glossary: назва-чарнавік у тэксце — {en} → {bel} ({', '.join(where[:5])}"
+                 f"{' …' if len(where) > 5 else ''}) [папярэджанне]")
+    if drafts:
+        _say(f"назваў-чарнавікоў у тэксце: {len(drafts)} — праверыць да зборкі або пазначыць сумненне "
+             f"ў зносцы перакладчыка (docs/new-book.md, крок 3)")
     pv = glossary.pravapis_todo(data)
     if pv:
         _say(f"правапіс — назваў праверыць: {len(pv)} (спіс з пунктамі Правілаў — "
              f"`belloc book glossary`, гл. docs/new-book.md)")
     return len(errors)
+
+
+def _drafts_in_text(book: books.Book, data: dict) -> list[tuple[str, str, list[str]]]:
+    """Запісы гласарыя з "status": "draft", чыя беларуская назва (або форма з "forms") ёсць у
+    перакладзе: [(арыгінал, bel, [«частка/блок»…])]. Чытач бачыць такую назву як факт, хоць
+    яе ніхто не праверыў (Моталь, 2026-12: «Сайнік» замест Сернікаў)."""
+    import re
+    names = []
+    for section in data.values():
+        if not isinstance(section, dict):
+            continue
+        for en, info in section.items():
+            if not isinstance(info, dict) or info.get("status") != "draft":
+                continue
+            bel = info.get("bel")
+            if not isinstance(bel, str) or not bel.strip() or bel.startswith("гл."):
+                continue
+            forms = [f for f in info.get("forms") or [] if isinstance(f, str) and f.strip()]
+            pats = []
+            for name in [bel, *forms]:
+                name = name.strip("«»\"„“ ")
+                stem = name if len(name) <= 4 else name[:max(4, len(name) - 2)]      # склонавыя канчаткі
+                pats.append(re.escape(stem))
+            names.append((en, bel, re.compile(r"(?<!\w)(?:" + "|".join(pats) + r")")))
+    if not names:
+        return []
+    found: dict[str, list[str]] = {}
+    for u in book.units:
+        try:
+            blocks = documents.load(book.translation(u["id"]))
+        except (OSError, documents.DocumentError):
+            continue
+        for b in blocks:
+            text = "\n".join([b.body, *(n.text for n in b.notes if n.kind != "translator")])
+            for en, _, rx in names:
+                if rx.search(text):
+                    found.setdefault(en, []).append(f"{u['id']}/{b.id}")
+    return [(en, bel, found[en]) for en, bel, _ in names if en in found]
 
 
 def _block_text(block) -> str:
@@ -545,21 +597,22 @@ def run_epubcheck(path: str) -> int:
 
 def add_parser(sub):
     import argparse
-    p = sub.add_parser("book", help="кнігі: new, extract, split, batch, check, glossary, lint, facts, build",
+    p = sub.add_parser("book", help="кнігі: new, extract, split, batch, edit, check, glossary, lint, facts, style, build",
                        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("action", choices=["new", "extract", "split", "batch", "check", "glossary", "lint", "facts",
-                                      "build"])
+    p.add_argument("action", choices=["new", "extract", "split", "batch", "edit", "check", "glossary", "lint",
+                                      "facts", "style", "build"])
     p.add_argument("book", help="імя ў books/ або шлях (new — id кнігі «прозвішча-кніга»; "
-                                "batch — дзеянне: plan|status|export|lint|apply)")
-    p.add_argument("rest", nargs="*", help="batch: кніга і пачкі")
+                                "batch — дзеянне: plan|status|export|lint|apply; edit — export|apply)")
+    p.add_argument("rest", nargs="*", help="batch: кніга і пачкі; edit: кніга і часткі")
     p.add_argument("--wave", type=int, help="batch: усе пачкі гэтай хвалі")
-    p.add_argument("--force", action="store_true", help="batch plan/export: перазапісаць")
-    p.add_argument("--dry-run", action="store_true", help="batch apply: толькі паказаць")
-    p.add_argument("--words", type=int, default=1700, help="batch plan: слоў у пачцы (1700)")
+    p.add_argument("--force", action="store_true", help="batch plan/export, edit export: перазапісаць")
+    p.add_argument("--dry-run", action="store_true", help="batch apply, edit apply: толькі паказаць")
+    p.add_argument("--words", type=int, help="batch plan: каля колькіх слоў у пачцы (5500); пачка — раздзел ці яго частка")
     p.add_argument("--original", help="new: файл арыгінала або https://…")
     p.add_argument("--stamp", action="store_true", help="check: хэш арыгінала перакладзеным блокам")
     p.add_argument("--check", action="store_true", help="glossary: толькі праверыць, ці build/glossary.md актуальны")
     p.add_argument("--pending", action="store_true", help="facts: без пацверджаных і свежых")
+    p.add_argument("--top", type=int, default=15, help="style: колькі самых доўгіх сказаў паказаць (15)")
     p.add_argument("--only", help="build: фарматы праз коску (md,epub,pdf; cover — толькі PNG вокладкі)")
     p.add_argument("--draft", action="store_true", help="build: і з памылкамі праверкі")
     p.add_argument("--epubcheck", action="store_true", help="build: праверыць EPUB праз epubcheck")
@@ -586,7 +639,7 @@ def batch(args, extra: list[str]) -> int:
     if extra and action != "lint":
         raise SystemExit(f"невядомыя аргументы: {' '.join(extra)}")
     if action == "plan":
-        return bookbatch.plan(book, args.words, args.force)
+        return bookbatch.plan(book, args.words or bookbatch.WORDS, args.force)
     if action == "status":
         return bookbatch.status(book)
     names = bookbatch.names_of(book, args.rest[1:] + moved, args.wave)
@@ -599,9 +652,27 @@ def batch(args, extra: list[str]) -> int:
     return bookbatch.lint(book, names, extra)
 
 
+def edit(args, extra: list[str]) -> int:
+    """`belloc book edit export|apply <кніга> <частка…>` — рэдактура (bookedit.py)."""
+    from belloc import bookedit
+    action = args.book
+    if action not in ("export", "apply"):
+        raise SystemExit(f"book edit: дзеянне — export|apply, а не «{action}»")
+    if not args.rest:
+        raise SystemExit(f"book edit {action}: пазначце кнігу і часткі")
+    if extra:
+        raise SystemExit(f"невядомыя аргументы: {' '.join(extra)}")
+    book = books.load(args.rest[0])
+    if action == "export":
+        return bookedit.export(book, args.rest[1:], args.force)
+    return bookedit.apply(book, args.rest[1:], args.dry_run)
+
+
 def run(args, extra: list[str]) -> int:
     if args.action == "batch":
         return batch(args, extra)
+    if args.action == "edit":
+        return edit(args, extra)
     if getattr(args, "rest", None):
         raise SystemExit(f"лішнія аргументы: {' '.join(args.rest)}")
     if extra and args.action != "lint":
@@ -621,6 +692,9 @@ def run(args, extra: list[str]) -> int:
         return glossary.run(book.glossaries, os.path.join(book.build, "glossary.md"), book.title, args.check)
     if args.action == "lint":
         return lint(book, extra)
+    if args.action == "style":
+        from belloc import bookstyle
+        return bookstyle.run(book, args.top)
     if args.action == "facts":
         from belloc import facts
         return facts.run(book.local_path("facts.json"), lambda: facts_units(book), args.pending)

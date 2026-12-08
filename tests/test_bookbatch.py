@@ -49,6 +49,30 @@ class BookBatchTest(unittest.TestCase):
         _, out = quiet(bookbatch.status, self.book)
         self.assertIn("пробнай пачкі няма", out)
 
+    def test_groups_follow_structure(self):
+        def blk(i, body):
+            return documents.Block(f"p{i}", body)
+
+        def words(n):
+            return " ".join(["слова"] * n)
+
+        def ids(gs):
+            return [(g[0].id, g[-1].id, mid) for g, mid in gs]
+
+        # частка: назва, раздзелы I (малы), II (малы), III (вялікі, з «* * *»), IV (без унутраных межаў)
+        seq = [blk(1, "# Частка"), blk(2, "## I"), blk(3, words(300)), blk(4, "## II"), blk(5, words(300)),
+               blk(6, "## III"), blk(7, words(900)), blk(8, "* * *"), blk(9, words(900)),
+               blk(10, "## IV"), *[blk(11 + k, words(400)) for k in range(5)]]
+        gs = bookbatch.groups(seq, 1000)
+        self.assertEqual(ids(gs), [("p1", "p5", False),             # назва і два малыя раздзелы разам
+                                   ("p6", "p7", False), ("p8", "p9", False),   # III — па «* * *»
+                                   ("p10", "p13", True), ("p14", "p15", True)])  # IV — па словах, пазначана
+        self.assertEqual(sum(len(g) for g, _ in gs), len(seq))      # кожны блок — роўна ў адной пачцы
+        for g, _ in gs[1:4]:
+            self.assertTrue(g[0].level or bookbatch.SCENE_BREAK.match(g[0].body))
+        self.assertEqual(ids(bookbatch.groups(seq, 100_000)), [("p1", "p15", False)])
+        self.assertEqual(bookbatch.groups([], 1000), [])
+
     def test_assign_first_batch_claims_and_errors(self):
         self.extract()
         self.spec({"_c": "каментар", "a": {"unit": "ch1", "to": "p2", "wave": 1}, "rest": {"unit": "ch1"},
