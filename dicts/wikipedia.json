@@ -363,6 +363,23 @@
    "note": "",
    "checked": "2026-12-08"
   },
+  "en:Boston Public Garden": {
+   "be": null,
+   "ru": "Бостонский общественный сад",
+   "desc": "Botanical garden in Boston, Massachusetts",
+   "qid": "Q894579",
+   "type": "botanical garden",
+   "note": "",
+   "checked": "2026-12-08"
+  },
+  "en:Boston Public Library": {
+   "be": "Бостанская публічная бібліятэка",
+   "ru": "Бостонская публичная библиотека",
+   "desc": "Library system in Massachusetts, US",
+   "qid": "Q894583",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Boston Society of Natural History": {
    "be": null,
    "ru": null,
@@ -696,6 +713,15 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Copley Square": {
+   "be": null,
+   "ru": "Копли-сквер",
+   "desc": "Public park in Boston, Massachusetts",
+   "qid": "Q901479",
+   "type": "square",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Cortile del Belvedere": {
    "be": null,
    "ru": "Апостольский дворец#Бельведерский дворец",
@@ -783,6 +809,16 @@
    "qid": "Q21493367",
    "note": "",
    "checked": "2026-11-20"
+  },
+  "en:Dido": {
+   "be": null,
+   "ru": "Дидона",
+   "desc": "Legendary founder and first queen of Carthage",
+   "qid": "Q905162",
+   "type": "mythological Greek character",
+   "sex": "ж",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "en:Difference engine": {
    "be": null,
@@ -893,6 +929,16 @@
    "type": "big city, city of the United Kingdom, college town",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Edwin Austin Abbey": {
+   "be": null,
+   "ru": "Эбби, Эдвин Остин",
+   "desc": "American painter (1852–1911)",
+   "qid": "Q259538",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "en:Egypt": {
    "be": "Егіпет",
@@ -1205,6 +1251,15 @@
    "note": "",
    "checked": "2026-12-08"
   },
+  "en:Harvard Bridge": {
+   "be": null,
+   "ru": "Гарвардский мост",
+   "desc": "Charles River overpass",
+   "qid": "Q1587840",
+   "type": "girder bridge, road bridge",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Hazzan": {
    "be": null,
    "ru": "Хаззан",
@@ -1242,6 +1297,16 @@
    "note": "",
    "checked": "2026-12-04"
   },
+  "en:Henry Wadsworth Longfellow": {
+   "be": "Генры Уодсуарт Лангфела",
+   "ru": "Лонгфелло, Генри Уодсворт",
+   "desc": "American poet and educator (1807–1882)",
+   "qid": "Q152513",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Hephaestus": {
    "be": "Гефест",
    "ru": "Гефест",
@@ -1269,6 +1334,15 @@
    "type": "department of the United Kingdom Government, finance ministry, government agency",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Holy Grail": {
+   "be": "Святы Грааль",
+   "ru": "Святой Грааль",
+   "desc": "Treasure motif in Arthurian literature",
+   "qid": "Q162808",
+   "type": "archaeological artefact, cup, mythological object",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "en:Holy See": {
    "be": "Святы Прастол",
@@ -1444,6 +1518,16 @@
    "ru": "Уиттьер, Джон Гринлиф",
    "desc": "American Quaker poet and abolitionist (1807–1892)",
    "qid": "Q458372",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-08"
+  },
+  "en:John Singer Sargent": {
+   "be": "Джон Сінгер Сарджэнт",
+   "ru": "Сарджент, Джон Сингер",
+   "desc": "American painter (1856–1925)",
+   "qid": "Q155626",
    "type": "human",
    "sex": "м",
    "note": "",
@@ -1886,6 +1970,15 @@
    "note": "",
    "checked": "2026-12-08"
   },
+  "en:Massachusetts State House": {
+   "be": null,
+   "ru": "Капитолий штата Массачусетс",
+   "desc": "Capitol building of the U.S. state of Massachusetts",
+   "qid": "Q1150259",
+   "type": "capitol building",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Master of the Jewel Office": {
    "be": null,
    "ru": null,
@@ -2253,6 +2346,16 @@
    "note": "",
    "checked": "2026-12-06"
   },
+  "en:Ovid": {
+   "be": "Авідзій",
+   "ru": "Овидий",
+   "desc": "Roman poet (43 BC – AD 17/18)",
+   "qid": "Q7198",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Palata (river)": {
    "be": "Палата",
    "ru": "Полота (река)",
@@ -2315,6 +2418,16 @@
    "type": "country, sovereign state",
    "note": "",
    "checked": "2026-11-11"
+  },
+  "en:Pierre Puvis de Chavannes": {
+   "be": null,
+   "ru": "Пюви де Шаванн, Пьер Сесиль",
+   "desc": "French painter (1824–1898)",
+   "qid": "Q216873",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "en:Pinsk": {
    "be": "Пінск",
@@ -2449,6 +2562,15 @@
    "ru": null,
    "desc": "Alarmist term used in eugenics",
    "qid": "Q85795531",
+   "note": "",
+   "checked": "2026-12-08"
+  },
+  "en:Radcliffe College": {
+   "be": "Рэдкліфскі каледж",
+   "ru": null,
+   "desc": "Women's college in Cambridge, Massachusetts (1878–1999)",
+   "qid": "Q49124",
+   "type": "college",
    "note": "",
    "checked": "2026-12-08"
   },
@@ -3557,6 +3679,7 @@
   "en:pius xi": "en:Pope Pius XI",
   "en:polota": "en:Palata (river)",
   "en:pontifical swiss guard": "en:Swiss Guard",
+  "en:public garden (boston)": "en:Boston Public Garden",
   "en:roxbury crossing": "en:Roxbury Crossing station",
   "en:salem street": "en:Salem Street station",
   "en:shadchan": "en:Shidduch",
