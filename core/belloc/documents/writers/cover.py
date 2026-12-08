@@ -13,7 +13,7 @@ book.json:
               "preset": "classic",                 # classic | swiss | code
               "image": "images/portrait.jpg",       # галоўная выява ў цэнтры, у папцы кнігі
               "emblem": "images/crest.png",         # або эмблема: малая ўнізе (толькі classic)
-              "ornament": "horizon",                # або кампазіцыя з прымітываў (ornament.py)
+              "ornament": {"seed": 3},              # або генератыўны ўзор з прымітываў (ornament.py)
               "credit": "Фота: …, CC BY-SA 4.0",    # подпіс выявы ці эмблемы (вертыкальна)
               "original": true,                     # назва арыгінала яго пісьмом пад нашай (classic)
               "accent": "#7a2e1f"}                  # неабавязкова: колер акцэнту
@@ -123,9 +123,9 @@ def problems(spec) -> list[str]:
         if spec.get(key) is not None and _bad_path(spec[key]):
             out.append(f"«cover.{key}» — шлях да файла ў папцы кнігі")
     image, emblem, orn = spec.get("image"), spec.get("emblem"), spec.get("ornament")
-    if orn is not None and orn not in ornament.ORNAMENTS:
-        out.append(f"«cover.ornament»: адзін з {', '.join(ornament.ORNAMENTS)}")
-    if sum(1 for x in (image, emblem, orn) if x) > 1:
+    if orn is not None:
+        out += ornament.problems(orn)
+    if sum(1 for x in (image, emblem, orn is not None) if x) > 1:
         out.append("«cover»: адно з «image» (галоўная выява), «emblem» (малая ўнізе), «ornament» (кампазіцыя)")
     if emblem and preset != "classic":
         out.append("«cover.emblem» — толькі з прэсэтам classic")
@@ -190,9 +190,10 @@ def build(ms: Manuscript, spec: dict | None = None, title_fonts: list[str] | Non
             art = picture
         else:
             emblem = picture
-    if spec.get("ornament"):
+    if spec.get("ornament") is not None:
         # на колеравым блоку swiss акцэнт не відаць: кампазіцыя колерам паперы
-        art = ornament.markup(spec["ornament"], paper if preset == "swiss" else accent, ink)
+        key = f"{ms.title}\n{ms.author.get('be', '')}"          # узор свой у кожнай кнігі
+        art = ornament.markup(key, spec["ornament"], paper if preset == "swiss" else accent, ink)
     title, author = _t(ms.title), _t(ms.author.get("be", ""))
     subtitle = _t(ms.subtitle) if ms.subtitle else ""
     credit = esc(caption(spec.get("credit", ""))) if (spec.get("image") or emblem) and spec.get("credit") else ""

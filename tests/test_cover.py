@@ -129,25 +129,42 @@ class BuildTest(unittest.TestCase):
 
     def test_ornament(self):
         from belloc.documents.writers import ornament
-        for name in ornament.ORNAMENTS:
-            with self.subTest(name=name):
-                self.assertEqual(cover.problems({"ornament": name}), [])
-                c = cover.build(self.ms, {"ornament": name})
-                self.assertEqual(c.files, {})                                    # толькі вектар, без файлаў
-                self.assertIn("box(width: 70.00mm", c.markup)
-        for spec in ({"ornament": "star"}, {"ornament": "rings", "image": "images/art.png", "credit": "X"},
-                     {"ornament": "rings", "emblem": "images/art.png", "credit": "X"}):
+        self.assertEqual(cover.problems({"ornament": {"seed": 3}}), [])
+        self.assertEqual(cover.problems({"ornament": {"seed": 3, "style": "flow"}}), [])
+        self.assertEqual(cover.problems({"ornament": {}}), [])
+        c = cover.build(self.ms, {"ornament": {"seed": 3}})
+        self.assertEqual(c.files, {})                                            # толькі вектар, без файлаў
+        self.assertIn(f"box(width: {ornament.SIDE:.2f}mm", c.markup)
+        for spec in ({"ornament": "rings"}, {"ornament": {"seed": -1}}, {"ornament": {"seed": 1.5}},
+                     {"ornament": {"seed": True}}, {"ornament": {"style": "star"}}, {"ornament": {"x": 1}},
+                     {"ornament": {}, "image": "images/art.png", "credit": "X"},
+                     {"ornament": {}, "emblem": "images/art.png", "credit": "X"}):
             with self.subTest(spec=spec):
                 self.assertTrue(cover.problems(spec))
+
+    def test_ornament_varies(self):
+        # той жа кніга і seed — той жа ўзор; іншы seed або іншая кніга — іншы
+        from belloc.documents.writers import ornament
+        a = ornament.markup("Кніга\nАўтар", {"seed": 1}, "#7a2e1f", "#2b241d")
+        self.assertEqual(a, ornament.markup("Кніга\nАўтар", {"seed": 1}, "#7a2e1f", "#2b241d"))
+        self.assertNotEqual(a, ornament.markup("Кніга\nАўтар", {"seed": 2}, "#7a2e1f", "#2b241d"))
+        self.assertNotEqual(a, ornament.markup("Іншая\nАўтар", {"seed": 1}, "#7a2e1f", "#2b241d"))
+        styles = {ornament.pick("Кніга\nАўтар", {"seed": n})[0] for n in range(40)}
+        self.assertEqual(styles, set(ornament.STYLES))                            # seed выбірае і стыль
+        # той жа стыль з рознымі seed — розныя параметры
+        for style in ornament.STYLES:
+            with self.subTest(style=style):
+                self.assertEqual(len({ornament.markup("К", {"seed": n, "style": style}, "#111111", "#222222")
+                                      for n in range(5)}), 5)
 
     @unittest.skipUnless(HAS_TYPST, "typst не ўсталяваны")
     def test_ornament_render(self):
         import typst
         from belloc.documents.writers import ornament
         for preset in cover.PRESETS:
-            for name in ornament.ORNAMENTS:
-                with self.subTest(preset=preset, name=name):
-                    c = cover.build(self.ms, {"preset": preset, "ornament": name})
+            for n, style in enumerate(ornament.STYLES):
+                with self.subTest(preset=preset, style=style):
+                    c = cover.build(self.ms, {"preset": preset, "ornament": {"seed": n, "style": style}})
                     pages, warnings = typst.compile_with_warnings(c.markup.encode(), format="png", ppi=10,
                                                                   ignore_system_fonts=True)
                     self.assertEqual(len(pages) if isinstance(pages, list) else 1, 1)

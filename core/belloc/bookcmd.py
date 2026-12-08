@@ -301,7 +301,7 @@ def design(book: books.Book) -> list[str]:
         out.append("вокладка: чарнавік — выбраць з варыянтаў, калі кніга перакладзена, "
                    "і паставіць «cover.status»: «final»")
     spec = spec if isinstance(spec, dict) else {}
-    if not spec.get("image") and not spec.get("emblem") and not spec.get("ornament"):
+    if not spec.get("image") and not spec.get("emblem") and spec.get("ornament") is None:
         where = [p for p, path in (("images/", book.path("images")),
                                    ("арыгінал", book.local_path("source", "images"))) if _has_images(path)]
         if where:
