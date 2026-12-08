@@ -581,6 +581,10 @@
       "bel": "містэр Суон",
       "gender": "м",
       "note": "скланяецца"
+    },
+    "Florence Connolly": {
+      "bel": "Фларэнс Коналі",
+      "gender": "ж"
     }
   },
   "places": {
@@ -965,6 +969,16 @@
     },
     "Winthrop School": {
       "bel": "школа Уінтрапа"
+    },
+    "South Boston Bridge": {
+      "bel": "Саўт-Бостанскі мост"
+    },
+    "South Bay": {
+      "bel": "Саўт-Бэй",
+      "note": "заліў"
+    },
+    "Old Colony Railroad": {
+      "bel": "чыгунка Олд-Колані"
     }
   },
   "terms": {

@@ -183,6 +183,15 @@
    "note": "",
    "checked": "2026-12-08"
   },
+  "en:Back Bay, Boston": {
+   "be": null,
+   "ru": null,
+   "desc": "Historic district in Boston, Massachusetts",
+   "qid": "Q141690",
+   "type": "historic district, neighborhood in Boston",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Balkan Wars": {
    "be": "Балканскія войны",
    "ru": "Балканские войны",
@@ -342,6 +351,15 @@
    "desc": "US newspaper",
    "qid": "Q773802",
    "type": "newspaper, website",
+   "note": "",
+   "checked": "2026-12-08"
+  },
+  "en:Boston Latin Academy": {
+   "be": null,
+   "ru": null,
+   "desc": "Public coeducational exam school in Boston, Massachusetts, United States",
+   "qid": "Q4947956",
+   "type": "high school",
    "note": "",
    "checked": "2026-12-08"
   },
@@ -632,6 +650,15 @@
    "note": "",
    "checked": "2026-12-08"
   },
+  "en:Commonwealth Avenue (Boston)": {
+   "be": null,
+   "ru": null,
+   "desc": "Street in Greater Boston, Massachusetts",
+   "qid": "Q1116311",
+   "type": "avenue",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Connecticut": {
    "be": "Канектыкут",
    "ru": "Коннектикут",
@@ -774,6 +801,15 @@
    "note": "",
    "checked": "2026-12-08"
   },
+  "en:Dover Street": {
+   "be": null,
+   "ru": null,
+   "desc": "Street in London, England",
+   "qid": "Q5302523",
+   "type": "street",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Drahichyn": {
    "be": "Драгічын",
    "ru": "Дрогичин",
@@ -801,6 +837,16 @@
    "be_label": "Дубна",
    "note": "",
    "checked": "2026-12-06"
+  },
+  "en:East Boston": {
+   "be": null,
+   "ru": null,
+   "desc": "Neighborhood of Boston, Massachusetts, U.S.",
+   "qid": "Q1277756",
+   "type": "Hispanic American neighborhood, neighborhood in Boston",
+   "be_label": "Іст-Бостан",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "en:Edinburgh": {
    "be": "Эдынбург",
@@ -2462,6 +2508,16 @@
    "note": "",
    "checked": "2026-12-08"
   },
+  "en:Roxbury, Boston": {
+   "be": null,
+   "ru": null,
+   "desc": "Neighborhood of Boston, Massachusetts",
+   "qid": "Q20138",
+   "type": "African-American neighborhood, neighborhood in Boston",
+   "be_label": "Роксберы",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Royal Astronomical Society": {
    "be": "Брытанскае каралеўскае астранамічнае таварыства",
    "ru": "Королевское астрономическое общество",
@@ -3362,6 +3418,7 @@
   "en:dillingham": "en:Dillingham, Alaska",
   "en:drozhky": "en:Droshky",
   "en:fallen angels": "en:Fallen angel",
+  "en:girls' latin school": "en:Boston Latin Academy",
   "en:gizeh": "en:Giza",
   "en:great pyramid": "en:Great Pyramid of Giza",
   "en:great sphinx": "en:Great Sphinx of Giza",
