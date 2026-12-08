@@ -2064,6 +2064,15 @@
    "note": "",
    "checked": "2026-12-07"
   },
+  "en:Rocking chair": {
+   "be": null,
+   "ru": "Кресло-качалка",
+   "desc": "Type of chair",
+   "qid": "Q14963",
+   "tarask": "крэсла-гойдалка",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Roller shutter": {
    "be": null,
    "ru": "Рольставни",
@@ -2753,6 +2762,14 @@
    "type": "area of London, town",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Winthrop, Massachusetts": {
+   "be": null,
+   "ru": null,
+   "desc": "City in Massachusetts, United States",
+   "qid": "Q54170",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "en:Workhouse": {
    "be": null,
