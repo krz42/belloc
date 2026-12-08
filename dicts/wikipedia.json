@@ -623,6 +623,16 @@
    "note": "",
    "checked": "2026-12-07"
   },
+  "en:Cicero": {
+   "be": "Марк Тулій Цыцэрон",
+   "ru": "Цицерон",
+   "desc": "Roman statesman and lawyer (106–43 BC)",
+   "qid": "Q1541",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Ciechanowiec": {
    "be": "Цехановец",
    "ru": "Цехановец",
@@ -1424,6 +1434,16 @@
    "ru": "Аббот, Джейкоб",
    "desc": "American writer of children's books (1803–1879)",
    "qid": "Q951122",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-08"
+  },
+  "en:John Greenleaf Whittier": {
+   "be": null,
+   "ru": "Уиттьер, Джон Гринлиф",
+   "desc": "American Quaker poet and abolitionist (1807–1892)",
+   "qid": "Q458372",
    "type": "human",
    "sex": "м",
    "note": "",
