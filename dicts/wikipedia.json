@@ -2236,6 +2236,15 @@
    "note": "",
    "checked": "2026-12-06"
   },
+  "en:Settlement movement": {
+   "be": null,
+   "ru": "Движение поселений",
+   "desc": "Reformist social movement that began in the 1880s in England and the US",
+   "qid": "Q3114001",
+   "type": "social movement, social organization",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Shabbat": {
    "be": "Шабат",
    "ru": "Шаббат",
