@@ -1725,6 +1725,15 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:North End, Boston": {
+   "be": null,
+   "ru": null,
+   "desc": "Neighborhood in Boston, Massachusetts",
+   "qid": "Q773538",
+   "type": "Little Italy, neighborhood in Boston",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Northwestern Krai": {
    "be": "Паўночна-Заходні край",
    "ru": "Северо-Западный край",
@@ -2027,6 +2036,15 @@
    "tarask": "Рэбэка",
    "note": "",
    "checked": "2026-12-07"
+  },
+  "en:Revere Beach": {
+   "be": null,
+   "ru": null,
+   "desc": "Public beach in Revere, Massachusetts, U.S.",
+   "qid": "Q2146799",
+   "type": "beach, urban park",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "en:Riga": {
    "be": "Рыга",
@@ -2708,6 +2726,15 @@
    "type": "armed forces",
    "note": "",
    "checked": "2026-11-11"
+  },
+  "en:West End, Boston": {
+   "be": null,
+   "ru": null,
+   "desc": "Neighborhood of Boston, Massachusetts",
+   "qid": "Q2564220",
+   "type": "neighborhood in Boston",
+   "note": "",
+   "checked": "2026-12-08"
   },
   "en:Whitechapel": {
    "be": null,
