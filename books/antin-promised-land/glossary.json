@@ -585,6 +585,15 @@
     "Florence Connolly": {
       "bel": "Фларэнс Коналі",
       "gender": "ж"
+    },
+    "Mrs. Rasnosky": {
+      "bel": "місіс Расноская",
+      "gender": "ж"
+    },
+    "Mrs. Casey": {
+      "bel": "місіс Кейсі",
+      "gender": "ж",
+      "note": "містэр Кейсі"
     }
   },
   "places": {
@@ -979,6 +988,21 @@
     },
     "Old Colony Railroad": {
       "bel": "чыгунка Олд-Колані"
+    },
+    "Dover Street": {
+      "bel": "Дувер-стрыт"
+    },
+    "Harrison Avenue": {
+      "bel": "Гарысан-авеню"
+    },
+    "Salem Street": {
+      "bel": "Сейлем-стрыт"
+    },
+    "Chinatown": {
+      "bel": "Чайнатаўн"
+    },
+    "Applepie Alley": {
+      "bel": "завулак Яблычнага Пірага"
     }
   },
   "terms": {
@@ -1538,6 +1562,9 @@
     },
     "School Board": {
       "bel": "школьны камітэт"
+    },
+    "ashman": {
+      "bel": "смецяр"
     }
   }
 }
