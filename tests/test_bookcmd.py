@@ -294,12 +294,16 @@ class BookCmdTest(unittest.TestCase):
         self.translate()
         code, out = quiet(bookcmd.check, self.book)
         self.assertEqual(code, 0, out)                                    # папярэджанне, не памылка
-        self.assertIn("вокладка: чарнавік", out)
-        self.assertIn("[папярэджанне]", out)
+        self.assertRegex(out, r"вокладка: чарнавік[^\n]*\[папярэджанне\]")
         code, out = quiet(bookcmd.build, self.book, ["md"])
+        self.assertNotIn("вокладка: чарнавік", out)                       # MD без вокладкі і шрыфтоў
+        code, out = quiet(bookcmd.build, self.book, ["cover"])
+        self.assertEqual(code, 0, out)
         self.assertIn("вокладка: чарнавік", out)
         self.assertIn(f"усё будзе набрана {bookcmd.TYPST_DEFAULT}", out)
-        code, out = quiet(bookcmd.build, self.book, ["md"], draft=True)
+        with open(os.path.join(self.book.build, "Majo apaviadannie — Džon Doŭ.cover.png"), "rb") as f:
+            self.assertEqual(f.read(4), b"\x89PNG")
+        code, out = quiet(bookcmd.build, self.book, ["cover"], draft=True)
         self.assertNotIn("вокладка: чарнавік", out)
 
     def test_fonts_chains(self):

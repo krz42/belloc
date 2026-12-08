@@ -23,7 +23,7 @@
              з праверкай пакрыцця; у EPUB — падмноства шрыфтоў для іўрыту і іншых
              пісьменстваў тэксту, fonts.embed), вокладка з «cover» (без яе — classic);
              папярэджвае, калі вокладка — чарнавік або няма «fonts» (design);
-             --only md,epub,pdf; --draft — і з памылкамі праверкі, без папярэджанняў
+             --only md,epub,pdf,cover (cover — толькі PNG вокладкі); --draft — і з памылкамі праверкі, без папярэджанняў
              пра вокладку; --epubcheck
 
 <кніга> — імя папкі ў books/ (tshemerinsky-motele) або шлях да яе. Падрабязна —
@@ -44,6 +44,7 @@ from belloc.install.paths import inside
 
 ALL = "_all"                     # уся вынятая плынь: id часткі не можа пачынацца з «_»
 FORMATS = ("md", "epub", "pdf")
+EXTRA = ("cover",)               # толькі па --only: PNG вокладкі для варыянтаў (docs/new-book.md, крок 6)
 TYPST_DEFAULT = "Libertinus Serif"     # шрыфт тэксту Typst па змаўчанні
 
 TEMPLATE = {
@@ -449,9 +450,9 @@ def build(book: books.Book, only: list[str] | None = None, draft: bool = False, 
     from belloc.documents.writers import cover as covers
     from belloc.documents.writers import epub, markdown, pdf
     only = only or list(FORMATS)
-    bad = [f for f in only if f not in FORMATS]
+    bad = [f for f in only if f not in FORMATS + EXTRA]
     if bad:
-        raise SystemExit(f"--only: {', '.join(bad)}; ёсць {', '.join(FORMATS)}")
+        raise SystemExit(f"--only: {', '.join(bad)}; ёсць {', '.join(FORMATS + EXTRA)}")
     try:
         failed = check(book, quiet=True)
     except SystemExit as e:                     # няма арыгінала ў local/: --draft збірае з перакладу
@@ -461,7 +462,7 @@ def build(book: books.Book, only: list[str] | None = None, draft: bool = False, 
         failed = 1
     if failed and not draft:
         raise SystemExit(f"ёсць памылкі — `belloc book check {book.id}` (або --draft)")
-    if not draft:
+    if not draft and set(only) - {"md"}:
         for w in design(book):
             _say(w)
     ms = book.manuscript()
@@ -472,7 +473,7 @@ def build(book: books.Book, only: list[str] | None = None, draft: bool = False, 
     if "md" in only:
         markdown.write(ms, stem + ".md")
         _say(f"MD:   {stem}.md")
-    if "epub" not in only and "pdf" not in only:
+    if not set(only) & {"epub", "pdf", "cover"}:
         return code
     f = fonts(book, trs, get)
     from belloc.fonts.coverage import show
@@ -491,6 +492,9 @@ def build(book: books.Book, only: list[str] | None = None, draft: bool = False, 
         cv = covers.build(ms, book.raw.get("cover") or {}, title_fonts=tf, text_fonts=f["text"] or None)
     except ValueError as e:
         raise SystemExit(f"вокладка: {e}") from None
+    if "cover" in only:
+        _write(stem + ".cover.png", covers.png(cv, f["paths"]))
+        _say(f"PNG:  {stem}.cover.png")
     if "epub" in only:
         embedded = []
 
@@ -556,7 +560,7 @@ def add_parser(sub):
     p.add_argument("--stamp", action="store_true", help="check: хэш арыгінала перакладзеным блокам")
     p.add_argument("--check", action="store_true", help="glossary: толькі праверыць, ці build/glossary.md актуальны")
     p.add_argument("--pending", action="store_true", help="facts: без пацверджаных і свежых")
-    p.add_argument("--only", help="build: фарматы праз коску (md,epub,pdf)")
+    p.add_argument("--only", help="build: фарматы праз коску (md,epub,pdf; cover — толькі PNG вокладкі)")
     p.add_argument("--draft", action="store_true", help="build: і з памылкамі праверкі")
     p.add_argument("--epubcheck", action="store_true", help="build: праверыць EPUB праз epubcheck")
     return p

@@ -226,15 +226,15 @@ python -X utf8 -m belloc book facts <кніга> --pending  # рэестр фа�
 дзённік ці ўспаміны XIX ст. — не тое, што нон-фікшн. Толькі Google Fonts (OFL); пакрыццё
 беларускага набору (ў, і, ’) — `font-coverage` да выбару, не пасля зборкі.
 
-Варыянты вокладкі — PNG без поўнай зборкі (`core/belloc/documents/writers/cover.py`:
-`build` і `png`), побач на адным аркушы. `book check` і `book build` (без `--draft`)
+Варыянт вокладкі — `book build <кніга> --only cover` (толькі PNG, `build/<назва>.cover.png`):
+змяніць `"cover"` і `"fonts"`, сабраць, захаваць PNG, наступны; варыянты — побач на адным аркушы. `book check` і `book build` (без `--draft`)
 папярэджваюць, пакуль вокладка — чарнавік, пакуль у кнізе ёсць выявы, а на вокладцы
 няма, і пакуль няма `"fonts"` або `fonts.title`.
 
 ## 7. Зборка
 
 ```
-python -X utf8 -m belloc book build <кніга> [--only md,epub,pdf] [--epubcheck] [--draft]
+python -X utf8 -m belloc book build <кніга> [--only md,epub,pdf,cover] [--epubcheck] [--draft]
 ```
 
 У `local/books/<кніга>/build/` — `«Назва — Аўтар»` беларускай лацінкай
