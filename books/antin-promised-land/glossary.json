@@ -500,6 +500,10 @@
     "Mr. Hurd": {
       "bel": "містэр Херд",
       "gender": "м"
+    },
+    "Martha Washington": {
+      "bel": "Марта Вашынгтон",
+      "gender": "ж"
     }
   },
   "places": {
@@ -837,6 +841,12 @@
     },
     "Old South Church": {
       "bel": "Старая Паўднёвая царква"
+    },
+    "Chelsea Square": {
+      "bel": "Чэлсі-сквер"
+    },
+    "Boston Harbor": {
+      "bel": "Бостанская бухта"
     }
   },
   "terms": {
@@ -1359,6 +1369,18 @@
     "Fellow Citizens": {
       "bel": "Суграмадзяне",
       "note": "з вялікай, як у аўтаркі"
+    },
+    "goluth": {
+      "bel": "голут",
+      "note": "курсівам; ёсць у слоўніку аўтаркі"
+    },
+    "America (song)": {
+      "bel": "«Амерыка»",
+      "note": "зноска — ch11-a"
+    },
+    "Star-Spangled Banner": {
+      "bel": "«Зорна-паласаты сцяг»",
+      "note": "зноска — ch11-a"
     }
   }
 }
