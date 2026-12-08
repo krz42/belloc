@@ -1322,6 +1322,16 @@
    "note": "",
    "checked": "2026-12-06"
   },
+  "en:Joseph Swan": {
+   "be": null,
+   "ru": "Суон, Джозеф Уилсон",
+   "desc": "British physicist and inventor (1828–1914)",
+   "qid": "Q315422",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-08"
+  },
   "en:Josephine Baker": {
    "be": "Жазэфіна Бэйкер",
    "ru": "Бейкер, Жозефина",
@@ -2847,6 +2857,16 @@
    "desc": "National anthem of the United States",
    "qid": "Q44696",
    "type": "musical work/composition, national anthem",
+   "note": "",
+   "checked": "2026-12-08"
+  },
+  "en:Theodore Roosevelt": {
+   "be": "Тэадор Рузвельт",
+   "ru": "Рузвельт, Теодор",
+   "desc": "President of the United States from 1901 to 1909",
+   "qid": "Q33866",
+   "type": "human",
+   "sex": "м",
    "note": "",
    "checked": "2026-12-08"
   },

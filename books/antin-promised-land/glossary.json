@@ -562,6 +562,10 @@
     "Brother Tompkins": {
       "bel": "брат Томпкінс",
       "gender": "м"
+    },
+    "Theodore Roosevelt": {
+      "bel": "Тэадор Рузвельт",
+      "gender": "м"
     }
   },
   "places": {
@@ -930,6 +934,19 @@
     },
     "Morgan Chapel": {
       "bel": "капліца Моргана"
+    },
+    "Appleton Street": {
+      "bel": "Эплтан-стрыт"
+    },
+    "Boston Common": {
+      "bel": "Бостан-Коман",
+      "note": "зноска — ch14-b"
+    },
+    "Barnard Memorial": {
+      "bel": "Мемарыял Барнарда"
+    },
+    "Morgan Memorial Hall": {
+      "bel": "Мемарыяльная зала Моргана"
     }
   },
   "terms": {
@@ -1475,6 +1492,13 @@
     "Adonai": {
       "bel": "Адонай",
       "note": "курсівам"
+    },
+    "Salvation Army": {
+      "bel": "Армія выратавання"
+    },
+    "race suicide": {
+      "bel": "расавае самагубства",
+      "note": "зноска — ch14-b"
     }
   }
 }
