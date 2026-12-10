@@ -211,6 +211,21 @@ def _ranges(nums: list[int]) -> str:
     return ", ".join(out)
 
 
+def _align(book: books.Book, uid: str, unit_blocks: list, tr_blocks: list) -> str:
+    """Арыгінал часткі, у якой ужо ёсць пераклад, — па блоках перакладу (bookalign)."""
+    from belloc import bookalign
+    if not any(b.orig_hash for b in tr_blocks):
+        documents.save(book.source(uid), unit_blocks)
+        return ""
+    aligned, rep = bookalign.align(unit_blocks, tr_blocks)
+    documents.save(book.source(uid), aligned)
+    out = f" → {len(aligned)} па перакладзе, супалі {rep.matched}"
+    if rep.unmatched:
+        shown = ", ".join(rep.unmatched[:10]) + (" …" if len(rep.unmatched) > 10 else "")
+        out += f"; не супалі {len(rep.unmatched)}: {shown} (`book check` пакажа, звярыце з выявай старонкі)"
+    return out
+
+
 def split(book: books.Book) -> int:
     """source/_all.md → source/<частка>.md + нарыхтоўкі перакладу, якіх яшчэ няма."""
     path = _source_path(book)
@@ -226,12 +241,14 @@ def split(book: books.Book) -> int:
         raise SystemExit(str(e)) from None
     used = sum(len(b) for b in parts.values())
     for uid, unit_blocks in parts.items():
-        documents.save(book.source(uid), unit_blocks)
         tr = book.translation(uid)
         made = ""
         if not os.path.exists(tr):
+            documents.save(book.source(uid), unit_blocks)
             documents.save(tr, translation.skeleton(unit_blocks), anchors=False)
             made = ", нарыхтоўка перакладу"
+        else:
+            made = _align(book, uid, unit_blocks, documents.load(tr))
         _say(f"  {uid}: {len(unit_blocks)} блокаў{made}")
         if not unit_blocks:
             _say(f"  {uid}: пустая частка — праверце pages/start у book.json")

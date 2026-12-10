@@ -118,6 +118,29 @@ class BookCmdTest(unittest.TestCase):
         quiet(bookcmd.split, self.book)
         self.assertIn("Першы абзац", read(self.book.translation("ch1")))
 
+    def test_split_aligns_source_to_merged_translation(self):
+        """Пераклад зроблены па выпраўленым арыгінале (два абзацы зліты): split зводзіць свежы арыгінал."""
+        from belloc.documents import Block
+        from belloc.documents.translation import short_hash
+        quiet(bookcmd.extract, self.book)
+        src = documents.load(self.book.source("ch1"))
+        merged = Block(src[1].id, src[1].body + " " + src[2].body, "", src[1].notes + src[2].notes)
+        with open(self.book.translation("ch1"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(f"<!-- {src[0].id} #{short_hash(src[0])} -->\n\n# Раздзел першы\n\n"
+                    f"<!-- {src[1].id} #{short_hash(merged)} -->\n\nПершы абзац.[^1] Другі абзац.\n\n[^1]: Заўвага.\n")
+        self.translate_unit("ch2")
+        code, out = quiet(bookcmd.split, self.book)
+        self.assertIn("ch1: 3 блокаў → 2 па перакладзе, супалі 2", out)
+        code, out = quiet(bookcmd.check, self.book)
+        self.assertEqual(code, 0, out)
+        self.assertIn("перакладзена блокаў: 4 з 4; памылак: 0", out)
+
+    def translate_unit(self, uid):
+        tr = documents.load(self.book.translation(uid))
+        parts = [f"<!-- {b.id} #{b.orig_hash} -->\n\n{t}" for b, t in zip(tr, TRANSLATION[uid])]
+        with open(self.book.translation(uid), "w", encoding="utf-8", newline="\n") as f:
+            f.write("\n\n".join(parts) + "\n")
+
     def test_check_warns_unverified_places(self):
         quiet(bookcmd.extract, self.book)
         self.translate()
