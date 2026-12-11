@@ -649,6 +649,16 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Grigory Bogrov": {
+   "be": null,
+   "ru": "Богров, Григорий Исаакович",
+   "desc": "Russian Jewish writer (1825–1885)",
+   "qid": "Q4089838",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-11"
+  },
   "en:Grodno": {
    "be": "Гродна",
    "ru": "Гродно",
@@ -1155,6 +1165,15 @@
    "note": "",
    "checked": "2026-12-04"
   },
+  "en:Mount Vesuvius": {
+   "be": "Везувій",
+   "ru": "Везувий",
+   "desc": "Active stratovolcano in the Gulf of Naples, Italy",
+   "qid": "Q524",
+   "type": "active volcano, mountain, stratovolcano",
+   "note": "",
+   "checked": "2026-12-11"
+  },
   "en:Mukhavets": {
    "be": "Мухавец",
    "ru": "Мухавец",
@@ -1354,6 +1373,15 @@
    "type": "big city, city, civil parish",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Pompeii": {
+   "be": "Пампеі",
+   "ru": "Помпеи",
+   "desc": "Ancient city near modern Naples, Italy",
+   "qid": "Q43332",
+   "type": "ancient city, archaeological site",
+   "note": "",
+   "checked": "2026-12-11"
   },
   "en:Poor Law Amendment Act 1834": {
    "be": null,
