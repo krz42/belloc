@@ -143,6 +143,16 @@
    "note": "",
    "checked": "2026-12-06"
   },
+  "en:Bezalel": {
+   "be": null,
+   "ru": "Веселеил",
+   "desc": "Biblical figure",
+   "qid": "Q853439",
+   "type": "human biblical figure",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-09"
+  },
   "en:Birmingham": {
    "be": "Бірмінгем",
    "ru": "Бирмингем",
@@ -714,6 +724,16 @@
    "note": "у нас — Святы Пасад: так у беларускіх каталікоў (catholicnews.by/svyaty-prastol-tsi-svyaty-pasad)",
    "checked": "2026-11-11"
   },
+  "en:Honi HaMe'agel": {
+   "be": null,
+   "ru": "Хони Ха-Меагель",
+   "desc": "Jewish scholar of the 1st-century BC",
+   "qid": "Q2553579",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-09"
+  },
   "en:Ichnia": {
    "be": "Ічня",
    "ru": "Ичня",
@@ -807,6 +827,25 @@
    "note": "",
    "checked": "2026-12-06"
   },
+  "en:Jacob ben Wolf Kranz": {
+   "be": "Якаў Кранц",
+   "ru": "Дубенский маггид",
+   "desc": "",
+   "qid": "Q975883",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-09"
+  },
+  "en:January Uprising": {
+   "be": "Паўстанне 1863—1864 гадоў",
+   "ru": "Польское восстание (1863—1864)",
+   "desc": "1863 Polish–Lithuanian revolt in the Russian Empire",
+   "qid": "Q473670",
+   "type": "rebellion",
+   "note": "",
+   "checked": "2026-12-09"
+  },
   "en:Joseph Nasi": {
    "be": null,
    "ru": "Иосиф Наси",
@@ -826,6 +865,17 @@
    "tarask": "Падарожжа да цэнтру Зямлі",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Judah Loew ben Bezalel": {
+   "be": null,
+   "ru": "Махараль из Праги",
+   "desc": "Czech rabbi and Kabbalist (d. 1609)",
+   "qid": "Q363513",
+   "type": "human",
+   "sex": "м",
+   "tarask": "Ягуда Лёў",
+   "note": "",
+   "checked": "2026-12-09"
   },
   "en:Karlin (Pinsk)": {
    "be": "Каралін (прадмесце)",
@@ -956,6 +1006,17 @@
    "note": "",
    "checked": "2026-12-04"
   },
+  "en:Lilith": {
+   "be": null,
+   "ru": "Лилит",
+   "desc": "Female figure in Near Eastern mythology",
+   "qid": "Q180627",
+   "type": "demon, mythical character",
+   "sex": "ж",
+   "tarask": "Ліліт",
+   "note": "",
+   "checked": "2026-12-09"
+  },
   "en:Liubeshiv": {
    "be": "Любяшоў",
    "ru": "Любешов",
@@ -983,6 +1044,15 @@
    "type": "ancient city, archaeological site, World Heritage Site",
    "note": "",
    "checked": "2026-11-11"
+  },
+  "en:Maggid": {
+   "be": null,
+   "ru": "Магид (проповедник)",
+   "desc": "Traditional Jewish religious itinerant preacher",
+   "qid": "Q1884050",
+   "type": "occupation, preacher",
+   "note": "",
+   "checked": "2026-12-09"
   },
   "en:Major Arcana": {
    "be": "Старэйшыя арканы",
@@ -1157,6 +1227,15 @@
    "type": "big city, city, county town",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:November Uprising": {
+   "be": "Паўстанне 1830—1831 гадоў",
+   "ru": "Польское восстание (1830—1831)",
+   "desc": "Anti-Russian uprising in the Polish–Lithuanian Commonwealth (1830–31)",
+   "qid": "Q462964",
+   "type": "war",
+   "note": "",
+   "checked": "2026-12-09"
   },
   "en:Nunatak": {
    "be": "Нунатак",
@@ -1786,6 +1865,15 @@
    "type": "main stem, river",
    "note": "",
    "checked": "2026-12-06"
+  },
+  "en:Volhynia": {
+   "be": "Валынь",
+   "ru": "Волынь",
+   "desc": "Historical region in Central and Eastern Europe",
+   "qid": "Q7530",
+   "type": "Ukrainian historical regions",
+   "note": "",
+   "checked": "2026-12-09"
   },
   "en:Wehrmacht": {
    "be": "Вермахт",
