@@ -1082,6 +1082,15 @@
    "note": "",
    "checked": "2026-12-04"
   },
+  "en:Melitopol": {
+   "be": "Мелітопаль",
+   "ru": "Мелитополь",
+   "desc": "City in Zaporizhzhia Oblast",
+   "qid": "Q33349",
+   "type": "city of regional significance of Ukraine",
+   "note": "",
+   "checked": "2026-12-11"
+  },
   "en:Mendele Mocher Sforim": {
    "be": "Мендэле Мойхер-Сфорым",
    "ru": "Менделе Мойхер-Сфорим",
@@ -1894,6 +1903,16 @@
    "note": "у Indiana Jones — віа Джулія",
    "checked": "2026-11-11"
   },
+  "en:Vilna Gaon": {
+   "be": "Віленскі гаон",
+   "ru": "Виленский гаон",
+   "desc": "Polish-Lithuanian rabbi and Talmudist (1720–1797)",
+   "qid": "Q279359",
+   "type": "human",
+   "sex": "м",
+   "note": "",
+   "checked": "2026-12-11"
+  },
   "en:Vistula": {
    "be": "Вісла",
    "ru": "Висла",
@@ -1998,6 +2017,17 @@
    "type": "agrotown",
    "note": "",
    "checked": "2026-12-06"
+  },
+  "wd:Q3920953": {
+   "label": "Chomsk",
+   "lang": "en",
+   "be": "Хомск",
+   "ru": "Хомск",
+   "desc": "agrotown in Belarus",
+   "qid": "Q3920953",
+   "type": "agrotown",
+   "note": "",
+   "checked": "2026-12-11"
   },
   "wd:Q4417700": {
    "label": "Sernyky",
