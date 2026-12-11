@@ -1411,6 +1411,15 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Pripyat (river)": {
+   "be": "Прыпяць",
+   "ru": "Припять (река)",
+   "desc": "River in Eastern Europe",
+   "qid": "Q157042",
+   "type": "river",
+   "note": "",
+   "checked": "2026-12-11"
+  },
   "en:Pruzhany": {
    "be": "Пружаны",
    "ru": "Пружаны",
@@ -2093,6 +2102,7 @@
   "en:piastres": "en:Egyptian pound",
   "en:pius xi": "en:Pope Pius XI",
   "en:pontifical swiss guard": "en:Swiss Guard",
+  "en:pripyat river": "en:Pripyat (river)",
   "en:ss": "en:Schutzstaffel",
   "en:sumerian": "en:Sumerian language",
   "en:telekhany": "en:Tsyelyakhany",
