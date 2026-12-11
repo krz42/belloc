@@ -1035,7 +1035,7 @@
    "type": "human settlement, urban-type settlement in Ukraine",
    "be_label": "Любэшыў",
    "note": "",
-   "checked": "2026-12-06"
+   "checked": "2026-12-11"
   },
   "en:Liverpool": {
    "be": "Ліверпул",
@@ -1700,6 +1700,15 @@
    "note": "",
    "checked": "2026-11-11"
   },
+  "en:Stepan": {
+   "be": "Стэпань",
+   "ru": "Степань",
+   "desc": "Rural locality in Rivne Oblast, Ukraine",
+   "qid": "Q46511",
+   "type": "urban-type settlement in Ukraine",
+   "note": "",
+   "checked": "2026-12-11"
+  },
   "en:Sturmbannführer": {
    "be": "Штурмбанфюрар",
    "ru": "Штурмбаннфюрер",
@@ -2028,6 +2037,7 @@
   "en:khentkawes": "en:Khentkaus I",
   "en:lira": "en:Italian lira",
   "en:lire": "en:Italian lira",
+  "en:lyubeshiv": "en:Liubeshiv",
   "en:mussolini": "en:Benito Mussolini",
   "en:mvsn": "en:Blackshirts",
   "en:nesvizh": "en:Nyasvizh",
