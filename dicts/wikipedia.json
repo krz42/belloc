@@ -1629,6 +1629,15 @@
    "note": "",
    "checked": "2026-12-06"
   },
+  "en:Sevastopol": {
+   "be": "Севастопаль",
+   "ru": "Севастополь",
+   "desc": "Largest city on the Crimean peninsula",
+   "qid": "Q7525",
+   "type": "big city, city in Ukraine, federal subject of Russia",
+   "note": "",
+   "checked": "2026-12-11"
+  },
   "en:Shanghai": {
    "be": "Шанхай",
    "ru": "Шанхай",
@@ -1646,6 +1655,15 @@
    "type": "big city, city, unparished area",
    "note": "",
    "checked": "2026-12-04"
+  },
+  "en:Siege of Sevastopol (1854–1855)": {
+   "be": null,
+   "ru": "Оборона Севастополя (1854—1855)",
+   "desc": "Part of the Crimean War",
+   "qid": "Q815216",
+   "type": "naval battle, siege",
+   "note": "",
+   "checked": "2026-12-11"
   },
   "en:Sistine Chapel": {
    "be": "Сіксцінская капэла",
