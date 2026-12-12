@@ -13,6 +13,10 @@ docs/pravapis/ — увесь тэкст Правілаў (каля 3800 рад�
 Шаблона д/т (дэ/дзе, тэ/це) няма: § 12 п. 7 сам кажа «па слоўніку», і на гульнях ён
 даваў сотні спрацаванняў без ніводнай памылкі. Такія назвы правярае `belloc wiki`.
 
+Літарныя шаблоны не глядзяць на звычайныя словы ў назве (Ацаленне, Бяссонечныя Скалы):
+слова, якое ведае слоўнік (local/dicts: GrammarDB slovy.txt, потым hunspell be_BY), ужо
+правільнае. Без слоўнікаў шаблоны глядзяць на ўсё.
+
 Парадак для новай назвы: гласарый → `belloc wiki` (беларускі артыкул) → `belloc pravapis`.
 Пункты кшталту § 17 п. 2 самі кажуць «вызначаецца па слоўніку»: тут спачатку Вікіпедыя,
 а калі нічога няма — аналогія з прыкладамі ў самім пункце.
@@ -43,7 +47,11 @@ TRIGGERS: list[tuple[str, re.Pattern, tuple[str, ...], str]] = [
     ("падвоеныя", re.compile(r"([бвгджзклмнпрстфхцчш])\1", re.I), ("17.2", "17.3"),
      "у запазычаных імёнах падвоеныя звычайна не пішуцца (Ала, Ніца; але Ганна, Жанна — па "
      "слоўніку); у беларускіх — падоўжаныя (Наталля, Залессе)"),
-    ("-е на канцы", re.compile(r"[бвгджзмнпрстфхцчш]е\b", re.I), ("3.2",),
+    # § 3.2 — пра нязменныя запазычанні; беларускія скланяльныя формы на -е не глядзім:
+    # множны лік на -ане/-яне (Таўрыяне, гараджане) і падоўжаныя на -нне, -ссе… (Акрыянне)
+    ("-е на канцы", re.compile(r"(?<=[бвгджзмнпрстфхцчш])(?<![ая]н)"
+                               r"(?<!нн)(?<!сс)(?<!зз)(?<!цц)(?<!жж)(?<!шш)(?<!чч)е\b", re.I),
+     ("3.2",),
      "на канцы нязменных запазычаных імёнаў і назваў пасля зычных, акрамя л, к, — э "
      "(Мерымэ, Душанбэ; але філе, піке)"),
     ("іа/іо", re.compile(rf"(?<=[^\s\-{V}])[іы][аоу]", re.I), ("9.1", "9.5"),
@@ -173,12 +181,38 @@ def parts(text: str) -> list[str]:
     return [p for p in _PART.findall(text) if p[:1].isupper()]
 
 
+def known_words(words: set[str]) -> set[str]:
+    """Тыя з words, што ведае беларускі слоўнік, — у ніжнім рэгістры.
+
+    Спачатку GrammarDB (local/dicts/slovy.txt: усе формы, Ацаленне, Бяссонечныя), потым
+    hunspell be_BY. Слоўніка няма (не спампаваны, `belloc dicts`) — пусты набор: шаблоны
+    тады глядзяць на ўсё.
+    """
+    from . import dicts
+    want = {w.lower().replace("’", "'"): w.lower() for w in words}
+    found: set[str] = set()
+    if want and os.path.exists(dicts.path("slovy.txt")):
+        with open(dicts.path("slovy.txt"), encoding="utf-8") as f:
+            for line in f:
+                w = want.get(line.strip().lower().replace("’", "'"))
+                if w:
+                    found.add(w)
+    rest = set(want.values()) - found
+    if rest and os.path.exists(dicts.path("be_BY.dic")):
+        try:
+            from .lint import hunspell_unknown
+            found |= rest - hunspell_unknown(rest, dicts.path("be_BY"))
+        except (SystemExit, OSError):
+            pass
+    return found
+
+
 def check(text: str, common: set[str] = frozenset()) -> list[tuple[str, tuple[str, ...], str]]:
     """Шаблоны, што спрацавалі на назве: [(id, пункты, падказка)].
 
     Літарныя шаблоны (падвоеныя, -е, ь…) глядзяць толькі на часткі з вялікай літары
-    (Грандыс-баец → Грандыс; Здзіўлены грандыс → Здзіўлены) і без агульных слоў
-    `common` (у ніжнім рэгістры, са слоўніка: Майстэрня, Тэатр) — іх правярае spell.
+    (Грандыс-баец → Грандыс; Здзіўлены грандыс → Здзіўлены) і без звычайных слоў
+    `common` (у ніжнім рэгістры, known_words: Ацаленне, Тэатр) — іх правярае spell.
     Часціцы і пачатак назвы — па ўсёй назве (аль-Кіндзі, ван Бетховен).
     """
     caps = " ".join(p for p in parts(text) if p.lower() not in common)
@@ -192,6 +226,7 @@ def run(args: list[str], short: bool = False, list_all: bool = False) -> int:
             print(f"{tid}: {', '.join(label(r) for r in refs)} — {hint}")
         return 0
     rc = 0
+    common = known_words({p for arg in args if not REF.match(arg.strip()) for p in parts(arg)})
     for arg in args:
         if REF.match(arg.strip()):
             try:
@@ -201,7 +236,7 @@ def run(args: list[str], short: bool = False, list_all: bool = False) -> int:
                 print(e)
                 rc = 1
             continue
-        hits = check(arg)
+        hits = check(arg, common)
         if not hits:
             print(f"{arg}: шаблоны не спрацавалі (гэта не значыць, што слова правільнае)\n")
             continue

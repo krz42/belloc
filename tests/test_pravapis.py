@@ -5,8 +5,11 @@
 import contextlib
 import io
 import os
+import shutil
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "core"))
 
@@ -15,7 +18,9 @@ from belloc import pravapis  # noqa: E402
 # Прыклады — з тэксту саміх Правілаў: тое, што шаблон мусіць назваць, і тое, што не.
 EXAMPLES = {
     "падвоеныя": (["Ганна", "Жанна", "Мекка", "Наталля"], ["Ала", "Ніца", "Адэса"]),
-    "-е на канцы": (["Мерыме", "Душанбе"], ["Мерымэ", "Душанбэ", "Філе", "Піке"]),
+    "-е на канцы": (["Мерыме", "Душанбе", "Сетне Хамуас"],
+                    ["Мерымэ", "Душанбэ", "Філе", "Піке", "Таўрыяне", "Гараджане", "Акрыянне",
+                     "Залессе"]),
     "іа/іо": (["Адрыана", "Біолаг"], ["Марыя", "Іосіф", "Іаан"]),
     "й": (["Майер"], ["Драйзер", "Кландайк", "Маер"]),
     # § 19 п. 1: пасля л, с, ц, дз, н, з ь правільны — шаблон іх не называе
@@ -103,6 +108,48 @@ class TriggerTest(unittest.TestCase):
         self.assertIn("§ 25 п. 2", text)
         self.assertNotIn("донжуан", text)             # --short: без тэксту пункта
 
+    def test_run_skips_known_words(self):
+        out = io.StringIO()
+        with mock.patch.object(pravapis, "known_words", return_value={"ацаленне"}), \
+                contextlib.redirect_stdout(out):
+            pravapis.run(["Ацаленне"], short=True)
+        self.assertIn("шаблоны не спрацавалі", out.getvalue())
+
+
+class VitalExamplesTest(unittest.TestCase):
+    """Назвы з замеру на 8 гульнях (#27): што шаблоны мусяць назваць, а што — не."""
+    COMMON = {"ацаленне", "узгаранне", "бяссонечныя", "скалы"}   # іх ведае GrammarDB
+
+    def refs(self, name):
+        return [r for _, refs, _ in pravapis.check(name, self.COMMON) for r in refs]
+
+    def test_real_errors_name_a_point(self):
+        for name in ("Майер", "Джо Ўайлд", "Сетне", "Ёппа", "Саннівуд"):
+            self.assertTrue(self.refs(name), name)
+
+    def test_correct_names_name_none(self):
+        for name in ("Дэвід", "Жульен", "Месье", "Мацьё", "Нью-Авалон", "Сент-Айвз", "Ацаленне",
+                     "Узгаранне", "Бяссонечныя Скалы", "Таўрыяне"):
+            self.assertEqual(self.refs(name), [], name)
+
+
+class KnownWordsTest(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir)
+        env = mock.patch.dict(os.environ, {"BELLOC_LOCAL": self.dir})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def test_without_dictionaries(self):
+        self.assertEqual(pravapis.known_words({"Ацаленне"}), set())
+
+    def test_grammardb_word_forms(self):
+        os.makedirs(os.path.join(self.dir, "dicts"))
+        with open(os.path.join(self.dir, "dicts", "slovy.txt"), "w", encoding="utf-8") as f:
+            f.write("ацаленне\nскалы\nпад'ём\n")
+        self.assertEqual(pravapis.known_words({"Ацаленне", "Скалы", "Пад’ём", "Саннівуд"}),
+                         {"ацаленне", "скалы", "пад’ём"})
 
 
 if __name__ == "__main__":
