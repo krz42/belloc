@@ -24,7 +24,7 @@ EXAMPLES = {
     "іа/іо": (["Адрыана", "Біолаг"], ["Марыя", "Іосіф", "Іаан"]),
     "й": (["Майер"], ["Драйзер", "Кландайк", "Маер"]),
     # § 19 п. 1: пасля л, с, ц, дз, н, з ь правільны — шаблон іх не называе
-    "ь раздзяляльны": (["Бьорн", "Мурьета", "Дьюк", "Мьюр"],
+    "ь раздзяляльны": (["Бьорн", "Мурьета", "Дьюк", "Мьюр", "Каньон", "Шампіньон", "Бульон"],
                        ["Гарыбальдзі", "Мюлер", "Б’ёрн", "Тэнардзье", "Карбюзье", "Нью-Ёрк",
                         "Жульен", "Месье", "Мацьё", "Ільюшын", "Дзьюі", "Тэньер"]),
     "-дт": (["Гумбальдт"], ["Гумбальт", "Шміт"]),
@@ -101,12 +101,13 @@ class TriggerTest(unittest.TestCase):
 
     def test_run(self):
         out = io.StringIO()
-        with contextlib.redirect_stdout(out):
+        with mock.patch.object(pravapis, "known_words", return_value=set()), \
+                contextlib.redirect_stdout(out):
             self.assertEqual(pravapis.run(["Аль-Ды"], short=True), 0)
             self.assertEqual(pravapis.run(["12.9"]), 1)
         text = out.getvalue()
         self.assertIn("§ 25 п. 2", text)
-        self.assertNotIn("донжуан", text)             # --short: без тэксту пункта
+        self.assertNotIn("З малой літары пішуцца", text)   # --short: без тэксту пункта
 
     def test_run_skips_known_words(self):
         out = io.StringIO()
@@ -163,8 +164,23 @@ class KnownWordsTest(unittest.TestCase):
         os.makedirs(os.path.join(self.dir, "dicts"))
         with open(os.path.join(self.dir, "dicts", "slovy.txt"), "w", encoding="utf-8") as f:
             f.write("ацаленне\nскалы\nпад'ём\n")
-        self.assertEqual(pravapis.known_words({"Ацаленне", "Скалы", "Пад’ём", "Саннівуд"}),
-                         {"ацаленне", "скалы", "пад’ём"})
+        self.assertEqual(pravapis.known_words({"Ацаленне", "Скалы", "Пад’ём", "Пад'ём", "Саннівуд"}),
+                         {"ацаленне", "скалы", "пад’ём", "пад'ём"})
+
+    def hunspell(self, unknown):
+        os.makedirs(os.path.join(self.dir, "dicts"))
+        open(os.path.join(self.dir, "dicts", "be_BY.dic"), "w").close()
+        return mock.patch("belloc.lint.hunspell_unknown", return_value=unknown)
+
+    def test_hunspell_prints_only_pieces(self):
+        # праграма hunspell дзеліць слова па злучку і друкуе толькі невядомыя часткі
+        with self.hunspell({"сетне", "хамуас"}):
+            self.assertEqual(pravapis.known_words({"Сетне-Хамуас", "Тэатр"}), {"тэатр"})
+
+    def test_broken_dictionary(self):
+        with self.hunspell(set()) as h:
+            h.side_effect = UnicodeDecodeError("utf-8", b"", 0, 1, "бітыя")
+            self.assertEqual(pravapis.known_words({"Тэатр"}), set())
 
 
 if __name__ == "__main__":

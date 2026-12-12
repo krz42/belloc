@@ -60,8 +60,9 @@ TRIGGERS: list[tuple[str, re.Pattern, tuple[str, ...], str]] = [
      "у сярэдзіне запазычаных слоў й — толькі перад зычнай; паміж галоснымі — ётаваная "
      "галосная (Маер, не Майер)"),
     # толькі ь там, дзе павінен быць апостраф (Бьорн, Мурьета); пасля л, с, ц, дз, н, з ь
-    # правільны (Жульен, Месье, Мацьё, Тэнардзье) — шаблон на іх не глядзіць
-    ("ь раздзяляльны", re.compile(r"(?<![лсцзн])ь[еёіюяо]", re.I), ("19.1", "19.4"),
+    # правільны (Жульен, Месье, Мацьё, Тэнардзье) — шаблон на іх не глядзіць. «ьо» — заўсёды
+    # з рускай (Каньон → Каньён)
+    ("ь раздзяляльны", re.compile(r"(?<![лсцзн])ь[еёіюя]|ьо", re.I), ("19.1", "19.4"),
      "раздзяляльны ь — толькі пасля л, с, ц, дз, н, з (Тэнардзье, Нью-Ёрк); пасля б, в, м, п, "
      "ф, г, к, х, д, т, р — апостраф (Б’ёрн, Мар’іна Горка)"),
     ("-дт", re.compile(r"дт\b", re.I), ("13.3",),
@@ -189,21 +190,27 @@ def known_words(words: set[str]) -> set[str]:
     тады глядзяць на ўсё.
     """
     from . import dicts
-    want = {w.lower().replace("’", "'"): w.lower() for w in words}
+    want: dict[str, set[str]] = {}            # Пад’ём і Пад'ём — адно слова
+    for w in words:
+        want.setdefault(w.lower().replace("’", "'"), set()).add(w.lower())
     found: set[str] = set()
     if want and os.path.exists(dicts.path("slovy.txt")):
         with open(dicts.path("slovy.txt"), encoding="utf-8") as f:
             for line in f:
-                w = want.get(line.strip().lower().replace("’", "'"))
-                if w:
-                    found.add(w)
-    rest = set(want.values()) - found
+                found |= want.get(line.strip().lower().replace("’", "'"), set())
+    rest = {w for ws in want.values() for w in ws} - found
     if rest and os.path.exists(dicts.path("be_BY.dic")):
+        # праграма hunspell дзеліць Сетне-Хамуас, Б’ёрн на часткі і друкуе толькі іх: слова
+        # вядомае, калі невядомых няма ні сярод яго, ні сярод яго частак
+        pieces = {w: [p for p in re.split(r"[-'’ʼ]", w) if p] for w in rest}
         try:
             from .lint import hunspell_unknown
-            found |= rest - hunspell_unknown(rest, dicts.path("be_BY"))
-        except (SystemExit, OSError):
-            pass
+            unknown = hunspell_unknown(rest | {p for ps in pieces.values() for p in ps},
+                                       dicts.path("be_BY"))
+        except (SystemExit, Exception):       # няма праграмы, бітыя файлы — без фільтра
+            unknown = None
+        if unknown is not None:
+            found |= {w for w in rest if w not in unknown and not any(p in unknown for p in pieces[w])}
     return found
 
 
