@@ -132,6 +132,84 @@ class TriggerTest(unittest.TestCase):
         self.assertIn("§ 16 п. 3", text)
 
 
+def found(query, mode="word"):
+    return [pravapis.label(ref) for ref, _ in pravapis.find(query, mode)]
+
+
+class FindTest(unittest.TestCase):
+    """`belloc pravapis --find`: дзе слова ў Правілах, хоць у тэксце яно з націскам (мо́ва)."""
+
+    def test_word_with_stress_in_text(self):
+        self.assertIn("§ 2 п. 1", found("мова"))
+        self.assertIn("§ 4 п. 1", found("мова"))
+
+    def test_case_and_stress_in_query_do_not_matter(self):
+        self.assertEqual(found("МОВА"), found("мова"))
+        self.assertEqual(found("мо́ва"), found("мова"))
+
+    def test_secondary_stress(self):
+        self.assertEqual(found("вогнетрывалы"), ["§ 5 п. 2"])        # во̀гнетрыва́лы, U+0300
+
+    def test_snippet_keeps_stress_marks(self):
+        snippet = dict(pravapis.find("мова"))["2.1"]
+        self.assertIn("ко́лас, мо́ва, до́ўга", snippet)
+
+    def test_snippet_cut_at_word_edges(self):
+        # не «…ціскам» і не «…́чны»: націск не адрываецца ад сваёй літары
+        for query in ("мова", "возера"):
+            for _, snippet in pravapis.find(query):
+                words = snippet.strip("…").split()
+                self.assertNotIn(words[0][0], "̀́", snippet)
+        snippet = dict(pravapis.find("мова"))["2.1"]
+        self.assertTrue(snippet.startswith("…") and snippet[1:].split()[0] in pravapis.excerpt("2.1").split(),
+                        snippet)
+
+    def test_yo_and_apostrophe_fold_like_antykalka(self):
+        self.assertIn("§ 1 п. 2", found("цвердых"))                  # цвёрдых
+        self.assertIn("§ 19 п. 4", found("аб'ява"))                  # аб’я́ва
+        self.assertEqual(found("цвердых", "exact"), [])
+        self.assertEqual(found("аб'ява", "exact"), [])
+
+    def test_word_is_whole_part_is_any(self):
+        self.assertNotIn("§ 5 п. 2", found("мова"))                  # мо̀вазна́ўства
+        self.assertIn("§ 5 п. 2", found("мова", "part"))
+        self.assertEqual(found("мовазна"), [])
+
+    def test_exact_is_as_typed(self):
+        self.assertEqual(found("мо́ва", "exact"), ["§ 2 п. 1", "§ 4 п. 1"])
+        self.assertNotIn("§ 2 п. 1", found("мова", "exact"))
+        self.assertIn("§ 44 п. 1", found("мова", "exact"))           # «родная мова!» без націску
+        self.assertEqual(found("Мова", "exact"), [])
+
+    def run_find(self, *args, **kw):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = pravapis.run(list(args), find=True, **kw)
+        return rc, out.getvalue()
+
+    def test_run(self):
+        rc, text = self.run_find("Жэнева", "ксілафон")
+        self.assertEqual(rc, 0)
+        self.assertIn("── Жэнева: 1\n", text)
+        self.assertIn("§ 4 п. 4", text)
+        self.assertIn("Жэне́ва", text)
+        self.assertIn("[docs/pravapis/arfahrafija.md#p4]", text)
+        self.assertIn("── ксілафон: 0\n", text)                     # як antykalka, fantasy: rc 0
+
+    def test_run_limit(self):
+        rc, text = self.run_find("мова", limit=3)
+        self.assertIn("── мова: 11 (паказана 3)", text)
+        self.assertEqual(text.count("[docs/pravapis/"), 3)
+
+    def test_run_without_docs(self):
+        pravapis._paragraphs.cache_clear()
+        self.addCleanup(pravapis._paragraphs.cache_clear)
+        with mock.patch.object(pravapis, "DOCS", os.path.join(tempfile.gettempdir(), "няма-docs")):
+            rc, text = self.run_find("мова")
+        self.assertEqual(rc, 1)
+        self.assertIn("Тэксту Правілаў няма", text)
+
+
 class VitalExamplesTest(unittest.TestCase):
     """Назвы з замеру на 8 гульнях (#27): што шаблоны мусяць назваць, а што — не."""
     COMMON = {"ацаленне", "узгаранне", "бяссонечныя", "скалы"}   # іх ведае GrammarDB

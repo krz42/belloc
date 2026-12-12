@@ -18,7 +18,8 @@
   кожнага — у docstring `core/belloc/engines/<рухавік>/__init__.py`;
 - [docs/pravapis/](docs/pravapis/README.md) — Правілы беларускай арфаграфіі і пунктуацыі
   (2008) у Markdown, са спасылкамі на параграфы; цалкам не чытаецца — адзін пункт дае
-  `belloc pravapis 12.7`, а якія пункты датычаць назвы — `belloc pravapis <назва>`;
+  `belloc pravapis 12.7`, а якія пункты датычаць назвы — `belloc pravapis <назва>`, дзе
+  слова — `belloc pravapis --find <слова>`;
 - `python -X utf8 -m belloc --help` — каманды.
 
 ## Арыгінальны тэкст гульні і чужыя пераклады ў рэпазіторый не трапляюць

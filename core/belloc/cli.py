@@ -34,6 +34,8 @@
                         Вікіпедыі → беларускі + Вікіданыя: тып, пол, метка be (dicts/wikipedia.json)
   pravapis 12.7|НАЗВЫ… [--short|--list]  пункт Правілаў правапісу (не ўвесь дакумент) або
                         пункты, што датычаць назвы (pravapis.py)
+  pravapis --find СЛОВА… [--part|--exact-match] [--limit N]  дзе слова ў Правілах (без уліку
+                        націскаў і рэгістра)
   ttf-glyphs ПАПКА [--apply]  дапісаць І/і ў cmap TTF/OTF (fonts/ttf_glyphs.py)
   font-coverage ШРЫФТ|ПАПКА … [--text ФАЙЛ] [--script he]  ці хапае знакаў для беларускага
                         тэксту: літары, двукоссі, працяжнікі, № (fonts/coverage.py)
@@ -128,10 +130,21 @@ def main(argv=None):
     p.add_argument("--note", help="наша заўвага да запісу (рашэнне, калі пішам інакш)")
     p.add_argument("--alias", action="append", default=[], help="іншае напісанне → гэты артыкул (можна некалькі)")
     p = sub.add_parser("pravapis", help="пункт Правілаў правапісу або пункты для назвы")
-    p.add_argument("words", nargs="*", help="12, 12.7, §12.7 — пункт; іначай — беларуская назва")
+    p.add_argument("words", nargs="*", help="12, 12.7, §12.7 — пункт; іначай — беларуская назва; "
+                   "з --find — слова або фраза")
     g = p.add_mutually_exclusive_group()
     g.add_argument("--short", action="store_true", help="для назваў — толькі спасылкі, без тэксту")
     g.add_argument("--list", action="store_true", help="усе шаблоны")
+    g.add_argument("--find", action="store_true",
+                   help="дзе слова ў Правілах: без уліку націскаў, рэгістра, ё/е, ’/'")
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--word", dest="mode", action="store_const", const="word",
+                   help="з --find: цэлае слова або фраза (так і без сцяга)")
+    g.add_argument("--part", dest="mode", action="store_const", const="part",
+                   help="з --find: і частка слова (мова → мовазнаўства, размова)")
+    g.add_argument("--exact-match", dest="mode", action="store_const", const="exact",
+                   help="з --find: 1:1, як набрана, з націскамі і рэгістрам")
+    p.add_argument("--limit", type=int, help="з --find: колькі радкоў паказваць (30)")
     p = sub.add_parser("font-coverage", help="ці пакрывае шрыфт беларускі тэкст")
     p.add_argument("paths", nargs="+", help="файлы TTF/OTF або папкі з імі")
     p.add_argument("--text", action="append", default=[], metavar="ФАЙЛ",
@@ -212,9 +225,12 @@ def main(argv=None):
                         args.reverse, args.list)
     if args.cmd == "pravapis":
         from . import pravapis
+        if not args.find and (args.mode or args.limit is not None):
+            ap.error("pravapis: --word, --part, --exact-match і --limit — толькі з --find")
         if not args.words and not args.list:
-            ap.error("pravapis: дайце пункт (12.7) або назву (або --list)")
-        return pravapis.run(args.words, args.short, args.list)
+            ap.error("pravapis: дайце пункт (12.7), назву або, з --find, слова (або --list)")
+        return pravapis.run(args.words, args.short, args.list, args.find, args.mode or "word",
+                            30 if args.limit is None else args.limit)
     if args.cmd == "font-coverage":
         from .fonts import coverage
         return coverage.run(args.paths, args.script, args.text)

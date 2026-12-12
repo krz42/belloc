@@ -150,6 +150,7 @@ python -X utf8 -m belloc wiki Blackshirts "Holy See"   # рэальныя наз
 python -X utf8 -m belloc wiki Q<нумар> --alias "<назва>"   # элемент Вікіданых без en-артыкула
 python -X utf8 -m belloc pravapis 12.7              # адзін пункт Правілаў правапісу
 python -X utf8 -m belloc pravapis Аль-Ды            # якія пункты датычаць назвы, з іх тэкстам
+python -X utf8 -m belloc pravapis --find Жэнева     # дзе слова ў Правілах (без уліку націскаў)
 ```
 
 - **Лінтэр.** Моўныя праверкі: `spell`, `names`, `ruwords` (галоўны дэтэктар

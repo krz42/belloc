@@ -4,6 +4,8 @@ docs/pravapis/ — увесь тэкст Правілаў (каля 3800 рад�
 ні агент: трэба адзін пункт, і трэба ведаць, які. Таму:
 
   * `excerpt("12.7")` — толькі пункт 7 § 12 (5–20 радкоў), `excerpt("12")` — увесь § 12;
+  * `find("мова")` — у якіх пунктах слова, хоць у тэксце яно з націскам (мо́ва): націскі
+    (U+0301, пабочны U+0300), рэгістр, ё/е і ’/' не ўлічваюцца, як у antykalka;
   * `TRIGGERS` — тыповыя месцы, дзе памыляюцца ў замежных імёнах і назвах (падвоеныя
     зычныя, -э на канцы, «й» паміж галоснымі, ь замест апострафа, часціцы дэ/фон/аль-…),
     кожнае з пунктамі Правілаў; `check(слова)` — якія спрацавалі. Шаблоны глядзяць толькі
@@ -26,11 +28,14 @@ docs/pravapis/ — увесь тэкст Правілаў (каля 3800 рад�
     python -m belloc pravapis Аль-Ды Майер    # якія пункты датычаць гэтых назваў, з тэкстам пунктаў
     python -m belloc pravapis Аль-Ды --short  # толькі спасылкі, без тэксту
     python -m belloc pravapis --list          # усе шаблоны
+    python -m belloc pravapis --find Жэнева   # дзе слова ў Правілах; --part — і частка слова,
+                                              # --exact-match — 1:1, з націскамі
 """
 from __future__ import annotations
 
 import os
 import re
+import unicodedata
 from functools import lru_cache
 
 DOCS = os.path.join(os.path.dirname(__file__), "..", "..", "docs", "pravapis")
@@ -173,6 +178,53 @@ def link(ref: str) -> str:
     return f"docs/pravapis/{name}#p{par}"
 
 
+_EDGE = r"[\w’'ʼ\-]"        # мяжа слова, як у `antykalka --reverse`: аб’ява, Нью-Ёрк — адно слова
+
+
+def _fold(line: str) -> tuple[str, list[int]]:
+    """Радок для пошуку (antykalka.plain: без націскаў, ніжні рэгістр, ё=е, ’=') і для кожнай
+    яго літары — месца ў арыгінале, каб кавалак для вываду браць з націскамі."""
+    from .antykalka import plain
+    out, pos = [], []
+    for i, c in enumerate(line):
+        p = plain(c)
+        out.append(p)
+        pos += [i] * len(p)
+    return "".join(out), pos
+
+
+def find(query: str, mode: str = "word") -> list[tuple[str, str]]:
+    """Дзе query ў Правілах: [(пункт "2.1" або § "2", кавалак радка з націскамі)].
+
+    mode: "word" — цэлае слова або фраза, "part" — частка слова; абодва без уліку націскаў
+    (U+0301, U+0300), рэгістра, ё/е і ’/'. "exact" — 1:1, як набрана.
+    """
+    from .antykalka import plain
+    q = plain(query).strip() if mode != "exact" else unicodedata.normalize("NFC", query.strip())
+    rx = re.compile(re.escape(q) if mode == "part" else rf"(?<!{_EDGE}){re.escape(q)}(?!{_EDGE})")
+    hits = []
+    for par, lines in _paragraphs().items():
+        pts = _points(lines)
+        for i, line in enumerate(lines):
+            if mode == "exact":
+                text, pos = unicodedata.normalize("NFC", line), None
+            else:
+                text, pos = _fold(line)
+            m = rx.search(text)
+            if not m:
+                continue
+            a, b = (m.start(), m.end()) if pos is None else (pos[m.start()], pos[m.end() - 1] + 1)
+            src = text if pos is None else line
+            # ±40 знакаў, па межах слоў: не «…ціскам» і не націск без сваёй літары
+            lo = src.rfind(" ", 0, a - 40) + 1 if a > 40 else 0
+            hi = src.find(" ", b + 40) if b + 40 < len(src) else -1
+            hi = len(src) if hi < 0 else hi
+            snippet = ("…" if lo else "") + src[lo:hi].strip() + ("…" if hi < len(src) else "")
+            point = next((n for n, (s, e) in pts.items() if s <= i < e), None)
+            hits.append((f"{par}.{point}" if point else str(par), snippet))
+    return hits
+
+
 PHRASE = {"Ў на пачатку", "часціцы", "аль-, эд-", "Мак-, Ібн"}   # глядзяць на ўсю назву
 _PART = re.compile(r"[^\W\d_]+(?:['’ʼ\-][^\W\d_]+)*")      # Аль-Ды — адно слова
 
@@ -227,7 +279,23 @@ def check(text: str, common: set[str] = frozenset()) -> list[tuple[str, tuple[st
             if rx.search(text if tid in PHRASE else caps)]
 
 
-def run(args: list[str], short: bool = False, list_all: bool = False) -> int:
+def _run_find(queries: list[str], mode: str, limit: int) -> int:
+    for q in queries:
+        hits = find(q, mode)
+        print(f"── {q}: {len(hits)}" + (f" (паказана {limit})" if len(hits) > limit else ""))
+        for ref, snippet in hits[:limit]:
+            print(f"   {label(ref)}  {snippet}  [{link(ref)}]")
+    return 0
+
+
+def run(args: list[str], short: bool = False, list_all: bool = False, find: bool = False,
+        mode: str = "word", limit: int = 30) -> int:
+    if find:
+        if not available():
+            print(f"Тэксту Правілаў няма ({os.path.normpath(DOCS)}): ён ляжыць у рэпазіторыі belloc, "
+                  f"docs/pravapis/.")
+            return 1
+        return _run_find(args, mode, limit)
     if list_all:
         for tid, rx, refs, hint in TRIGGERS:
             print(f"{tid}: {', '.join(label(r) for r in refs)} — {hint}")
