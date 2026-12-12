@@ -1,4 +1,4 @@
-"""Правілы правапісу па кавалку (pravapis.py) і пункты Правілаў у крыніцах гласарыя.
+"""Правілы правапісу па кавалку (pravapis.py).
 
     python -X utf8 -m unittest discover -s tests
 """
@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "core"))
 
-from belloc import glossary, pravapis  # noqa: E402
+from belloc import pravapis  # noqa: E402
 
 # Прыклады — з тэксту саміх Правілаў: тое, што шаблон мусіць назваць, і тое, што не.
 EXAMPLES = {
@@ -60,12 +60,12 @@ class ExcerptTest(unittest.TestCase):
         self.assertNotIn("## ГЛАВА", pravapis.excerpt("17"))
 
     def test_refs(self):
-        for ref in ("12", "12.7", "§12.7", "§ 12.7", "pravapis:§12.7"):
+        for ref in ("12", "12.7", "§12.7", "§ 12.7"):
             self.assertTrue(pravapis.exists(ref), ref)
-        for ref in ("12.9", "99", "pravapis:12a", "", "§", "12.0", "0"):
+        for ref in ("12.9", "99", "12a", "", "§", "12.0", "0", "pravapis:§12.7"):
             self.assertFalse(pravapis.exists(ref), ref)
         self.assertEqual(pravapis.label("12"), "§ 12")
-        self.assertEqual(pravapis.label("pravapis:§12.7"), "§ 12 п. 7")
+        self.assertEqual(pravapis.label("§12.7"), "§ 12 п. 7")
         with self.assertRaises(ValueError):
             pravapis.excerpt("12.9")
         with self.assertRaises(ValueError):
@@ -98,22 +98,6 @@ class TriggerTest(unittest.TestCase):
         self.assertIn("§ 25 п. 2", text)
         self.assertNotIn("Дадэ, Дэфо", text)          # --short: без тэксту пункта
 
-
-class GlossaryTest(unittest.TestCase):
-    def data(self, **entry):
-        return {"characters": {"Al-Di": {"bel": "Аль-Ды", **entry}}}
-
-    def test_validate_without_docs(self):
-        from unittest import mock
-        with mock.patch.object(pravapis, "available", return_value=False):
-            self.assertEqual(glossary.validate(self.data(sources=["pravapis:§12.9"])), [])
-
-    def test_validate_sources(self):
-        self.assertEqual(glossary.validate(self.data(sources=["pravapis:§12.7"])), [])
-        errors = glossary.validate(self.data(sources=["pravapis:§12.9"]))
-        self.assertEqual(len(errors), 1)
-        self.assertIn("pravapis:§12.9", errors[0])
-        self.assertEqual(len(glossary.validate(self.data(sources=["§12.7"]))), 1)
 
 
 if __name__ == "__main__":

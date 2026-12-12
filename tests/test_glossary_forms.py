@@ -1,4 +1,4 @@
-"""Неабавязковыя палі гласарыя: forms, aliases, status, sources.
+"""Неабавязковыя палі гласарыя: forms, aliases.
 
     python -X utf8 -m unittest discover -s tests
 """
@@ -121,20 +121,13 @@ class ValidateTest(unittest.TestCase):
         self.assertEqual(self.errors({}), [])
 
     def test_valid_fields(self):
-        self.assertEqual(self.errors({"forms": ["Моталі"], "aliases": ["Motol"], "status": "verified",
-                                      "sources": ["https://be.wikipedia.org/wiki/Моталь"]}), [])
+        self.assertEqual(self.errors({"forms": ["Моталі"], "aliases": ["Motol"]}), [])
 
     def test_forms_must_be_a_list(self):
         self.assertEqual(len(self.errors({"forms": "Моталі"})), 1)
 
     def test_lowercase_alias(self):
         self.assertEqual(len(self.errors({"aliases": ["motel"]})), 1)
-
-    def test_unknown_status(self):
-        self.assertEqual(len(self.errors({"status": "done"})), 1)
-
-    def test_sources_must_be_https(self):
-        self.assertEqual(len(self.errors({"sources": ["http://example.org"]})), 1)
 
     def test_forms_are_spell_checked(self):
         self.assertTrue(self.errors({"forms": ["Мотадія"]}))

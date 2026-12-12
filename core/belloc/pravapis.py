@@ -8,8 +8,7 @@ docs/pravapis/ — увесь тэкст Правілаў (каля 3800 рад�
     падвоеныя зычныя, -э на канцы, раздзяляльны ь, часціцы дэ/фон/аль-…), кожнае з
     пунктамі Правілаў; `check(слова)` — якія спрацавалі. Шаблоны глядзяць толькі на
     беларускую форму: яны не кажуць, што слова напісана няправільна, а толькі — які пункт
-    прачытаць. Рашэнне — за тым, хто чытае; яго запісваюць у гласарый:
-    "sources": ["pravapis:§12.7"].
+    прачытаць. Рашэнне — за тым, хто чытае; яго запісваюць у гласарый.
 
 Парадак для новай назвы: гласарый → `belloc wiki` (беларускі артыкул) → `belloc pravapis`.
 Пункты кшталту § 12 п. 7 і § 17 п. 2 самі кажуць «вызначаецца па слоўніку»: тут
@@ -30,7 +29,7 @@ from functools import lru_cache
 DOCS = os.path.join(os.path.dirname(__file__), "..", "..", "docs", "pravapis")
 FILES = ("arfahrafija.md", "punktuacyja.md")
 
-REF = re.compile(r"^(?:pravapis:)?§?\s*([1-9]\d*)(?:\.([1-9]\d*))?$")
+REF = re.compile(r"^§?\s*([1-9]\d*)(?:\.([1-9]\d*))?$")
 _ANCHOR = re.compile(r'<a id="p(\d+)"></a>')
 _POINT = re.compile(r"(\d+)\. ")
 
@@ -114,7 +113,7 @@ def _points(lines: list[str]) -> dict[int, tuple[int, int]]:
 def parse(ref: str) -> tuple[int, int | None]:
     m = REF.match(ref.strip())
     if not m:
-        raise ValueError(f"не спасылка на правілы: {ref!r} (трэба 12, 12.7, §12.7 або pravapis:§12.7)")
+        raise ValueError(f"не спасылка на правілы: {ref!r} (трэба 12, 12.7 або §12.7)")
     return int(m.group(1)), int(m.group(2)) if m.group(2) else None
 
 
