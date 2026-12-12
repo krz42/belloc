@@ -1,4 +1,4 @@
-"""Правілы правапісу па кавалку (pravapis.py) і спіс «Правапіс: праверыць» у гласарыі.
+"""Правілы правапісу па кавалку (pravapis.py) і пункты Правілаў у крыніцах гласарыя.
 
     python -X utf8 -m unittest discover -s tests
 """
@@ -103,36 +103,10 @@ class GlossaryTest(unittest.TestCase):
     def data(self, **entry):
         return {"characters": {"Al-Di": {"bel": "Аль-Ды", **entry}}}
 
-    def test_listed_without_decision(self):
-        todo = glossary.pravapis_todo(self.data(), wiki_names=set(), common=set())
-        self.assertEqual(todo, [("characters", "Al-Di", "Аль-Ды", ["12.7", "25.2"])])
-
-    def test_decision_in_sources(self):
-        for src in ("pravapis:§12.7", "https://be.wikipedia.org/wiki/X"):
-            self.assertEqual(glossary.pravapis_todo(self.data(sources=[src]), wiki_names=set(), common=set()), [])
-
-    def test_wiki_dictionary_counts(self):
-        self.assertEqual(glossary.pravapis_todo(self.data(), wiki_names={"аль-ды"}, common=set()), [])
-
-    def test_wiki_title_without_disambiguation(self):
-        from unittest import mock
-        fake = {"entries": {"en:Peter": {"be": "Аль-Ды (горад)"}}, "aliases": {}}
-        with mock.patch("belloc.wiki.load", return_value=fake):
-            self.assertIn("аль-ды", glossary._wiki_names())
-
     def test_validate_without_docs(self):
         from unittest import mock
         with mock.patch.object(pravapis, "available", return_value=False):
             self.assertEqual(glossary.validate(self.data(sources=["pravapis:§12.9"])), [])
-
-    def test_common_words_skipped(self):
-        data = {"places": {"a": {"bel": "Оперны Тэатр"}, "b": {"bel": "Тэатр Дэсандра"}}}
-        todo = glossary.pravapis_todo(data, wiki_names=set(), common={"тэатр", "оперны"})
-        self.assertEqual([en for _, en, _, _ in todo], ["b"])
-
-    def test_only_names(self):
-        data = {"terms": {"x": {"bel": "тэлефон"}, "y": {"bel": "гл. x"}, "z": {"bel": ""}}}
-        self.assertEqual(glossary.pravapis_todo(data, wiki_names=set(), common=set()), [])
 
     def test_validate_sources(self):
         self.assertEqual(glossary.validate(self.data(sources=["pravapis:§12.7"])), [])
@@ -140,11 +114,6 @@ class GlossaryTest(unittest.TestCase):
         self.assertEqual(len(errors), 1)
         self.assertIn("pravapis:§12.9", errors[0])
         self.assertEqual(len(glossary.validate(self.data(sources=["§12.7"]))), 1)
-
-    def test_render(self):
-        text = glossary.render_pravapis([("characters", "Al-Di", "Аль-Ды", ["12.7"])], "Гульня")
-        self.assertIn("| characters | Al-Di | Аль-Ды | § 12 п. 7 |", text)
-        self.assertTrue(text.endswith("\n"))
 
 
 if __name__ == "__main__":
