@@ -14,9 +14,6 @@ from belloc import pravapis  # noqa: E402
 
 # Прыклады — з тэксту саміх Правілаў: тое, што шаблон мусіць назваць, і тое, што не.
 EXAMPLES = {
-    "д/т": (["Дадэ", "Дэфо", "Тэкерэй", "Тэрэза", "Аль-Ды", "Дыяна", "Родыён", "Атыла", "Матыльда"],
-            ["Дзяніс", "Гаіці", "Цюмень", "Святы Пасад", "Індыя", "Залатыя Вароты", "Малады",
-             "Здзіўлены грандыс", "Кражысты жэстраль"]),
     "падвоеныя": (["Ганна", "Жанна", "Мекка", "Наталля"], ["Ала", "Ніца", "Адэса"]),
     "-е на канцы": (["Мерыме", "Душанбе"], ["Мерымэ", "Душанбэ", "Філе", "Піке"]),
     "іа/іо": (["Адрыана", "Біолаг"], ["Марыя", "Іосіф", "Іаан"]),
@@ -81,6 +78,11 @@ class TriggerTest(unittest.TestCase):
     def test_every_trigger_has_examples(self):
         self.assertEqual(set(EXAMPLES), {tid for tid, *_ in pravapis.TRIGGERS})
 
+    def test_de_te_is_not_a_trigger(self):
+        # § 12 п. 7 — «па слоўніку»; на гульнях 115 спрацаванняў, 0 памылак
+        for word in ("Дэвід", "Тэрэза", "Дэфо", "Сюжэт", "Кратэр", "Аль-Ды"):
+            self.assertNotIn("12.7", [r for _, refs, _ in pravapis.check(word) for r in refs], word)
+
     def test_examples(self):
         for tid, (yes, no) in EXAMPLES.items():
             for word in yes:
@@ -94,9 +96,8 @@ class TriggerTest(unittest.TestCase):
             self.assertEqual(pravapis.run(["Аль-Ды"], short=True), 0)
             self.assertEqual(pravapis.run(["12.9"]), 1)
         text = out.getvalue()
-        self.assertIn("§ 12 п. 7", text)
         self.assertIn("§ 25 п. 2", text)
-        self.assertNotIn("Дадэ, Дэфо", text)          # --short: без тэксту пункта
+        self.assertNotIn("донжуан", text)             # --short: без тэксту пункта
 
 
 
