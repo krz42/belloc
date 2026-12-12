@@ -115,6 +115,21 @@ class TriggerTest(unittest.TestCase):
             pravapis.run(["Ацаленне"], short=True)
         self.assertIn("шаблоны не спрацавалі", out.getvalue())
 
+    def test_run_without_docs(self):
+        # пакет без docs/: паведамленне і спасылка, без FileNotFoundError
+        pravapis._paragraphs.cache_clear()
+        self.addCleanup(pravapis._paragraphs.cache_clear)
+        out = io.StringIO()
+        with mock.patch.object(pravapis, "DOCS", os.path.join(tempfile.gettempdir(), "няма-docs")), \
+                mock.patch.object(pravapis, "known_words", return_value=set()), \
+                contextlib.redirect_stdout(out):
+            self.assertEqual(pravapis.run(["12.7"]), 1)
+            self.assertEqual(pravapis.run(["Майер"]), 0)
+        text = out.getvalue()
+        self.assertIn("Тэксту Правілаў няма", text)
+        self.assertIn("docs/pravapis/arfahrafija.md#p12", text)
+        self.assertIn("§ 16 п. 3", text)
+
 
 class VitalExamplesTest(unittest.TestCase):
     """Назвы з замеру на 8 гульнях (#27): што шаблоны мусяць назваць, а што — не."""

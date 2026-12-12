@@ -227,8 +227,17 @@ def run(args: list[str], short: bool = False, list_all: bool = False) -> int:
         return 0
     rc = 0
     common = known_words({p for arg in args if not REF.match(arg.strip()) for p in parts(arg)})
+    # пакет без рэпазіторыя (pip install) можа быць без docs/: шаблоны працуюць, тэксту пунктаў няма
+    docs = available()
+    if not docs:
+        print(f"Тэксту Правілаў няма ({os.path.normpath(DOCS)}): ён ляжыць у рэпазіторыі belloc, "
+              f"docs/pravapis/. Ніжэй — толькі спасылкі.\n")
     for arg in args:
         if REF.match(arg.strip()):
+            if not docs:
+                print(f"{label(arg)}: {link(arg)}\n")
+                rc = 1
+                continue
             try:
                 print(excerpt(arg))
                 print(f"\n[{link(arg)}]\n")
@@ -242,7 +251,7 @@ def run(args: list[str], short: bool = False, list_all: bool = False) -> int:
             continue
         for tid, refs, hint in hits:
             print(f"{arg}: {', '.join(label(r) for r in refs)} — {hint}")
-        if not short:
+        if not short and docs:
             seen: set[str] = set()
             for _, refs, _ in hits:
                 for r in refs:
