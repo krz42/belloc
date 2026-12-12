@@ -178,7 +178,8 @@ def link(ref: str) -> str:
     return f"docs/pravapis/{name}#p{par}"
 
 
-_EDGE = r"[\w’'ʼ\-]"        # мяжа слова, як у `antykalka --reverse`: аб’ява, Нью-Ёрк — адно слова
+_EDGE = r"[\w’'ʼ\-̀́]"   # мяжа слова, як у `antykalka --reverse`: аб’ява, Нью-Ёрк,
+                                   # мо́ва (націск у --exact-match) — адно слова
 
 
 def _fold(line: str) -> tuple[str, list[int]]:
@@ -288,9 +289,13 @@ def _run_find(queries: list[str], mode: str, limit: int) -> int:
     return 0
 
 
-def run(args: list[str], short: bool = False, list_all: bool = False, find: bool = False,
+def run(args: list[str], short: bool = False, list_all: bool = False, search: bool = False,
         mode: str = "word", limit: int = 30) -> int:
-    if find:
+    if search:
+        from .antykalka import plain
+        if any(not plain(q).strip() for q in args):
+            print("pravapis --find: пусты запыт — дайце слова або фразу.")
+            return 2
         if not available():
             print(f"Тэксту Правілаў няма ({os.path.normpath(DOCS)}): ён ляжыць у рэпазіторыі belloc, "
                   f"docs/pravapis/.")

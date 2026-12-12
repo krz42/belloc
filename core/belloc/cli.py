@@ -34,8 +34,8 @@
                         Вікіпедыі → беларускі + Вікіданыя: тып, пол, метка be (dicts/wikipedia.json)
   pravapis 12.7|НАЗВЫ… [--short|--list]  пункт Правілаў правапісу (не ўвесь дакумент) або
                         пункты, што датычаць назвы (pravapis.py)
-  pravapis --find СЛОВА… [--part|--exact-match] [--limit N]  дзе слова ў Правілах (без уліку
-                        націскаў і рэгістра)
+  pravapis --find СЛОВА… [--word|--part|--exact-match] [--limit N]  дзе слова ў Правілах
+                        (без уліку націскаў і рэгістра)
   ttf-glyphs ПАПКА [--apply]  дапісаць І/і ў cmap TTF/OTF (fonts/ttf_glyphs.py)
   font-coverage ШРЫФТ|ПАПКА … [--text ФАЙЛ] [--script he]  ці хапае знакаў для беларускага
                         тэксту: літары, двукоссі, працяжнікі, № (fonts/coverage.py)

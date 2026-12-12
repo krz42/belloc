@@ -181,11 +181,24 @@ class FindTest(unittest.TestCase):
         self.assertIn("§ 44 п. 1", found("мова", "exact"))           # «родная мова!» без націску
         self.assertEqual(found("Мова", "exact"), [])
 
+    def test_exact_stress_is_inside_the_word(self):
+        # «мо» не цэлае слова ў «мо́ва»: націск — частка слова, не мяжа
+        self.assertNotIn("§ 2 п. 1", found("мо", "exact"))
+        self.assertNotIn("§ 2 п. 1", found("ва", "exact"))
+
     def run_find(self, *args, **kw):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            rc = pravapis.run(list(args), find=True, **kw)
+            rc = pravapis.run(list(args), search=True, **kw)
         return rc, out.getvalue()
+
+    def test_run_empty_query(self):
+        for q in ("", " ", "́"):
+            for mode in ("word", "part", "exact"):
+                with self.subTest(q=q, mode=mode):
+                    rc, text = self.run_find(q, mode=mode)
+                    self.assertEqual(rc, 2)
+                    self.assertIn("пусты запыт", text)
 
     def test_run(self):
         rc, text = self.run_find("Жэнева", "ксілафон")
