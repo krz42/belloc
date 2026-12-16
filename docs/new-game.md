@@ -179,7 +179,7 @@ python -X utf8 -m belloc pravapis --find Жэнева     # дзе слова ў
 
 ```bash
 python -X utf8 -m belloc fonts <гульня> --text      # якія літары перакладу шрыфты не пакрываюць
-python -X utf8 -m belloc font-coverage <папка шрыфтоў> --game <гульня>   # свае шрыфты (і ў падпапках): ці хапае знакаў bel
+python -X utf8 -m belloc font-coverage <папка> --game <гульня>   # свае шрыфты: ці хапае знакаў bel
 python -X utf8 -m belloc patch <гульня> --out local/<гульня>/build/patch   # вынік у папку, гульня не чапаецца
 python -X utf8 -m belloc patch <гульня>             # у гульню (арыгіналы — .orig побач)
 python -X utf8 -m belloc patch <гульня> --restore   # вярнуць арыгіналы

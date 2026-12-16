@@ -86,7 +86,7 @@ class CoverageTest(unittest.TestCase):
         d = os.path.join(self.tmp, "fonts [draft]")
         os.makedirs(d)
         shutil.copy(self.full, os.path.join(d, "FULL.TTF"))
-        self.assertEqual(coverage.font_files([d]), [os.path.join(d, "FULL.TTF")])
+        self.assertEqual(coverage.font_files([d]), [(os.path.join(d, "FULL.TTF"), "FULL.TTF")])
 
     def test_fonts_in_subfolders(self):
         """Шрыфты з асобнымі ліцэнзіямі звычайна ляжаць у розных каталогах."""
@@ -97,7 +97,8 @@ class CoverageTest(unittest.TestCase):
         shutil.copy(self.full, os.path.join(a, "full.ttf"))
         shutil.copy(self.no_u, os.path.join(b, "no-u.otf"))
         self.assertEqual(coverage.font_files([os.path.join(self.tmp, "fonts")]),
-                         [os.path.join(a, "full.ttf"), os.path.join(b, "no-u.otf")])
+                         [(os.path.join(a, "full.ttf"), os.path.join("Noto", "full.ttf")),
+                          (os.path.join(b, "no-u.otf"), os.path.join("Other", "Bold", "no-u.otf"))])
 
     def test_same_file_name_in_two_subfolders_is_told_apart(self):
         for sub in ("orig", "patched"):

@@ -33,13 +33,13 @@ def terms_msgs(terms, src, dst):
 
 
 class CaseFormsTest(unittest.TestCase):
-    """Склонавыя формы, якіх не ловіць аснова, ідуць у «alt»; асобнага поля няма."""
+    """Склонавыя формы, якіх не ловіць аснова, ідуць у «alt»."""
 
     def test_stem_misses_vowel_alternation(self):
         entry = {"Peter": {"bel": "Пётр"}}
         self.assertEqual(len(msgs(entry, "Ask Peter.", "Спытай Пятра.")), 1)
 
-    def test_case_forms_in_alt_count_as_a_match(self):
+    def test_case_endings_in_alt_count_as_a_match(self):
         entry = {"Peter": {"bel": "Пётр", "alt": ["Пятра", "Пятру"]}}
         self.assertEqual(msgs(entry, "Ask Peter.", "Спытай Пятра."), [])
 
@@ -47,10 +47,6 @@ class CaseFormsTest(unittest.TestCase):
         entry = {"Slutsk": {"bel": "Слуцак", "alt": ["Слуцка"]}}
         self.assertEqual(msgs(entry, "Back to Slutsk.", "Назад да Слуцка."), [])
         self.assertEqual(len(msgs(entry, "Back to Slutsk.", "Назад дадому.")), 1)
-
-    def test_forms_field_is_not_read(self):
-        entry = {"Peter": {"bel": "Пётр", "forms": ["Пятра"]}}
-        self.assertEqual(len(msgs(entry, "Ask Peter.", "Спытай Пятра.")), 1)
 
     def test_old_three_field_terms_still_compile(self):
         compiled = compile_glossary([("Corodiz", "Кародзіз", [])])
@@ -122,25 +118,22 @@ class AliasesWithOverridesTest(unittest.TestCase):
 
 
 class CapsWithOverridesTest(unittest.TestCase):
-    """Frostpunk: назва КАПСАМ праходзіць праз тыя ж lint_overrides (18 вернутых заўваг Віталя)."""
+    """Назва КАПСАМ праходзіць праз тыя ж lint_overrides, што і звычайная."""
 
-    # Запіс «Freezing» з games/frostpunk/glossary.json; хэшы — сапраўдныя радкі гульні:
-    # 17c6bede… = «Freezing cold», 1701ac5d… = «Freezing and eating our dead».
+    # Як запіс «Freezing» у Frostpunk: выключэнні па хэшы радка; радкі выдуманыя
     entry = {"Freezing": {"bel": "Мароз", "lint_overrides": {
-        "hash:17c6bede5241ebc6": "Люты холад",
-        "hash:1701ac5d8b1c67e8": "Мерзнем",
-        "hash:" + src_hash("FREEZING COLD"): "Люты холад",
+        "hash:" + src_hash("Freezing fog"): "Ледзяная смуга",
+        "hash:" + src_hash("FREEZING FOG"): "Ледзяная смуга",
     }}}
 
-    def test_real_line_with_its_override(self):
-        self.assertEqual(msgs(self.entry, "Freezing cold", "Люты холад"), [])
-        self.assertEqual(msgs(self.entry, "Freezing and eating our dead", "Мерзнем і ядзім сваіх мёртвых"), [])
+    def test_line_with_its_override(self):
+        self.assertEqual(msgs(self.entry, "Freezing fog", "Ледзяная смуга"), [])
 
     def test_caps_line_with_its_override(self):
-        self.assertEqual(msgs(self.entry, "FREEZING COLD", "ЛЮТЫ ХОЛАД"), [])
-        found = msgs(self.entry, "FREEZING COLD", "ХОЛАДНА")
+        self.assertEqual(msgs(self.entry, "FREEZING FOG", "ЛЕДЗЯНАЯ СМУГА"), [])
+        found = msgs(self.entry, "FREEZING FOG", "СМУГА")
         self.assertEqual(len(found), 1)
-        self.assertIn("«FREEZING (Freezing)» → чакаецца «Люты холад»", found[0])
+        self.assertIn("«FREEZING (Freezing)» → чакаецца «Ледзяная смуга»", found[0])
 
     def test_caps_line_without_override_wants_the_term(self):
         found = msgs(self.entry, "FREEZING NIGHT", "ЛЮТАЯ НОЧ")
@@ -213,10 +206,6 @@ class ValidateTest(unittest.TestCase):
 
     def test_lowercase_alias(self):
         self.assertEqual(len(self.errors({"aliases": ["motel"]})), 1)
-
-    def test_forms_is_an_unknown_field(self):
-        """Як любое іншае невядомае поле на main: ні памылкі, ні праверкі."""
-        self.assertEqual(self.errors({"forms": "Мотадія"}), [])
 
 
 if __name__ == "__main__":

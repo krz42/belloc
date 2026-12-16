@@ -240,7 +240,9 @@ def main(argv=None):
                             30 if args.limit is None else args.limit)
     if args.cmd == "font-coverage":
         from .fonts import coverage
-        return coverage.run(args.paths, args.script, args.text, args.game)
+        # знакі гульні — толькі слупок bel (ключы, хэшы і заўвагі не лічацца)
+        game = "".join(map(chr, tables.used_chars(config.load(args.game)))) if args.game else ""
+        return coverage.run(args.paths, args.script, args.text, game)
     if args.cmd == "ttf-glyphs":
         from .fonts import ttf_glyphs
         return ttf_glyphs.run(args.dir, args.apply)
