@@ -829,9 +829,7 @@ def load_glossary(path: str) -> tuple[list[tuple[str, str, list[str], dict[str, 
             # «alt» — іншыя законныя перадачы тэрміна (Coast War →
             # Берагавая вайна): іх асновы таксама лічацца за трапленне
             info = info if isinstance(info, dict) else {}
-            # «forms» — склонавыя формы, якіх аснова не ловіць (Пётр → Пятра,
-            # Слуцак → Слуцка): лічацца за трапленне, як і «alt»
-            alt = _strings(info.get("alt")) + _strings(info.get("forms"))
+            alt = _strings(info.get("alt"))
             # «aliases» — іншыя напісанні назвы ў арыгінале (Motele, Motol):
             # любое з іх у арыгінале патрабуе тэрміна ў перакладзе. Як і ключ,
             # з малой літары — агульнае слова (motel), а не назва; пісьменствы
