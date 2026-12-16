@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "core"))
 
 from belloc import glossary  # noqa: E402
 from belloc.lint import Segment, check_glossary, compile_glossary, load_glossary  # noqa: E402
+from belloc.tables import src_hash  # noqa: E402
 
 
 def msgs(entry, src, dst):
@@ -24,6 +25,10 @@ def msgs(entry, src, dst):
         terms, _ = load_glossary(path)
     finally:
         shutil.rmtree(d)
+    return terms_msgs(terms, src, dst)
+
+
+def terms_msgs(terms, src, dst):
     return list(check_glossary(Segment("f", "k", src, dst), compile_glossary(terms)))
 
 
@@ -87,6 +92,80 @@ class CapsTest(unittest.TestCase):
     def test_mixed_case_is_not_matched(self):
         entry = {"Peter": {"bel": "Пётр"}}
         self.assertEqual(msgs(entry, "Ask PEter.", "Спытай яго."), [])
+
+
+class AliasesWithOverridesTest(unittest.TestCase):
+    """Адзін запіс з «aliases» і «lint_overrides»: выключэнне дзейнічае і для іншага напісання."""
+
+    line = "The Workers Council is gone."
+    entry = {"Workers' Council": {"bel": "Рада рабочых", "aliases": ["Workers Council"],
+                                  "lint_overrides": {line: "Прафсаюз"}}}
+
+    def test_alias_with_the_override_text(self):
+        self.assertEqual(msgs(self.entry, self.line, "Прафсаюз знік."), [])
+
+    def test_alias_with_wrong_text_names_the_alias(self):
+        found = msgs(self.entry, self.line, "Саюз знік.")
+        self.assertEqual(len(found), 1)
+        self.assertIn("«Workers Council (Workers' Council)» → чакаецца «Прафсаюз»", found[0])
+
+    def test_override_stays_with_its_line(self):
+        found = msgs(self.entry, "The Workers Council meets.", "Прафсаюз збіраецца.")
+        self.assertEqual(len(found), 1)
+        self.assertIn("чакаецца «Рада рабочых»", found[0])
+
+
+class CapsWithOverridesTest(unittest.TestCase):
+    """Frostpunk: назва КАПСАМ праходзіць праз тыя ж lint_overrides (18 вернутых заўваг Віталя)."""
+
+    # Запіс «Freezing» з games/frostpunk/glossary.json; хэшы — сапраўдныя радкі гульні:
+    # 17c6bede… = «Freezing cold», 1701ac5d… = «Freezing and eating our dead».
+    entry = {"Freezing": {"bel": "Мароз", "lint_overrides": {
+        "hash:17c6bede5241ebc6": "Люты холад",
+        "hash:1701ac5d8b1c67e8": "Мерзнем",
+        "hash:" + src_hash("FREEZING COLD"): "Люты холад",
+    }}}
+
+    def test_real_line_with_its_override(self):
+        self.assertEqual(msgs(self.entry, "Freezing cold", "Люты холад"), [])
+        self.assertEqual(msgs(self.entry, "Freezing and eating our dead", "Мерзнем і ядзім сваіх мёртвых"), [])
+
+    def test_caps_line_with_its_override(self):
+        self.assertEqual(msgs(self.entry, "FREEZING COLD", "ЛЮТЫ ХОЛАД"), [])
+        found = msgs(self.entry, "FREEZING COLD", "ХОЛАДНА")
+        self.assertEqual(len(found), 1)
+        self.assertIn("«FREEZING (Freezing)» → чакаецца «Люты холад»", found[0])
+
+    def test_caps_line_without_override_wants_the_term(self):
+        found = msgs(self.entry, "FREEZING NIGHT", "ЛЮТАЯ НОЧ")
+        self.assertEqual(len(found), 1)
+        self.assertIn("чакаецца «Мароз»", found[0])
+        self.assertEqual(msgs(self.entry, "FREEZING NIGHT", "МАРОЗНАЯ НОЧ"), [])
+
+
+class CapsNestedTest(unittest.TestCase):
+    """Назва КАПСАМ унутры даўжэйшай назвы КАПСАМ — як укладзеныя назвы на main."""
+
+    def test_longer_caps_name_covers_the_embedded_term(self):
+        terms = [("Star", "Зорка", []), ("Star's Harbor", "Светлая гавань", [])]
+        self.assertEqual(terms_msgs(terms, "VISIT STAR'S HARBOR.", "НАВЕДАЙЦЕ СВЕТЛУЮ ГАВАНЬ."), [])
+        found = terms_msgs(terms, "VISIT STAR'S HARBOR.", "НАВЕДАЙЦЕ ЗОРКУ.")
+        self.assertEqual(len(found), 1)
+        self.assertIn("чакаецца «Светлая гавань»", found[0])
+
+    def test_embedded_caps_term_is_checked_when_the_longer_name_matches_partly(self):
+        terms = [("Star", "Зорка", []), ("Star's Harbor", "Зорная гавань", [])]
+        self.assertEqual(terms_msgs(terms, "VISIT STAR'S HARBOR.", "НАВЕДАЙЦЕ ЗОРНУЮ ГАВАНЬ."), [])
+        found = terms_msgs(terms, "VISIT STAR'S HARBOR.", "НАВЕДАЙЦЕ ВУГАЛЬНУЮ ГАВАНЬ.")
+        self.assertEqual(len(found), 1)
+        self.assertIn("«STAR (Star)» → чакаецца «Зорка»", found[0])
+
+    def test_caps_alias_nested_in_a_longer_name(self):
+        entries = {"Ono": {"bel": "Она"}, "Ono-Puncho": {"bel": "Она-Пунча", "aliases": ["Ono Puncho"]}}
+        self.assertEqual(msgs(entries, "MEET ONO PUNCHO", "СУСТРЭНЦЕ ОНА-ПУНЧА"), [])
+        found = msgs(entries, "MEET ONO PUNCHO", "СУСТРЭНЦЕ ЯГО")
+        self.assertEqual(len(found), 1)
+        self.assertIn("«ONO PUNCHO (Ono-Puncho)»", found[0])
 
 
 class MalformedFieldsTest(unittest.TestCase):
