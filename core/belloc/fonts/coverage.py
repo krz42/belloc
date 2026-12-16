@@ -35,7 +35,7 @@ SCRIPTS = {
 
 
 def text_chars(paths: list[str]) -> str:
-    """Усе знакі тэкстаў, акрамя прабельных, кіравальных (новы радок, таб) і BOM.
+    """Усе знакі тэкстаў, акрамя прабельных (новы радок, таб), нябачных службовых сімвалаў (U+0001…) і BOM.
 
     Фарматныя знакі (мяккі перанос U+00AD, ZWJ) застаюцца: вёрстка іх малюе.
     """
@@ -46,6 +46,12 @@ def text_chars(paths: list[str]) -> str:
                 chars |= set(f.read())
         except UnicodeDecodeError as e:
             raise SystemExit(f"{path}: не UTF-8 (байт {e.start}) — перакадуйце тэкст у UTF-8")
+    return drawable(chars)
+
+
+def drawable(chars) -> str:
+    """Знакі, якія шрыфт павінен маляваць: без прабельных (акрамя NBSP), нябачных службовых
+    сімвалаў (U+0001…) і BOM."""
     keep = {c for c in chars if unicodedata.category(c) != "Cc" and c != BOM
             and (not c.isspace() or c == NBSP)}
     return "".join(sorted(keep))
@@ -59,7 +65,7 @@ def required(scripts: list[str] = (), texts: list[str] = (), extra: str = "") ->
     chars = set(BELARUSIAN)
     for s in scripts:
         chars |= set(SCRIPTS[s])
-    chars |= set(text_chars(list(texts))) | set(extra)
+    chars |= set(text_chars(list(texts))) | set(drawable(extra))
     return "".join(sorted(chars))
 
 

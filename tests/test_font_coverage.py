@@ -124,6 +124,20 @@ class CoverageTest(unittest.TestCase):
             self.assertEqual(cli.main(["font-coverage", self.full, "--game", game]), 1)
         self.assertIn("full.ttf: няма š\n", out.getvalue())
 
+    def test_game_chars_skip_control_and_bom(self):
+        """--game, як і --text: нябачныя службовыя сімвалы і BOM у bel шрыфт маляваць не павінен."""
+        game = os.path.join(self.tmp, "demo")
+        os.makedirs(os.path.join(game, "translation", "ui"))
+        with open(os.path.join(game, "game.json"), "w", encoding="utf-8") as f:
+            f.write('{"name": "Demo", "engine": "csv-folder"}')
+        with open(os.path.join(game, "translation", "ui", "menu.csv"), "w", encoding="utf-8",
+                  newline="") as f:
+            f.write("key,src_hash,bel,note\n"
+                    "Menu_Start,9f0cb58c90aeeb48," + chr(0xFEFF) + "Пачаць" + chr(1) + ",\n")
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(cli.main(["font-coverage", self.full, "--game", game]), 0)
+        self.assertIn("full.ttf: усё ёсць", out.getvalue())
+
     def test_empty_folder_is_an_error(self):
         d = os.path.join(self.tmp, "empty")
         os.makedirs(d)
