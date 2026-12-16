@@ -138,6 +138,15 @@ class CoverageTest(unittest.TestCase):
             self.assertEqual(cli.main(["font-coverage", self.full, "--game", game]), 0)
         self.assertIn("full.ttf: усё ёсць", out.getvalue())
 
+    def test_ttf_glyphs_finds_fonts_as_font_coverage_does(self):
+        """ttf-glyphs бярэ шрыфты так, як font-coverage: з падпапак і з .TTF вялікімі літарамі."""
+        sub = os.path.join(self.tmp, "fonts", "Bold")
+        os.makedirs(sub)
+        make_font(os.path.join(sub, "LATIN.TTF"), "Ii" + coverage.BELARUSIAN.replace("І", "").replace("і", ""))
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(cli.main(["ttf-glyphs", os.path.join(self.tmp, "fonts")]), 1)
+        self.assertIn(os.path.join("Bold", "LATIN.TTF") + ": трэба дадаць U+0406", out.getvalue())
+
     def test_empty_folder_is_an_error(self):
         d = os.path.join(self.tmp, "empty")
         os.makedirs(d)
