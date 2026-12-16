@@ -5,6 +5,7 @@
 
     python -X utf8 -m belloc font-coverage ШРЫФТ|ПАПКА …
     python -X utf8 -m belloc font-coverage fonts/ --text tekst.md     # + усе знакі тэксту
+    python -X utf8 -m belloc font-coverage fonts/ --game frostpunk    # + знакі перакладу гульні (bel)
     python -X utf8 -m belloc font-coverage fonts/ --script he         # + іўрыт
 
 Код 1, калі хоць аднаму шрыфту чагосьці не хапае. Патрабуе fonttools.
@@ -50,7 +51,14 @@ def text_chars(paths: list[str]) -> str:
     return "".join(sorted(keep))
 
 
-def required(scripts: list[str] = (), texts: list[str] = ()) -> str:
+def game_chars(game: str) -> str:
+    """Знакі перакладу гульні — толькі слупок bel (без ключоў, хэшаў і заўваг)."""
+    from .. import config, tables
+
+    return "".join(sorted(chr(c) for c in tables.used_chars(config.load(game))))
+
+
+def required(scripts: list[str] = (), texts: list[str] = (), game: str | None = None) -> str:
     unknown = [s for s in scripts if s not in SCRIPTS]
     if unknown:
         raise SystemExit(f"невядомае пісьменства: {', '.join(unknown)}; ёсць: {', '.join(SCRIPTS)}")
@@ -58,6 +66,8 @@ def required(scripts: list[str] = (), texts: list[str] = ()) -> str:
     for s in scripts:
         chars |= set(SCRIPTS[s])
     chars |= set(text_chars(list(texts)))
+    if game:
+        chars |= set(game_chars(game))
     return "".join(sorted(chars))
 
 
@@ -75,11 +85,11 @@ def show(chars: str) -> str:
 
 
 def font_files(paths: list[str]) -> list[str]:
-    """Файлы шрыфтоў; папка без TTF/OTF — памылка (інакш здавалася б, што яе праверылі)."""
+    """Файлы шрыфтоў, з падпапкамі; папка без TTF/OTF — памылка (інакш здавалася б, што яе праверылі)."""
     out = []
     for p in paths:
         if os.path.isdir(p):
-            found = sorted(os.path.join(p, n) for n in os.listdir(p)
+            found = sorted(os.path.join(d, n) for d, _, names in os.walk(p) for n in names
                            if os.path.splitext(n)[1].lower() in (".ttf", ".otf"))
             if not found:
                 raise SystemExit(f"у папцы няма TTF/OTF: {p}")
@@ -89,13 +99,16 @@ def font_files(paths: list[str]) -> list[str]:
     return out
 
 
-def run(paths: list[str], scripts: list[str], texts: list[str]) -> int:
+def run(paths: list[str], scripts: list[str], texts: list[str], game: str | None = None) -> int:
     from fontTools.ttLib import TTLibError
 
-    chars = required(scripts, texts)
+    chars = required(scripts, texts, game)
     files, bad = font_files(paths), 0
+    # З падпапкамі імя файла ўжо не адзінае (fonts-orig/a.ttf, fonts-patched/a.ttf):
+    # шлях — ад агульнай папкі ўсіх шрыфтоў
+    root = os.path.dirname(files[0]) if len(files) == 1 else os.path.commonpath(files)
     for path in files:
-        name = os.path.basename(path)
+        name = os.path.relpath(path, root)
         try:
             lack = missing(path, chars)
         except (OSError, TTLibError) as e:

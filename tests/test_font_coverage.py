@@ -88,6 +88,41 @@ class CoverageTest(unittest.TestCase):
         shutil.copy(self.full, os.path.join(d, "FULL.TTF"))
         self.assertEqual(coverage.font_files([d]), [os.path.join(d, "FULL.TTF")])
 
+    def test_fonts_in_subfolders(self):
+        """Шрыфты з асобнымі ліцэнзіямі звычайна ляжаць у розных каталогах."""
+        a = os.path.join(self.tmp, "fonts", "Noto")
+        b = os.path.join(self.tmp, "fonts", "Other", "Bold")
+        os.makedirs(a)
+        os.makedirs(b)
+        shutil.copy(self.full, os.path.join(a, "full.ttf"))
+        shutil.copy(self.no_u, os.path.join(b, "no-u.otf"))
+        self.assertEqual(coverage.font_files([os.path.join(self.tmp, "fonts")]),
+                         [os.path.join(a, "full.ttf"), os.path.join(b, "no-u.otf")])
+
+    def test_same_file_name_in_two_subfolders_is_told_apart(self):
+        for sub in ("orig", "patched"):
+            os.makedirs(os.path.join(self.tmp, "fonts", sub))
+        shutil.copy(self.full, os.path.join(self.tmp, "fonts", "orig", "a.ttf"))
+        shutil.copy(self.no_u, os.path.join(self.tmp, "fonts", "patched", "a.ttf"))
+        with redirect_stdout(io.StringIO()) as out:
+            cli.main(["font-coverage", os.path.join(self.tmp, "fonts")])
+        self.assertIn(os.path.join("orig", "a.ttf") + ": усё ёсць", out.getvalue())
+        self.assertIn(os.path.join("patched", "a.ttf") + ": няма « ў", out.getvalue())
+
+    def test_game_chars_come_from_bel_only(self):
+        """--game: знакі са слупка bel; ключы, хэшы і заўвагі не лічацца."""
+        game = os.path.join(self.tmp, "demo")
+        os.makedirs(os.path.join(game, "translation", "ui"))
+        with open(os.path.join(game, "game.json"), "w", encoding="utf-8") as f:
+            f.write('{"name": "Demo", "engine": "csv-folder"}')
+        with open(os.path.join(game, "translation", "ui", "menu.csv"), "w", encoding="utf-8",
+                  newline="") as f:
+            f.write("key,src_hash,bel,note\n"
+                    "Menu_Start_ł,9f0cb58c90aeeb48,Пачаць № 1 (š),заўвага ž\n")
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(cli.main(["font-coverage", self.full, "--game", game]), 1)
+        self.assertIn("full.ttf: няма š\n", out.getvalue())
+
     def test_empty_folder_is_an_error(self):
         d = os.path.join(self.tmp, "empty")
         os.makedirs(d)

@@ -37,8 +37,9 @@
   pravapis --find СЛОВА… [--word|--part|--exact-match] [--limit N]  дзе слова ў Правілах
                         (без уліку націскаў і рэгістра)
   ttf-glyphs ПАПКА [--apply]  дапісаць І/і ў cmap TTF/OTF (fonts/ttf_glyphs.py)
-  font-coverage ШРЫФТ|ПАПКА … [--text ФАЙЛ] [--script he]  ці хапае знакаў для беларускага
-                        тэксту: літары, двукоссі, працяжнікі, № (fonts/coverage.py)
+  font-coverage ШРЫФТ|ПАПКА … [--game ГУЛЬНЯ] [--text ФАЙЛ] [--script he]  ці хапае знакаў
+                        для беларускага тэксту: літары, двукоссі, працяжнікі, №; --game —
+                        і знакаў перакладу гульні (bel), папкі — з падпапкамі (fonts/coverage.py)
   catalog-key           новы ключ подпісу каталога (local/keys/, раз)
   catalog-sign [ФАЙЛ]   падпісаць каталог нанова (пасля праўкі рукамі)
   catalog-launcher ZIP [--changes ТЭКСТ]  новы лаўнчар (launcher/build.py) у каталог
@@ -147,9 +148,11 @@ def main(argv=None):
                    help="з --find: 1:1, як набрана, з націскамі і рэгістрам")
     p.add_argument("--limit", type=int, help="з --find: колькі радкоў паказваць (30)")
     p = sub.add_parser("font-coverage", help="ці пакрывае шрыфт беларускі тэкст")
-    p.add_argument("paths", nargs="+", help="файлы TTF/OTF або папкі з імі")
+    p.add_argument("paths", nargs="+", help="файлы TTF/OTF або папкі з імі (з падпапкамі)")
     p.add_argument("--text", action="append", default=[], metavar="ФАЙЛ",
                    help="таксама ўсе знакі гэтага тэксту (можна некалькі)")
+    p.add_argument("--game", metavar="ГУЛЬНЯ",
+                   help="таксама ўсе знакі перакладу гульні (слупок bel, без ключоў і заўваг)")
     p.add_argument("--script", action="append", default=[], help="таксама пісьменства: he, pl, lacinka…")
     p = sub.add_parser("ttf-glyphs", help="дапісаць І/і ў TTF")
     p.add_argument("dir")
@@ -237,7 +240,7 @@ def main(argv=None):
                             30 if args.limit is None else args.limit)
     if args.cmd == "font-coverage":
         from .fonts import coverage
-        return coverage.run(args.paths, args.script, args.text)
+        return coverage.run(args.paths, args.script, args.text, args.game)
     if args.cmd == "ttf-glyphs":
         from .fonts import ttf_glyphs
         return ttf_glyphs.run(args.dir, args.apply)
