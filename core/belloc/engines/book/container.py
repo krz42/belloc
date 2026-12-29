@@ -132,14 +132,14 @@ class Container:
     # ---------------------------------------------------------------- запіс
 
     def dead_entries(self, name: str, gone: Gone) -> list:
-        """Пункты зместу, якія вядуць у выкінутае, — як замены на пустое."""
+        """Чаго ў змесце не будзе: пункты, якія вядуць у выкінутае, і спісы старонак."""
         def dead(href):
             path = self.join(name, href) if href.split("#")[0] else name
             return path in gone.files or (path, unquote(href.partition("#")[2])) in gone.ids
 
         def links(n):
             return [x.attrs[a] for x in (n, *n.walk()) for a in ("href", "src") if a in x.attrs]
-        out = []
+        out = [(a, b, b"") for a, b in self.parse(name, xhtml.page_lists)]
         for n in self.parse(name, xhtml.parse).walk():
             if n.tag in ("li", "navPoint", "pageTarget", "navTarget", "reference"):
                 found = links(n)

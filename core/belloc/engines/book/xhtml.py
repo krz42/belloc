@@ -31,6 +31,7 @@ VOID = frozenset({"br", "img", "hr", "wbr", "image", "audio", "video", "object",
 PLAIN = frozenset("b i em strong u s sub sup small cite q code br".split())
 
 LETTER = re.compile(r"[^\W\d_]")
+PAGE_NAME = re.compile(r"\[?(?:(?:pg|p|page)\b\.?\s*)?(?:\d+|[ivxlc]+)\]?", re.I)
 NOTE = re.compile(r"\[\^(.+?)\^\]", re.S)
 TAG = re.compile(r"<(/?)([A-Za-z]+\d*)\s*(/?)>")
 _CHUNK = re.compile(r"<!--.*?-->|<\?.*?\?>|<!\[CDATA\[(.*?)\]\]>", re.S)
@@ -348,6 +349,21 @@ def labels(raw: bytes) -> list[Label]:
                 walk(k, inside or k.tag in ("nav", "navMap", "pageList", "navList"))
     walk(parse(raw), False)
     return [x for x in out if LETTER.search(x.text)]
+
+
+def page_lists(raw: bytes) -> list[tuple[int, int]]:
+    """Спісы старонак папяровага выдання («[Pg 5]»): у перакладзе гэтых старонак няма.
+    Project Gutenberg пазначае такі спіс не page-list, а landmarks, таму глядзім і на подпісы."""
+    out = []
+    for n in parse(raw).walk():
+        kind = n.attrs.get("epub:type", "").split()
+        if n.tag == "pageList" or n.tag == "nav" and "page-list" in kind:
+            out.append((n.start, n.end))
+        elif n.tag == "nav" and "toc" not in kind:
+            names = [_text(raw, k.inner, k.close).strip() for k in n.walk() if k.tag == "a"]
+            if names and all(PAGE_NAME.fullmatch(x) for x in names):
+                out.append((n.start, n.end))
+    return out
 
 
 # ---------------------------------------------------------------- пераклад → разметка

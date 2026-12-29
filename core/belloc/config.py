@@ -46,6 +46,7 @@ from .install.paths import inside
 PKG = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(PKG))
 GAMES = os.path.join(ROOT, "games")
+BOOKS = os.path.join(ROOT, "books")          # кнігі: той жа game.json, рухавік book
 FIRST_NEURAL_VERSION = "0.9.0"
 
 
@@ -59,8 +60,8 @@ def local_root() -> str:
 
 
 def game_roots() -> list[str]:
-    """Дзе шукаць гульні па імені: games/ рэпазіторыя, потым прыватныя local/private/games/."""
-    return [GAMES, os.path.join(local_root(), "private", "games")]
+    """Дзе шукаць гульні па імені: games/ і books/ рэпазіторыя, потым прыватныя local/private/games/."""
+    return [GAMES, BOOKS, os.path.join(local_root(), "private", "games")]
 
 
 def known_games() -> list[str]:

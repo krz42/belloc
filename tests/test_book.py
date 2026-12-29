@@ -306,6 +306,15 @@ class ReadyBookTest(BookCase):
         self.assertIn('<p><span id="p5"></span>Нейкі тэкст.</p>', out["OPS/c1.xhtml"])
         self.assertIn('<p>Other <span id="p6"></span>text.</p>', out["OPS/c1.xhtml"])
 
+    def test_no_list_of_paper_pages(self):
+        pages = '<nav epub:type="landmarks"><ol><li><a href="c1.xhtml">[Pg 5]</a></li></ol></nav>'
+        numbers = '<nav epub:type="toc"><ol><li><a href="c1.xhtml">I</a></li><li><a href="c2.xhtml">II</a></li></ol></nav>'
+        self.book(nav=numbers + pages)
+        self.assertEqual(self.extract()["toc"], {"t001": "I", "t002": "II", "t003": "Second part"})
+        nav = self.patch()["OPS/nav.xhtml"]
+        self.assertNotIn("Pg", nav)
+        self.assertIn(">II<", nav)
+
     def test_picture_description(self):
         self.book({"c1.xhtml": '<p>See <img src="a.png" alt="A cat &amp; dog"/> it.</p><div><img alt="Tree" src="b.png"/></div>'},
                   nav=None)
