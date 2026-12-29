@@ -10,7 +10,7 @@ from ...config import Loc, neural
 from ...payload import asset
 from . import xhtml
 from .common import SECTION, original, known, output, read
-from .container import Changes, Container, uid
+from .container import GENERATOR, Changes, Container, uid
 
 NOTES, ABOUT = "belloc-notes.xhtml", "belloc-about.xhtml"
 NEURAL = "Нейрапераклад: тэкст перакладзены моўнай мадэллю, чалавекам цалкам не вычытаны."
@@ -47,7 +47,7 @@ def _about(box: Container, s: dict, credits: str) -> str:
 
 
 class _Notes:
-    """Зноскі перакладчыка: нумар у тэксце ↔ запіс у раздзеле «Зноскі»."""
+    """Зноскі перакладчыка: нумар у тэксце ↔ запіс у раздзеле ў канцы кнігі."""
 
     def __init__(self, box: Container):
         self.box, self.items = box, []
@@ -67,7 +67,7 @@ class _Notes:
         for n, (file, text) in enumerate(self.items, 1):
             back = html.escape(posixpath.relpath(file, posixpath.dirname(self.path) or "."))
             rows.append(f'<p id="belloc-note{n}">{n}. {text} <a href="{back}#belloc-ref{n}">↩</a></p>')
-        return NOTES, _page(self.box, "Зноскі", "<h2>Зноскі</h2>" + "".join(rows))
+        return NOTES, _page(self.box, "Зноскі перакладчыка", "<h2>Зноскі перакладчыка</h2>" + "".join(rows))
 
 
 def _localize(raw: bytes, title: str, source_lang: str, epub3: bool) -> list:
@@ -76,6 +76,9 @@ def _localize(raw: bytes, title: str, source_lang: str, epub3: bool) -> list:
     for n in xhtml.parse(raw).walk():
         if n.tag == "title" and n.close > n.inner:
             out.append((n.inner, n.close, html.escape(title).encode()))
+            continue
+        if n.tag == "meta" and n.attrs.get("name") in (*GENERATOR, "dtb:uid"):
+            out.append((n.start, n.end, b""))
             continue
         old = tag = raw[n.start:n.inner].decode("utf-8")
         for a in ("xml:lang", "lang"):

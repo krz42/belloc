@@ -306,6 +306,19 @@ class ReadyBookTest(BookCase):
         self.assertIn('<p><span id="p5"></span>Нейкі тэкст.</p>', out["OPS/c1.xhtml"])
         self.assertIn('<p>Other <span id="p6"></span>text.</p>', out["OPS/c1.xhtml"])
 
+    def test_order_of_contents_has_no_gaps(self):
+        self.book({"c1.xhtml": '<p class="lic">Terms</p>', "c2.xhtml": "<h1>Two</h1>"}, {"drop": ["lic"]})
+        self.extract()
+        ncx = self.patch()["OPS/toc.ncx"]
+        self.assertNotIn('id="n1"', ncx)
+        self.assertIn('id="n2" playOrder="1"', ncx)
+
+    def test_program_that_made_the_original_is_not_named(self):
+        page = PAGE.replace("</head>", '<meta name="generator" content="Maker"/></head>') % "<h1>One</h1>"
+        self.book({"c1.xhtml": page, "c2.xhtml": page}, raw=True)
+        self.extract()
+        self.assertNotIn("Maker", self.patch()["OPS/c1.xhtml"])
+
     def test_no_list_of_paper_pages(self):
         pages = '<nav epub:type="landmarks"><ol><li><a href="c1.xhtml">[Pg 5]</a></li></ol></nav>'
         numbers = '<nav epub:type="toc"><ol><li><a href="c1.xhtml">I</a></li><li><a href="c2.xhtml">II</a></li></ol></nav>'

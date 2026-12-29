@@ -16,6 +16,7 @@ XHTML = "application/xhtml+xml"
 IMAGE = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png"}
 DC = 'xmlns:dc="http://purl.org/dc/elements/1.1/"'
 # звесткі пра арыгінальнае выданне: у перакладу яны свае або іх няма
+GENERATOR = ("generator", "dtb:generator")          # чым зроблены файл арыгінала
 OLD_META = frozenset("title language identifier date publisher source description subject contributor relation".split())
 
 
@@ -154,7 +155,7 @@ class Container:
             old = n.tag in OLD_META or n.tag == "creator" and ch.author
             if n.tag == "identifier" and self.encryption:
                 old = False                                # ім зашыфраваныя шрыфты кнігі
-            if n.tag == "meta" and n.attrs.get("name") in ("generator",):
+            if n.tag == "meta" and n.attrs.get("name") in GENERATOR:
                 old = True
             if old:
                 gone.add("#" + n.attrs.get("id", ""))
@@ -215,8 +216,16 @@ class Container:
             if f:
                 files.setdefault(f, []).extend(self.dead_entries(f, ch.gone))
         if self.ncx:
-            raw = self.raw(self.ncx)
+            raw, cut = self.raw(self.ncx), files[self.ncx][:]
+            left = [n for n in self.parse(self.ncx, xhtml.parse).walk() if n.attrs.get("playOrder", "").isdigit()
+                    and not any(a <= n.start < b for a, b, _ in cut)]
+            order = {x: str(i) for i, x in enumerate(sorted({n.attrs["playOrder"] for n in left}, key=int), 1)}
+            for n in left:                       # пасля выкінутых пунктаў — зноў 1, 2, 3
+                tag = raw[n.start:n.inner].decode()
+                files[self.ncx].append((n.start, n.inner, xhtml.set_attr(tag, "playOrder", order[n.attrs["playOrder"]]).encode()))
             for n in self.parse(self.ncx, xhtml.parse).walk():
+                if n.tag == "meta" and n.attrs.get("name") in GENERATOR:
+                    files[self.ncx].append((n.start, n.end, b""))
                 if n.tag == "meta" and n.attrs.get("name") == "dtb:uid" and not self.encryption:
                     tag = xhtml.set_attr(raw[n.start:n.inner].decode(), "content", ch.uid)
                     files[self.ncx].append((n.start, n.inner, tag.encode()))
