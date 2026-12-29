@@ -14,10 +14,11 @@ from . import xhtml
 
 XHTML = "application/xhtml+xml"
 IMAGE = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png"}
+JPEG = {"image/jpg": "image/jpeg"}          # няправільная, але частая назва тыпу
 DC = 'xmlns:dc="http://purl.org/dc/elements/1.1/"'
 # звесткі пра арыгінальнае выданне: у перакладу яны свае або іх няма
 GENERATOR = ("generator", "dtb:generator")          # чым зроблены файл арыгінала
-OLD_META = frozenset("title language identifier date publisher source description subject contributor relation".split())
+OLD_META = frozenset("title language identifier date publisher source description subject relation".split())
 
 
 @dataclass
@@ -46,6 +47,7 @@ class Changes:
     gone: Gone
     files: dict[str, list] = field(default_factory=dict)       # файл → замены
     first: tuple[str, str] | None = None                       # старонка пра пераклад (імя, XHTML)
+    after: bool = False                                        # яна ідзе пасля першай старонкі (вокладкі)
     last: tuple[str, str] | None = None                        # зноскі
     cover: str | None = None                                   # файл вокладкі на дыску
 
@@ -65,8 +67,7 @@ class Container:
         self.opf = m.group(1).decode()
         self.tree = self.parse(self.opf, xhtml.parse)
         package = self.tree.kids[0]
-        self.version = package.attrs.get("version", "2.0")
-        self.epub3 = not self.version.startswith("2")
+        self.epub3 = not package.attrs.get("version", "2.0").startswith("2")
         self.uid_id = package.attrs.get("unique-identifier", "")
         nodes = list(package.walk())
         self.metadata = self._one(nodes, "metadata")
@@ -77,12 +78,13 @@ class Container:
                                           frozenset(n.attrs.get("properties", "").split()), n)
                       for n in nodes if n.tag == "item" and "href" in n.attrs and "id" in n.attrs}
         self.refs = [n for n in nodes if n.tag == "itemref" and n.attrs.get("idref") in self.items]
-        self.guide = [n for n in nodes if n.tag == "reference"]
         self.nav = next((i.path for i in self.items.values() if "nav" in i.props), None)
         self.ncx = next((i.path for i in self.items.values() if i.type == "application/x-dtbncx+xml"
                          and i.path in self.names), None)
         self.texts = [p for n in self.refs if (p := self.items[n.attrs["idref"]].path) != self.nav
                       and self.items[n.attrs["idref"]].type in (XHTML, "text/html")]
+        self.texts += [i.path for i in self.items.values() if i.type == XHTML and i.path in self.names
+                       and i.path not in self.texts and i.path != self.nav]      # па-за парадкам чытання
         self.texts += [self.nav] if self.nav else []
         self._refuse_drm()
 
@@ -132,12 +134,13 @@ class Container:
 
     # ---------------------------------------------------------------- запіс
 
+    def is_dead(self, name: str, href: str, gone: Gone) -> bool:
+        """Ці вядзе спасылка са старонкі name у выкінутае."""
+        path = self.join(name, href) if href.split("#")[0] else name
+        return path in gone.files or (path, unquote(href.partition("#")[2])) in gone.ids
+
     def dead_entries(self, name: str, gone: Gone) -> list:
         """Чаго ў змесце не будзе: пункты, якія вядуць у выкінутае, і спісы старонак."""
-        def dead(href):
-            path = self.join(name, href) if href.split("#")[0] else name
-            return path in gone.files or (path, unquote(href.partition("#")[2])) in gone.ids
-
         def links(n):
             return [(x, a) for x in (n, *n.walk()) for a in ("href", "src") if a in x.attrs]
         raw = self.raw(name)
@@ -147,10 +150,10 @@ class Container:
             if not entry and n.tag not in ("nav", "ol", "guide", "pageList", "navList"):
                 continue                               # спіс, у якім нічога не засталося, таксама лішні
             found = links(n)
-            live = [x.attrs[a] for x, a in found if not dead(x.attrs[a])]
+            live = [x.attrs[a] for x, a in found if not self.is_dead(name, x.attrs[a], gone)]
             if found and not live:
                 out.append((n.start, n.end, b""))
-            elif entry and found and dead(found[0][0].attrs[found[0][1]]):
+            elif entry and found and self.is_dead(name, found[0][0].attrs[found[0][1]], gone):
                 x, a = found[0]                        # частка без свайго файла — у першы жывы раздзел
                 out.append((x.start, x.inner, xhtml.set_attr(raw[x.start:x.inner].decode(), a, live[0]).encode()))
         return out
@@ -158,6 +161,7 @@ class Container:
     def _opf_changes(self, ch: Changes, cover: Item | None) -> list:
         raw, esc = self.raw(self.opf), html.escape
         gone, out = set(), []
+        ns = (re.match(rb"<([\w.-]+:)?", raw[self.manifest.start:]).group(1) or b"").decode()     # <opf:item>
         for n in self.metadata.kids:
             old = n.tag in OLD_META or n.tag == "creator" and ch.author
             if n.tag == "identifier" and self.encryption:
@@ -180,22 +184,21 @@ class Container:
         if ch.cover and not cover:
             name = "belloc-cover" + os.path.splitext(ch.cover)[1].lower()
             props = ' properties="cover-image"' if self.epub3 else ""
-            items.append(f'<item id="belloc-cover" href="{name}" media-type="{IMAGE[os.path.splitext(name)[1]]}"{props}/>')
-            new.append('<meta name="cover" content="belloc-cover"/>')
+            items.append(f'<{ns}item id="belloc-cover" href="{name}" media-type="{IMAGE[os.path.splitext(name)[1]]}"{props}/>')
+            new.append(f'<{ns}meta name="cover" content="belloc-cover"/>')
         for page in (ch.first, ch.last):
             if page:
                 ident = page[0].removesuffix(".xhtml")
-                items.append(f'<item id="{ident}" href="{page[0]}" media-type="{XHTML}"/>')
-                refs.append(f'<itemref idref="{ident}"/>')
+                items.append(f'<{ns}item id="{ident}" href="{page[0]}" media-type="{XHTML}"/>')
+                refs.append(f'<{ns}itemref idref="{ident}"/>')
+        out += self._language(self.opf)
         out.append((self.metadata.inner, self.metadata.inner, "".join(new).encode()))
         out.append((self.manifest.close, self.manifest.close, "".join(items).encode()))
         out += [(i.node.start, i.node.end, b"") for i in self.items.values() if i.path in ch.gone.files]
         kept = [n for n in self.refs if self.items[n.attrs["idref"]].path not in ch.gone.files]
         out += [(n.start, n.end, b"") for n in self.refs if n not in kept]
         if ch.first:
-            # пасля вокладкі, калі кніга пачынаецца з яе (старонка без тэксту)
-            head = kept and self.items[kept[0].attrs["idref"]].path
-            at = kept[0].end if head and not self.parse(head, xhtml.read).segments else self.spine.inner
+            at = kept[0].end if kept and ch.after else self.spine.inner
             out.append((at, at, refs.pop(0).encode()))
         out.append((self.spine.close, self.spine.close, "".join(refs).encode()))
         tag = raw[self.spine.start:self.spine.inner].decode()
@@ -203,16 +206,23 @@ class Container:
             out.append((self.spine.start, self.spine.inner, xhtml.set_attr(tag, "page-progression-direction", "ltr").encode()))
         return out + self.dead_entries(self.opf, ch.gone)
 
+    def _language(self, name: str) -> list:
+        """Мова ўсяго файла (package, ncx)."""
+        n = self.parse(name, xhtml.parse).kids[0]
+        tag = self.raw(name)[n.start:n.inner].decode()
+        return [(n.start, n.inner, xhtml.set_attr(tag, "xml:lang", "be").encode())] if "xml:lang" in n.attrs else []
+
     def _cover(self) -> Item | None:
         ident = next((n.attrs.get("content") for n in self.metadata.walk()
                       if n.tag == "meta" and n.attrs.get("name") == "cover"), None)
-        return next((i for i in self.items.values() if "cover-image" in i.props), None) or self.items.get(ident)
+        found = next((i for i in self.items.values() if "cover-image" in i.props), None) or self.items.get(ident)
+        return found if found and found.type.startswith("image/") else None
 
     def write(self, dest: str, ch: Changes):
         cover, folder, swap = self._cover(), posixpath.dirname(self.opf), {}
         if ch.cover:
             ext = os.path.splitext(ch.cover)[1].lower()
-            if ext not in IMAGE or cover and IMAGE[ext] != cover.type:
+            if ext not in IMAGE or cover and IMAGE[ext] != JPEG.get(cover.type, cover.type):
                 raise SystemExit(f"вокладка {os.path.basename(ch.cover)}: патрэбны файл "
                                  f"{cover.type if cover else 'JPEG або PNG'}, як у арыгінале")
             with open(ch.cover, "rb") as f:
@@ -223,6 +233,7 @@ class Container:
             if f:
                 files.setdefault(f, []).extend(self.dead_entries(f, ch.gone))
         if self.ncx:
+            files[self.ncx] += self._language(self.ncx)
             raw, cut = self.raw(self.ncx), files[self.ncx][:]
             left = [n for n in self.parse(self.ncx, xhtml.parse).walk() if n.attrs.get("playOrder", "").isdigit()
                     and not any(a <= n.start < b for a, b, _ in cut)]

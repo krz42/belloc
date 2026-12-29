@@ -15,8 +15,9 @@ import zipfile
 
 from ...install.target import sha256
 
+MARKDOWN = "markdown-raw_tex-raw_attribute"          # незнаёмыя каманды TeX Pandoc выкінуў бы разам з тэкстам
 FORMATS = {".docx": "docx", ".odt": "odt", ".fb2": "fb2", ".html": "html", ".htm": "html", ".xhtml": "html",
-           ".md": "markdown", ".markdown": "markdown", ".txt": "txt"}
+           ".md": MARKDOWN, ".markdown": MARKDOWN, ".txt": "txt"}
 CALIBRE = (".mobi", ".azw", ".azw3", ".prc", ".lit", ".pdb", ".doc", ".rtf")
 TITLE_PAGE = "titlepage"            # клас тытульнай старонкі Pandoc: у перакладу свая
 KNOWN = "EPUB, DOCX, ODT, FB2, HTML, Markdown, TXT"
@@ -40,6 +41,8 @@ def epub(path: str, fresh: bool = False) -> str:
     if not fresh:
         if not os.path.isfile(ready):
             raise SystemExit(f"няма {ready} — спачатку extract")
+        if os.path.isfile(path) and _comment(ready) != sha256(path).encode():
+            raise SystemExit(f"{os.path.basename(path)} змяніўся пасля extract — запусціце extract і sync")
         return ready
     if not os.path.isfile(path):
         raise SystemExit(f"няма арыгінала кнігі: {path}")
@@ -61,13 +64,14 @@ def txt_to_html(text: str) -> str:
     """Просты тэкст: абзацы — праз пусты радок, `# Назва` — загаловак. Астатнія знакі
     (*, _, 1.) застаюцца тэкстам, таму не Markdown."""
     out = []
-    for part in re.split(r"\n[ \t]*\n", text.replace("\r\n", "\n").replace("\r", "\n")):
-        part = " ".join(line.strip() for line in part.split("\n")).strip()
-        head = re.match(r"(#{1,6})\s+(.+)", part)
-        if head:
-            out.append(f"<h{len(head[1])}>{html.escape(head[2])}</h{len(head[1])}>")
-        elif part:
-            out.append(f"<p>{html.escape(part)}</p>")
+    for block in re.split(r"\n[ \t]*\n", text.replace("\r\n", "\n").replace("\r", "\n")):
+        head, *rest = lines = [line.strip() for line in block.strip().split("\n")]
+        title = re.fullmatch(r"(#{1,6})\s+(.+)", head)
+        if title:
+            out.append(f"<h{len(title[1])}>{html.escape(title[2])}</h{len(title[1])}>")
+            lines = rest
+        if any(lines):
+            out.append(f"<p>{html.escape(' '.join(lines))}</p>")
     return "<html><body>" + "\n".join(out) + "</body></html>"
 
 
@@ -104,3 +108,6 @@ def _pandoc(path: str, fmt: str, ready: str, mark: bytes, title: str = ""):
         if os.path.exists(tmp):
             os.remove(tmp)
     print(f"{name} → {os.path.basename(ready)}")
+    if r.stderr.strip():                    # напрыклад, малюнак, якога няма на месцы
+        print(f"Pandoc: {r.stderr.decode('utf-8', 'replace').strip()}\n"
+              f"  выправіўшы, выдаліце {os.path.basename(ready)} і паўтарыце extract")

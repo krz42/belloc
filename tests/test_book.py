@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "core"))
 
 from belloc import config, tables  # noqa: E402
 from belloc.engines import base, book  # noqa: E402
-from belloc.engines.book import xhtml  # noqa: E402
+from belloc.engines.book import convert, xhtml  # noqa: E402
 
 CONTAINER = ('<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">'
              '<rootfiles><rootfile full-path="OPS/content.opf" media-type="application/oebps-package+xml"/>'
@@ -172,6 +172,40 @@ class TextTest(BookCase):
         self.book({"c1.xhtml": "<pre>a line\n  next line</pre>"}, nav=None)
         self.assertEqual(self.extract()["ch01"]["p001"], "a line\n  next line")
 
+    def test_pictures_and_formulas_are_not_opened(self):
+        page = '<p>[5]</p><div><svg><title>Map</title><path/></svg></div><p><math x="1"><mi>E</mi></math></p><p>Text <svg><text>Sea</text></svg></p>'
+        self.book({"c1.xhtml": page.replace("<p>[5]", '<p class="pn">[5]'), "c2.xhtml": '<p class="pn">[6]</p><svg><path/></svg>'},
+                  {"drop": ["pn"]})
+        self.assertEqual(self.extract()["ch01"], {"p001": "Text <x1/>"})
+        for x in ("Map", "Sea"):
+            self.assertIn(x, self.log)
+        out = self.patch()
+        self.assertIn("<title>Map</title>", out["OPS/c1.xhtml"])
+        self.assertIn("<path/>", out["OPS/c2.xhtml"])           # старонка з адным малюнкам не выкідаецца
+
+    def test_language_inside_a_paragraph(self):
+        self.book({"c1.xhtml": '<p>He said <span lang="en" class="q">hello</span> and <span lang="fr">oui</span>.</p>'})
+        self.extract()
+        self.translate({"He said <span1>hello</span1> and <span2>oui</span2>.": "Сказаў <span1>гэй</span1> і <span2>oui</span2>."})
+        self.assertIn('<span lang="be" class="q">гэй</span> і <span lang="fr">oui</span>', self.patch()["OPS/c1.xhtml"])
+
+    def test_shown_entity_stays(self):
+        self.book({"c1.xhtml": "<p>Write &amp;lt; for a &lt; b.</p>"})
+        row, = self.extract()["ch01"].values()
+        self.assertEqual(row, "Write &amp;lt; for a &lt; b.")
+        self.translate(lambda s: s.replace("Write", "Пішы"))
+        self.assertIn("<p>Пішы &amp;lt; for a &lt; b.</p>", self.patch()["OPS/c1.xhtml"])
+
+    def test_note_or_tag_in_the_wrong_place(self):
+        self.book({"c1.xhtml": '<p><img src="a.png" alt="Tree"/></p><p>A <a href="c2.xhtml">link</a>.</p>', "c2.xhtml": "<h1>Two</h1>"})
+        for text, bel, message in (("Tree", "Дрэва[^яно^]", "ch01/p001.alt1"),
+                                   ("A <a1>link</a1>.", "Тут <a1>спасылка[^яна^]</a1>.", "зноска ўнутры спасылкі")):
+            self.extract()
+            self.translate({text: bel})
+            with self.assertRaisesRegex(SystemExit, message):
+                self.patch()
+            self.translate({text: "" })
+
     def test_text_not_taken_is_named(self):
         self.book({"c1.xhtml": "<p>Text</p><p>* * *</p><svg xmlns='http://www.w3.org/2000/svg'><text>Map</text></svg>"},
                   nav=None)
@@ -214,6 +248,14 @@ class KeysTest(BookCase):
         self.assertNotIn("састарэла", self.log)
         self.assertEqual(src["ch01"]["p001+1"], "New.")
         self.assertEqual([k for k in src["ch01"]][:3], ["p001", "p001+1", "p002"])
+
+    def test_edited_paragraph_next_to_a_new_one_is_not_lost(self):
+        self.book({"c1.xhtml": "<p>Aaa</p><p>Bbb</p><p>Ccc</p>"}, nav=None)
+        self.extract()
+        self.translate({"Bbb": "Пер"})
+        write_epub(os.path.join(self.folder, "orig.epub"), {"c1.xhtml": "<p>Aaa</p><p>Bbb fixed</p><p>New</p><p>Ccc</p>"}, nav=None)
+        self.extract()
+        self.assertIn("Пер", " ".join(r["note"] for r in tables.load_all(self.loc)["ch01"]))
 
     def test_edited_paragraph_becomes_stale(self):
         self.book()
@@ -322,6 +364,34 @@ class ReadyBookTest(BookCase):
         self.assertNotIn("landmarks", nav)                      # пусты спіс — памылка EPUB
         self.assertNotIn("c1.xhtml", nav)                       # раздзел з жывымі пунктамі вядзе ў першы з іх
         self.assertEqual(nav.count('href="c2.xhtml"'), 2)
+
+    def test_link_in_text_to_a_dropped_page(self):
+        self.book({"c1.xhtml": '<p>See <a href="lic.xhtml">licence</a>, <a href="c2.xhtml">two</a>.</p><p>And <a href="lic.xhtml">it</a>.</p>',
+                   "c2.xhtml": "<h1>Two</h1>", "lic.xhtml": "<p>No class here</p>"}, {"drop": ["lic.xhtml"]})
+        self.extract()
+        self.translate({"See <a1>licence</a1>, <a2>two</a2>.": "Гл. <a1>умовы</a1>, <a2>два</a2>."})
+        out = self.patch()
+        self.assertNotIn("OPS/lic.xhtml", out)
+        self.assertIn('Гл. <a>умовы</a>, <a href="c2.xhtml">два</a>.</p><p>And <a>it</a>.', out["OPS/c1.xhtml"])
+
+    def test_contents_follow_their_own_chapter(self):
+        nav = NAV.replace("Second part", "One")
+        self.book({"c1.xhtml": "<h1>One</h1><p>A.</p>", "c2.xhtml": "<h1>One</h1><p>B.</p>"}, nav=nav)
+        self.extract()
+        for t, bel in (("ch01", "Адзін"), ("ch02", "Адна")):
+            rows = tables.load_all(self.loc)[t]
+            rows[0]["bel"] = bel
+            tables.save(self.loc, t, rows)
+        nav = self.patch()["OPS/nav.xhtml"]
+        self.assertIn('"c1.xhtml">Адзін<', nav)
+        self.assertIn('"c2.xhtml">Адна<', nav)
+
+    def test_cover_with_a_name_stays_first(self):
+        nav = NAV.replace("One", "Cover")
+        self.book({"c1.xhtml": '<div><img src="a.png" alt="Cover"/></div>', "c2.xhtml": "<h1>Two</h1>"}, nav=nav)
+        src = self.extract()
+        self.assertIn("Cover", src["toc"].values())             # апісанне малюнка — не загаловак
+        self.assertRegex(self.patch()["OPS/content.opf"], r'idref="c1"/><itemref idref="belloc-about"')
 
     def test_program_that_made_the_original_is_not_named(self):
         page = PAGE.replace("</head>", '<meta name="generator" content="Maker"/></head>') % "<h1>One</h1>"
@@ -481,6 +551,22 @@ Bye.
         text = [v for rows in self.extract().values() for v in rows.values()]
         self.assertIn("1894. was *a* year of $5 and [@x].", text)
         self.assertIn("Two", text)
+
+    def test_heading_line_in_plain_text(self):
+        self.assertIn("<h1>One</h1>\n<p>It was dark.</p>", convert.txt_to_html("# One\nIt was\ndark."))
+
+    def test_what_pandoc_could_not_take(self):
+        self.book(name=None, section={"file": "k.md"})
+        path = os.path.join(self.folder, "k.md")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("# One\n\nSee ![Map](no.png) \\lost{words}.\n")
+        src = self.extract()
+        self.assertIn("no.png", self.log)
+        self.assertIn("words", " ".join(src["ch01"].values()))
+        with open(path, "a", encoding="utf-8") as f:
+            f.write("\nMore.\n")
+        with self.assertRaisesRegex(SystemExit, "extract"):
+            self.patch()
 
     def test_converted_once(self):
         self.make("a.md")

@@ -8,7 +8,7 @@
 
   <i>, <b>, <br/>     тэг без атрыбутаў — як ёсць
   <a1>…</a1>, <x2/>   тэг з атрыбутамі або без тэксту (малюнак): сам тэг застаецца ў кнізе
-  &lt;                знак «<» у тэксце кнігі
+  &lt;                знак «<» у тэксце кнігі (а напісанае ў ёй «&lt;» — &amp;lt;)
   [^…^]               зноска перакладчыка — толькі ў перакладзе
 
 Абгортка вакол усяго абзаца і пустыя якары старонак не паказваюцца.
@@ -27,6 +27,8 @@ BLOCK = frozenset("""address article aside blockquote body caption center dd det
     table tbody td tfoot th thead tr ul""".split())
 SKIP = frozenset({"head", "script", "style", "svg", "math", "template"})
 VOID = frozenset({"br", "img", "hr", "wbr", "image", "audio", "video", "object", "iframe"})
+OPAQUE = VOID | SKIP                # унутр не заходзім: у радку гэта <x1/>
+MEDIA = frozenset({"img", "image", "audio", "video", "object", "iframe", "svg", "math"})
 # тэгі без атрыбутаў, якія перакладчык можа паставіць сам
 PLAIN = frozenset("b i em strong u s sub sup small cite q code br".split())
 
@@ -129,13 +131,18 @@ def parse(raw: bytes) -> Node:
     return root
 
 
+def _show(text: str) -> str:
+    """Знак «<» у радку — &lt;, каб не блытаўся з тэгамі; escape() вяртае назад."""
+    return re.sub(r"&((?:amp;)*lt;)", r"&amp;\1", text).replace("<", "&lt;")
+
+
 def _text(raw: bytes, a: int, b: int) -> str:
-    """Тэкст паміж тэгамі: без каментароў, з CDATA, знак «<» — як &lt;."""
+    """Тэкст паміж тэгамі: без каментароў, з CDATA."""
     out, pos, s = [], 0, raw[a:b].decode("utf-8")
     for m in _CHUNK.finditer(s):
         out += [html.unescape(s[pos:m.start()]), m.group(1) or ""]
         pos = m.end()
-    return "".join([*out, html.unescape(s[pos:])]).replace("<", "&lt;")
+    return _show("".join([*out, html.unescape(s[pos:])]))
 
 
 def plain(text: str) -> str:
@@ -145,7 +152,8 @@ def plain(text: str) -> str:
 
 
 def escape(text: str) -> str:
-    return text.replace("&lt;", "<").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    text = re.sub(r"&(amp;)?((?:amp;)*lt;)", lambda m: "&" + m[2] if m[1] else "<", text)
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
 @dataclass
@@ -163,7 +171,7 @@ class Segment:
     start: int                  # межы тэксту ў файле
     end: int
     text: str = ""
-    codes: dict = field(default_factory=dict)      # a1 → (адкрыццё, закрыццё)
+    codes: dict = field(default_factory=dict)      # a1 → межы ў файле: (адкрыццё, закрыццё)
     anchors: str = ""           # пустыя якары, што стаялі ўнутры
     alts: list[Alt] = field(default_factory=list)
 
@@ -199,7 +207,7 @@ def _is_empty(raw: bytes, node: Node) -> bool:
     """Ні тэксту, ні малюнкаў — на любой глыбіні."""
     pos = node.inner
     for k in node.kids:
-        if _text(raw, pos, k.start).strip() or k.tag in VOID or k.tag in SKIP or not _is_empty(raw, k):
+        if _text(raw, pos, k.start).strip() or k.tag in OPAQUE or not _is_empty(raw, k):
             return False
         pos = k.end
     return not _text(raw, pos, node.close).strip()
@@ -207,7 +215,7 @@ def _is_empty(raw: bytes, node: Node) -> bool:
 
 def _segment(raw: bytes, node: Node, tag: str, drop: frozenset[str]) -> Segment:
     # абгортка на ўвесь абзац: пераклад кладзецца ўнутр яе (не ў спасылку: у ёй нельга зноску)
-    while (len(node.kids) == 1 and node.kids[0].tag not in VOID and node.kids[0].tag != "a"
+    while (len(node.kids) == 1 and node.kids[0].tag not in OPAQUE and node.kids[0].tag != "a"
            and node.kids[0].attrs and node.kids[0].inner < node.kids[0].close and not drop & _classes(node.kids[0])
            and not (raw[node.inner:node.kids[0].start] + raw[node.kids[0].end:node.close]).strip()):
         node = node.kids[0]
@@ -222,15 +230,14 @@ def _segment(raw: bytes, node: Node, tag: str, drop: frozenset[str]) -> Segment:
             if drop & _classes(k):
                 seg.anchors += _anchors(k)
                 continue
-            source = raw[k.start:k.end].decode("utf-8")
-            if k.tag in VOID or k.tag in SKIP or _is_empty(raw, k):
+            if k.tag in OPAQUE or _is_empty(raw, k):
                 if k.tag == "br" and not k.attrs:
                     out.append("<br/>")
                 elif _is_anchor(k):
-                    seg.anchors += source
+                    seg.anchors += raw[k.start:k.end].decode("utf-8")
                 else:
                     code = f"x{len(seg.codes) + 1}"
-                    seg.codes[code] = (source, "")
+                    seg.codes[code] = ((k.start, k.end), (k.end, k.end))
                     out.append(f"<{code}/>")
                     if LETTER.search(k.attrs.get("alt", "")):
                         seg.alts.append(Alt(code, k.start, k.inner, k.attrs["alt"].strip()))
@@ -238,7 +245,7 @@ def _segment(raw: bytes, node: Node, tag: str, drop: frozenset[str]) -> Segment:
             name = k.tag
             if k.attrs or name not in PLAIN:
                 name = f"{k.tag if k.tag.isalpha() else 't'}{len(seg.codes) + 1}"
-                seg.codes[name] = (raw[k.start:k.inner].decode("utf-8"), raw[k.close:k.end].decode("utf-8"))
+                seg.codes[name] = ((k.start, k.inner), (k.close, k.end))
             out.append(f"<{name}>")
             add(k)
             out.append(f"</{name}>")
@@ -246,9 +253,8 @@ def _segment(raw: bytes, node: Node, tag: str, drop: frozenset[str]) -> Segment:
 
     add(node)
     text = "".join(out)
-    if tag != "pre":
-        text = re.sub(r"[ \t\r\n]+", " ", text)
-    seg.text = re.sub(r"(\s*<br/>)+$", "", text.strip())
+    text = text.rstrip().lstrip("\r\n") if tag == "pre" else re.sub(r"[ \t\r\n]+", " ", text).strip()
+    seg.text = re.sub(r"(\s*<br/>)+$", "", text)
     return seg
 
 
@@ -266,9 +272,6 @@ def read(raw: bytes, drop: frozenset[str] = frozenset(), nav: bool = False) -> P
 
     def take(n: Node, tag: str):
         seg = _segment(raw, n, tag, drop)
-        for k in n.walk():
-            if not drop & _classes(k):
-                page.has_media |= k.tag in ("img", "image", "video", "audio", "object")
         if LETTER.search(plain(seg.text)):
             page.segments.append(seg)
             return
@@ -289,10 +292,7 @@ def read(raw: bytes, drop: frozenset[str] = frozenset(), nav: bool = False) -> P
         if drop & _classes(n):
             remove(n)
         elif n.tag in SKIP or nav and n.tag == "nav":
-            if n.tag in ("svg", "math"):
-                page.has_media = True
-                page.left += [plain(_text(raw, k.inner, k.close))[:60] for k in n.walk()
-                              if not k.kids and k.inner < k.close and _text(raw, k.inner, k.close).strip()]
+            pass
         elif not n.has_block and n.tag in BLOCK:
             inline_drops(n)
             take(n, n.tag)
@@ -321,7 +321,20 @@ def read(raw: bytes, drop: frozenset[str] = frozenset(), nav: bool = False) -> P
                 run.append(k)
         flush(n.close)
 
-    walk(parse(raw))
+    def media(n: Node):
+        for k in n.kids:
+            if drop & _classes(k):
+                continue
+            page.has_media |= k.tag in MEDIA
+            if k.tag in ("svg", "math"):               # подпісы ўнутры малюнка не перакладаюцца
+                page.left += [plain(_text(raw, x.inner, x.close))[:60] for x in k.walk()
+                              if not x.kids and _text(raw, x.inner, x.close).strip()]
+            else:
+                media(k)
+
+    root = parse(raw)
+    walk(root)
+    media(root)
     return page
 
 
@@ -332,22 +345,25 @@ class Label:
     start: int
     end: int
     text: str
+    href: str                   # куды вядзе
+    row: object = None          # радок, чый пераклад — гэты подпіс (common.read)
 
 
 def labels(raw: bytes) -> list[Label]:
     """Подпісы зместу: спасылкі і загалоўкі <nav> або <text> у toc.ncx."""
     out: list[Label] = []
 
-    def walk(n: Node, inside: bool):
+    def walk(n: Node, inside: bool, href: str):
+        href = next((k.attrs.get("src", "") for k in n.kids if k.tag == "content"), href)
         for k in n.kids:
             if inside and (k.tag in ("a", "text") or k.tag in ("span", "h1", "h2", "h3", "h4", "h5", "h6")
                            and not any(x.tag == "a" for x in k.walk())):
                 text = re.sub(r"<br[^>]*>", " ", raw[k.inner:k.close].decode("utf-8"))
-                text = html.unescape(re.sub(r"<[^>]*>", "", text)).replace("<", "&lt;")
-                out.append(Label(k.inner, k.close, plain(text)))
+                text = _show(html.unescape(re.sub(r"<[^>]*>", "", text)))
+                out.append(Label(k.inner, k.close, plain(text), k.attrs.get("href", href)))
             else:
-                walk(k, inside or k.tag in ("nav", "navMap", "pageList", "navList"))
-    walk(parse(raw), False)
+                walk(k, inside or k.tag in ("nav", "navMap", "pageList", "navList"), href)
+    walk(parse(raw), False, "")
     return [x for x in out if LETTER.search(x.text)]
 
 
@@ -406,6 +422,9 @@ def render(bel: str, codes: dict, note=None) -> str:
     check(res)
     for i, m in enumerate(marks):
         check(m)
+        before = res[:res.index(f"\x01{i}\x02")]
+        if len(re.findall(r"<a[\s>]", before)) > before.count("</a>"):
+            raise Broken("зноска ўнутры спасылкі: пастаўце яе пасля </a…>")
         res = res.replace(f"\x01{i}\x02", note(m))
     return res
 

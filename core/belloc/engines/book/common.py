@@ -4,6 +4,7 @@ from __future__ import annotations
 import difflib
 import os
 import re
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 
 from ... import tables
@@ -21,11 +22,10 @@ HEADINGS = ("h1", "h2")            # з іх пачынаецца раздзел
 
 @dataclass
 class Row:
-    """Радок табліцы: тэкст кавалка, апісанне малюнка (alt) або подпіс зместу (file пусты)."""
+    """Радок табліцы: тэкст кавалка, апісанне малюнка (alt) або подпіс зместу (без segment)."""
     text: str
     table: str = ""
     key: str = ""
-    file: str = ""
     segment: xhtml.Segment | None = None
     alt: xhtml.Alt | None = None
 
@@ -66,8 +66,8 @@ def assign(rows: list[Row], old: list[list[str]]):
     used, kept = {(t, k) for t, k, _ in old}, {}
     match = difflib.SequenceMatcher(None, [h for *_, h in old], new, autojunk=False)
     for op, a, a2, b, b2 in match.get_opcodes():
-        if op == "equal" or op == "replace" and a2 - a == b2 - b:      # выпраўлены абзац — той жа ключ
-            kept.update({b + i: old[a + i][:2] for i in range(b2 - b)})
+        if op in ("equal", "replace"):         # выпраўлены абзац — той жа ключ: sync захавае стары пераклад у note
+            kept.update({b + i: old[a + i][:2] for i in range(min(a2 - a, b2 - b))})
     table, key = old[0][0], "p000"
     for i, r in enumerate(rows):
         if i in kept:
@@ -89,7 +89,11 @@ def read(game_dir: str, s: dict, old: list[list[str]], *, fresh: bool = False) -
     if path != original(game_dir, s):
         drop |= {convert.TITLE_PAGE}
     pages, rows, chapter, number, heading = {}, [], 0, 0, False
+    texts: dict[tuple, list[Row]] = defaultdict(list)              # (файл або "", тэкст) → радкі
     for f in box.texts:
+        if os.path.basename(f) in drop:
+            pages[f] = xhtml.Page(removed=[(0, 0, b"")])
+            continue
         page = pages[f] = box.parse(f, lambda raw: xhtml.read(raw, drop, nav=f == box.nav))
         first = True
         for seg in page.segments:
@@ -99,18 +103,27 @@ def read(game_dir: str, s: dict, old: list[list[str]], *, fresh: bool = False) -
             heading, number = opens, number + 1
             table, key = f"ch{chapter:02}", f"p{number:03}"
             if seg.text:
-                rows.append(Row(seg.text, table, key, f, seg))
-            rows += [Row(a.text, table, f"{key}.alt{i}", f, seg, a) for i, a in enumerate(seg.alts, 1)]
+                rows.append(Row(seg.text, table, key, seg))
+                for where in (f, ""):
+                    texts[where, xhtml.plain(seg.text)].append(rows[-1])
+            rows += [Row(a.text, table, f"{key}.alt{i}", seg, a) for i, a in enumerate(seg.alts, 1)]
     gone = Gone({f for f, p in pages.items() if p.removed and f != box.nav
                  and not (p.segments or p.left or p.has_media)},
                 {(f, i) for f, p in pages.items() for i in p.dead})
-    titles = {xhtml.plain(r.text) for r in rows} | {box.meta("title")}
-    labels = {}
+    labels, toc = {}, {}
     for f in filter(None, (box.nav, box.ncx)):
         dead = box.dead_entries(f, gone)
         labels[f] = [x for x in box.parse(f, xhtml.labels) if not any(a <= x.start < b for a, b, _ in dead)]
-    for x in dict.fromkeys(x.text for f in labels for x in labels[f]):
-        if x not in titles:
-            rows.append(Row(x, TOC, f"t{sum(r.table == TOC for r in rows) + 1:03}"))
+        seen: Counter = Counter()
+        for x in labels[f]:                                # спачатку загаловак той старонкі, куды вядзе подпіс
+            target = box.join(f, x.href)
+            same = texts.get((target, x.text)) or texts.get(("", x.text))
+            if same:
+                n = seen[target, x.text]
+                x.row = same[min(n, len(same) - 1)] if (target, x.text) in texts else same[0]
+                seen[target, x.text] += 1
+            elif x.text != box.meta("title"):
+                x.row = toc.setdefault(x.text, Row(x.text, TOC, f"t{len(toc) + 1:03}"))
+    rows += toc.values()
     assign(rows, old)
     return Book(box, pages, labels, rows, gone)
