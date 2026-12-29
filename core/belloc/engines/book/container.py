@@ -139,13 +139,20 @@ class Container:
             return path in gone.files or (path, unquote(href.partition("#")[2])) in gone.ids
 
         def links(n):
-            return [x.attrs[a] for x in (n, *n.walk()) for a in ("href", "src") if a in x.attrs]
+            return [(x, a) for x in (n, *n.walk()) for a in ("href", "src") if a in x.attrs]
+        raw = self.raw(name)
         out = [(a, b, b"") for a, b in self.parse(name, xhtml.page_lists)]
         for n in self.parse(name, xhtml.parse).walk():
-            if n.tag in ("li", "navPoint", "pageTarget", "navTarget", "reference"):
-                found = links(n)
-                if found and all(dead(h) for h in found):
-                    out.append((n.start, n.end, b""))
+            entry = n.tag in ("li", "navPoint", "pageTarget", "navTarget", "reference")
+            if not entry and n.tag not in ("nav", "ol", "guide", "pageList", "navList"):
+                continue                               # спіс, у якім нічога не засталося, таксама лішні
+            found = links(n)
+            live = [x.attrs[a] for x, a in found if not dead(x.attrs[a])]
+            if found and not live:
+                out.append((n.start, n.end, b""))
+            elif entry and found and dead(found[0][0].attrs[found[0][1]]):
+                x, a = found[0]                        # частка без свайго файла — у першы жывы раздзел
+                out.append((x.start, x.inner, xhtml.set_attr(raw[x.start:x.inner].decode(), a, live[0]).encode()))
         return out
 
     def _opf_changes(self, ch: Changes, cover: Item | None) -> list:

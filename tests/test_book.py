@@ -313,6 +313,16 @@ class ReadyBookTest(BookCase):
         self.assertNotIn('id="n1"', ncx)
         self.assertIn('id="n2" playOrder="1"', ncx)
 
+    def test_contents_stay_whole_without_dropped_parts(self):
+        nav = ('<nav epub:type="toc"><ol><li><a href="c1.xhtml">Terms</a><ol><li><a href="c2.xhtml">Two</a></li></ol></li></ol></nav>'
+               '<nav epub:type="landmarks"><h2>Guide</h2><ol><li><a href="c1.xhtml">Terms</a></li></ol></nav>')
+        self.book({"c1.xhtml": '<p class="lic">Terms</p>', "c2.xhtml": "<h1>Two</h1>"}, {"drop": ["lic"]}, nav=nav)
+        self.extract()
+        nav = self.patch()["OPS/nav.xhtml"]
+        self.assertNotIn("landmarks", nav)                      # пусты спіс — памылка EPUB
+        self.assertNotIn("c1.xhtml", nav)                       # раздзел з жывымі пунктамі вядзе ў першы з іх
+        self.assertEqual(nav.count('href="c2.xhtml"'), 2)
+
     def test_program_that_made_the_original_is_not_named(self):
         page = PAGE.replace("</head>", '<meta name="generator" content="Maker"/></head>') % "<h1>One</h1>"
         self.book({"c1.xhtml": page, "c2.xhtml": page}, raw=True)
