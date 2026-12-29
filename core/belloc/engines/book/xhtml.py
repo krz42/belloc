@@ -159,9 +159,7 @@ def escape(text: str) -> str:
 @dataclass
 class Alt:
     """Апісанне малюнка (атрыбут alt)."""
-    code: str                   # тэг малюнка ў тэксце кавалка: x2
-    start: int
-    inner: int
+    start: int                  # дзе тэг малюнка
     text: str
 
 
@@ -174,6 +172,7 @@ class Segment:
     codes: dict = field(default_factory=dict)      # a1 → межы ў файле: (адкрыццё, закрыццё)
     anchors: str = ""           # пустыя якары, што стаялі ўнутры
     alts: list[Alt] = field(default_factory=list)
+    linked: bool = False        # увесь кавалак ляжыць у спасылцы
 
 
 @dataclass
@@ -240,7 +239,7 @@ def _segment(raw: bytes, node: Node, tag: str, drop: frozenset[str]) -> Segment:
                     seg.codes[code] = ((k.start, k.end), (k.end, k.end))
                     out.append(f"<{code}/>")
                     if LETTER.search(k.attrs.get("alt", "")):
-                        seg.alts.append(Alt(code, k.start, k.inner, k.attrs["alt"].strip()))
+                        seg.alts.append(Alt(k.start, k.attrs["alt"].strip()))
                 continue
             name = k.tag
             if k.attrs or name not in PLAIN:
@@ -264,14 +263,19 @@ def read(raw: bytes, drop: frozenset[str] = frozenset(), nav: bool = False) -> P
     page = Page()
 
     def remove(n: Node):
-        if n.is_block:
+        text = plain(_text(raw, n.inner, n.close)) if not n.kids else plain(_segment(raw, n, n.tag, frozenset()).text)
+        if n.is_block and _ids(n) and (PAGE_NAME.fullmatch(text) or not LETTER.search(text)):
+            # нумар старонкі: на яго вядуць змест і паказальнік, таму месца застаецца
+            page.removed.append((n.inner, n.close, "".join(_anchors(k) for k in n.kids).encode()))
+        elif n.is_block:
             page.removed.append((n.start, n.end, b""))
             page.dead.update(_ids(n))
         else:
             page.removed.append((n.start, n.end, _anchors(n).encode()))
 
-    def take(n: Node, tag: str):
+    def take(n: Node, tag: str, linked: bool):
         seg = _segment(raw, n, tag, drop)
+        seg.linked = linked
         if LETTER.search(plain(seg.text)):
             page.segments.append(seg)
             return
@@ -288,18 +292,19 @@ def read(raw: bytes, drop: frozenset[str] = frozenset(), nav: bool = False) -> P
             else:
                 inline_drops(k)
 
-    def walk(n: Node):
+    def walk(n: Node, linked: bool = False):
+        linked = linked or n.tag == "a"
         if drop & _classes(n):
             remove(n)
         elif n.tag in SKIP or nav and n.tag == "nav":
             pass
         elif not n.has_block and n.tag in BLOCK:
             inline_drops(n)
-            take(n, n.tag)
+            take(n, n.tag, linked)
         else:
-            beside(n)
+            beside(n, linked)
 
-    def beside(n: Node):
+    def beside(n: Node, linked: bool):
         run: list[Node] = []
         pos = n.inner
 
@@ -309,13 +314,13 @@ def read(raw: bytes, drop: frozenset[str] = frozenset(), nav: bool = False) -> P
                 part.close = part.end = end
                 part.kids = list(run)
                 inline_drops(part)
-                take(part, n.tag)
+                take(part, n.tag, linked)
             run.clear()
 
         for k in n.kids:
-            if k.is_block or k.tag in SKIP:
+            if k.is_block or k.tag in SKIP - MEDIA:
                 flush(k.start)
-                walk(k)
+                walk(k, linked)
                 pos = k.end
             else:
                 run.append(k)
@@ -423,7 +428,7 @@ def render(bel: str, codes: dict, note=None) -> str:
     for i, m in enumerate(marks):
         check(m)
         before = res[:res.index(f"\x01{i}\x02")]
-        if len(re.findall(r"<a[\s>]", before)) > before.count("</a>"):
+        if len(re.findall(r"<a(?:\s[^>]*)?(?<!/)>", before)) > before.count("</a>"):
             raise Broken("зноска ўнутры спасылкі: пастаўце яе пасля </a…>")
         res = res.replace(f"\x01{i}\x02", note(m))
     return res

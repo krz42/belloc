@@ -118,6 +118,7 @@ def read(game_dir: str, s: dict, old: list[list[str]], *, fresh: bool = False) -
         for x in labels[f]:                                # спачатку загаловак той старонкі, куды вядзе подпіс
             target = box.join(f, x.href)
             same = texts.get((target, x.text)) or texts.get(("", x.text))
+            same = same and ([r for r in same if re.fullmatch("h[1-6]", r.segment.tag)] or same)
             if same:
                 n = seen[target, x.text]
                 x.row = same[min(n, len(same) - 1)] if (target, x.text) in texts else same[0]

@@ -183,6 +183,10 @@ class TextTest(BookCase):
         self.assertIn("<title>Map</title>", out["OPS/c1.xhtml"])
         self.assertIn("<path/>", out["OPS/c2.xhtml"])           # старонка з адным малюнкам не выкідаецца
 
+    def test_formula_in_a_list_item(self):
+        self.book({"c1.xhtml": "<ul><li>Let <math><mi>x</mi></math> be:<ol><li>a one</li></ol></li></ul>"}, nav=None)
+        self.assertEqual(list(self.extract()["ch01"].values()), ["Let <x1/> be:", "a one"])
+
     def test_language_inside_a_paragraph(self):
         self.book({"c1.xhtml": '<p>He said <span lang="en" class="q">hello</span> and <span lang="fr">oui</span>.</p>'})
         self.extract()
@@ -197,8 +201,8 @@ class TextTest(BookCase):
         self.assertIn("<p>Пішы &amp;lt; for a &lt; b.</p>", self.patch()["OPS/c1.xhtml"])
 
     def test_note_or_tag_in_the_wrong_place(self):
-        self.book({"c1.xhtml": '<p><img src="a.png" alt="Tree"/></p><p>A <a href="c2.xhtml">link</a>.</p>', "c2.xhtml": "<h1>Two</h1>"})
-        for text, bel, message in (("Tree", "Дрэва[^яно^]", "ch01/p001.alt1"),
+        self.book({"c1.xhtml": '<p><img src="a.png" alt="Tree"/></p><p>A <a href="c2.xhtml">link</a>.</p><a href="c2.xhtml"><h3>Whole</h3></a>', "c2.xhtml": "<h1>Two</h1>"})
+        for text, bel, message in (("Tree", "Дрэва[^яно^]", "ch01/p001.alt1"), ("Whole", "Уся[^яна^]", "увесь радок"),
                                    ("A <a1>link</a1>.", "Тут <a1>спасылка[^яна^]</a1>.", "зноска ўнутры спасылкі")):
             self.extract()
             self.translate({text: bel})
@@ -392,6 +396,26 @@ class ReadyBookTest(BookCase):
         src = self.extract()
         self.assertIn("Cover", src["toc"].values())             # апісанне малюнка — не загаловак
         self.assertRegex(self.patch()["OPS/content.opf"], r'idref="c1"/><itemref idref="belloc-about"')
+
+    def test_contents_take_the_heading_not_the_printed_contents(self):
+        self.book({"c1.xhtml": "<p>One</p><h1>One</h1><p>A.</p>"}, nav='<nav epub:type="toc"><ol><li><a href="c1.xhtml">One</a></li></ol></nav>')
+        self.extract()
+        rows = tables.load_all(self.loc)
+        for t in rows:
+            for r in rows[t]:
+                r["bel"] = {"p001": "З друку", "p002": "Адзін"}.get(r["key"], "") if t == "ch01" else "Загаловак"
+            tables.save(self.loc, t, rows[t])
+        self.assertIn(">Загаловак<", self.patch()["OPS/nav.xhtml"])
+
+    def test_page_number_that_is_a_block_keeps_its_place(self):
+        nav = NAV.replace("c1.xhtml", "c1.xhtml#p5")
+        self.book({"c1.xhtml": '<p class="pn" id="p5">5</p><h1>One</h1><p>See <a href="c1.xhtml#p5">here</a>.</p>',
+                   "c2.xhtml": "<h1>Two</h1>"}, {"drop": ["pn"]}, nav=nav)
+        self.extract()
+        out = self.patch()
+        self.assertIn('<p class="pn" id="p5"></p>', out["OPS/c1.xhtml"])
+        self.assertIn('href="c1.xhtml#p5">here', out["OPS/c1.xhtml"])
+        self.assertIn('c1.xhtml#p5">One', out["OPS/nav.xhtml"])
 
     def test_program_that_made_the_original_is_not_named(self):
         page = PAGE.replace("</head>", '<meta name="generator" content="Maker"/></head>') % "<h1>One</h1>"

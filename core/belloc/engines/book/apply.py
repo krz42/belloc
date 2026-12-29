@@ -147,6 +147,8 @@ def apply(game_dir: str, payload: dict, out: str | None = None, log=print) -> di
             bel, r = texts[id(seg)]
             codes = {name: (piece(*opening), piece(*closing)) for name, (opening, closing) in seg.codes.items()}
             try:
+                if seg.linked and xhtml.NOTE.search(bel):
+                    raise xhtml.Broken("увесь радок — спасылка, зноску пастаўце ў суседнім")
                 text = xhtml.render(bel, codes, lambda t: notes.add(f, t))
                 ready_text.append((seg.start, seg.end, (seg.anchors + text).encode()))
             except xhtml.Broken as e:
